@@ -529,54 +529,51 @@ const FS_DISPE=`#version 300 es
 precision highp float;
 ${COM}uniform sampler2D uS;uniform float uG,uL,uK,uR,uWr,uSun;uniform vec2 uT,uKc;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
-float NT,NC;vec3 PA,PB;
-const vec3 QA[4]=vec3[4](vec3(1.,.16,.5),vec3(1.,.1,.85),vec3(1.,.45,.1),vec3(1.,.9,.2));
-const vec3 QB[4]=vec3[4](vec3(.2,1.,.62),vec3(.1,.85,1.),vec3(.58,.28,1.),vec3(.2,.45,1.));
-float tri(float x){return abs(fract(x)-.5)*2.;}
-// light patterns of the studio wall (x = warm colour, y = cool colour)
-vec2 arch(vec2 id){
- float cx=(NC-1.)*.5,cy=(NT-1.)*.5,dx=abs(id.x-cx),dy=abs(id.y-cy),t=uTm;vec2 L=vec2(0.);
- // marquee frames with chasing lights
- float rr=floor(max(dx*NT/NC,dy)+.5);
- if(rr>=2.&&mod(rr,4.)<.5){float a=atan(id.y-cy,id.x-cx)/6.2832;
-  float ch=step(.45,fract(a*(rr*1.3)-t*.5+rr*.13))*(.55+.45*sin(t*2.2-rr*.7));
-  L+=mod(rr,8.)<.5?vec2(ch,0.):vec2(0.,ch);}
- // stepped zigzag light band near the top
- float row=NT-2.-floor(3.*tri(id.x/12.+t*.03));if(abs(id.y-row)<.5)L.x+=.75+.25*sin(t*3.+id.x*.4);
- // step pyramid at the top centre
- float ty=NT-1.-id.y;if(ty<5.&&dx<=ty+.5&&dx>=ty-1.5)L.y+=.6+.4*step(.5,fract(t*.8-ty*.2));
- return L;}
-vec2 lit(vec2 id){
- vec2 cu=(id+.5)/vec2(NC,NT);float h=texture(uS,cu).x*uG,w=clamp(h*2.6,-1.,1.);vec2 L=vec2(max(w,0.),max(-w,0.));L=floor(smoothstep(.06,.9,L)*4.+.35)/4.;
- return L+arch(id)*uWr;}
+vec3 PA,PB;
+const vec3 QA[4]=vec3[4](vec3(1.,.22,.58),vec3(1.,.15,.85),vec3(1.,.5,.2),vec3(1.,.85,.3));
+const vec3 QB[4]=vec3[4](vec3(.3,1.,.72),vec3(.2,.85,1.),vec3(.62,.35,1.),vec3(.35,.55,1.));
 vec3 scene(vec2 uv){
- vec2 P=uv*vec2(NC,NT),id=floor(P),f=fract(P);vec3 c=vec3(0.),gw=vec3(0.);
- vec3 base=mix(vec3(.6,.62,1.),uC,.3)*(.42+.6*uL);
- for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 q=id+vec2(float(i),float(j));vec2 L=min(lit(q),vec2(1.5));vec3 lc=(PA*L.x+PB*L.y)*1.25;
-  if(i==0&&j==0){
-   float e=min(min(f.x,f.y),min(1.-f.x,1.-f.y)),gap=smoothstep(.015,.06,e),bev=1.-smoothstep(.06,.2,e);
-   vec3 face=base*(.8+.55*(f.y-f.x)*bev)+base*.3*pow(max(0.,1.-length(f-.5)*1.3),2.)+vec3(.9,.92,1.)*.25*bev*step(f.x,f.y)*base;
-   float k=clamp(max(L.x,L.y),0.,1.);
-   face=mix(face,lc*(.75+.5*(1.-length(f-.5))),k*.9)+lc*.35*pow(max(0.,1.-length(f-.5)*1.6),2.);
-   c=face*mix(.18,1.,gap);}
-  float d=length(max(abs(P-(q+.5))-.45,0.));gw+=lc*exp(-d*3.5)*.3;}
- return c+gw*(.6+.6*uL);}
+ vec2 P=(uv-.5)*vec2(uA,1.);
+ float h=bc(uS,uv).x*uG;
+ float hx=(texture(uS,uv+vec2(uT.x,0)).x-texture(uS,uv-vec2(uT.x,0)).x)*uG,hy=(texture(uS,uv+vec2(0,uT.y)).x-texture(uS,uv-vec2(0,uT.y)).x)*uG;
+ // airbrushed pastel backdrop
+ float ab=fb(P*1.6+vec2(uTm*.01,0.),3);
+ vec3 lav=mix(vec3(.66,.62,1.),uC,.3),per=mix(vec3(.32,.4,.92),uC*.8,.3);
+ vec3 c=mix(per,lav,smoothstep(-.6,.7,P.y+.35*ab-.15*P.x))*(.55+.6*uL);
+ c+=vec3(1.,.85,1.)*.12*pow(max(0.,sin((P.x+P.y)*2.2+uTm*.07)),12.)*(.5+uL);
+ // soft relief of the water surface
+ float sh=clamp((-.6*hx+.8*hy)*5.,-1.,1.);c*=1.+.35*sh;
+ float th=tanh(h*.9);c=mix(c,c*.55+PA*.55,max(th,0.)*.55);c=mix(c,c*.55+PB*.5,max(-th,0.)*.55);
+ // neon contour tubes
+ float N=mix(1.5,9.,uR),iso=h*N,fw=max(fwidth(iso),1e-4),d=abs(fract(iso+.5)-.5)/fw;
+ float on=smoothstep(.04,.3,abs(h))*(1.-.6*smoothstep(2.,5.,abs(iso))),core=1.-smoothstep(.5,1.6,d),halo=exp(-d*.3);
+ vec3 nc=mix(PB,PA,step(0.,h));
+ c=mix(c,c*.7,on*halo*.4)+on*(nc*halo*.45+mix(nc,vec3(1.),.25)*core*.75);
+ // studio light: sweeping soft spots and star-filter glints
+ if(uWr>.01){float sp=0.;for(int i=0;i<3;i++){float fi=float(i);vec2 sc=vec2(sin(uTm*(.13+.05*fi)+fi*2.1)*.6*uA,.55-.25*fi+.15*sin(uTm*.09+fi));
+   vec2 dd=P-sc;sp+=exp(-dot(dd,dd)*9.)*.55;sp+=exp(-abs(dd.x)*40.-abs(dd.y)*1.2)*.12*step(sc.y,P.y);}
+  c+=uWr*sp*mix(vec3(1.,.9,1.),PA,.25);
+  float pk=smoothstep(.35,.9,h)*smoothstep(.0,.15,length(vec2(hx,hy))*0.+.2);
+  vec2 g=fract(P*14.)-.5;vec2 gi=floor(P*14.);float rnd=hs(gi+floor(uTm*2.));
+  float star=pk*step(.86,rnd)*(exp(-abs(g.y)*60.)*exp(-abs(g.x)*5.)+exp(-abs(g.x)*60.)*exp(-abs(g.y)*5.));
+  c+=uWr*star*vec3(1.)*1.4;}
+ return c;}
 void main(){
  vec3 mq=mapq(vIn);vec2 vUv=mq.xy,q=vUv-.5;float cr=uRb;
- vec2 cuv=.5+q*(1.+cr*.35*dot(q,q));
+ vec2 cuv=.5+q*(1.+cr*.3*dot(q,q));
  float tb=fract(uTm*.06),bd=exp(-abs(cuv.y-1.1+tb*1.2)*40.)*cr;
- cuv.x+=((hs(vec2(floor(cuv.y*180.),floor(uTm*15.)))-.5)*.004+bd*.03*(hs(vec2(floor(cuv.y*300.),floor(uTm*30.)))-.5))*cr;
+ cuv.x+=((hs(vec2(floor(cuv.y*180.),floor(uTm*15.)))-.5)*.003+bd*.025*(hs(vec2(floor(cuv.y*300.),floor(uTm*30.)))-.5))*cr;
  vec2 uv=view(cuv);
  if(uK>1.5){vec2 k=(uv-uKc)*vec2(uA,1.);float a=atan(k.y,k.x),s=6.2831853/uK;a=abs(mod(a,s)-.5*s);k=length(k)*vec2(cos(a),sin(a));uv=k/vec2(uA,1.)+uKc;}
- NT=floor(mix(44.,9.,uR));NC=max(1.,floor(NT*uA+.5));
  float pk=uSun/6.2831853*4.;int i0=int(mod(floor(pk),4.)),i1=int(mod(floor(pk)+1.,4.));float pf=smoothstep(0.,1.,fract(pk));
  PA=mix(QA[i0],QA[i1],pf);PB=mix(QB[i0],QB[i1],pf);
  vec3 c=scene(uv);
- if(cr>.02){float s=cr*.18/NC;c.r=mix(c.r,scene(uv+vec2(s,0.)).r,.85);c.b=mix(c.b,scene(uv-vec2(s,0.)).b,.85);}
- c*=1.-cr*.3*(.5+.5*cos(gl_FragCoord.y*1.5708));
- c+=bd*vec3(.35,.3,.4);
- c*=1.-cr*.55*pow(length(q)*1.35,3.);
- c+=(hs(gl_FragCoord.xy*.37+fract(uTm))-.5)*.07*cr;
+ if(cr>.02){float s=cr*.006;c.r=mix(c.r,scene(uv+vec2(s,0.)).r,.8);c.b=mix(c.b,scene(uv-vec2(s,0.)).b,.8);
+  float l=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l),c,1.25)*vec3(1.04,.98,1.03),cr*.6);}
+ c*=1.-cr*.22*(.5+.5*cos(gl_FragCoord.y*1.5708));
+ c+=bd*vec3(.3,.28,.35);
+ c*=1.-cr*.5*pow(length(q)*1.35,3.);
+ c+=(hs(gl_FragCoord.xy*.37+fract(uTm))-.5)*.06*cr;
  vec2 ob=step(vec2(0.),cuv)*step(cuv,vec2(1.));c=max(c,0.)*ob.x*ob.y;
  o=vec4(post(c,vUv)*mq.z,1);}`;
 
@@ -711,8 +708,8 @@ const setP=(i,x)=>{v[i]=x;pk[i]=0;sl[i].value=x;fill(sl[i])};refresh();
 
 // Aktionen
 function beat(){const n=1+Math.round(s[18]*7);for(let i=0;i<n;i++){S[i].on=Math.max(S[i].env,s[26]);S[i].att=1}}
-const ALTM={8:{12:'Kachelgröße',39:'Lichtmuster',40:'Farbwelt',44:'Röhre / VHS'},4:{4:'Wolkengröße',7:'Bewölkung',40:'Sonnenstand',55:'Tageszeit'},6:{0:'Ziel X',1:'Ziel Y',5:'Tempo',7:'Dichte',17:'Wanderung',19:'Größe',36:'Greifvogel',40:'Sonnenstand',52:'Schwarm',53:'Projektion',54:'Wendigkeit',55:'Tageszeit'}},
- DEF={8:{32:0,34:.22,35:.25,43:.4,55:0,12:.45,39:.65,40:0,44:.55},0:{32:.5,34:.3,35:.3,43:.4,55:0},3:{32:0,34:.3,35:.3,43:.4,55:0},4:{32:0,34:.15,35:.18,43:0,55:.12},5:{32:0,34:.35,35:.3,43:.4,55:0},6:{32:0,34:.12,35:.18,43:.4,55:.45},7:{32:0,34:.35,35:.3,43:.4,55:0}};
+const ALTM={8:{12:'Neonlinien',39:'Studiolicht',40:'Farbwelt',44:'Röhre / VHS'},4:{4:'Wolkengröße',7:'Bewölkung',40:'Sonnenstand',55:'Tageszeit'},6:{0:'Ziel X',1:'Ziel Y',5:'Tempo',7:'Dichte',17:'Wanderung',19:'Größe',36:'Greifvogel',40:'Sonnenstand',52:'Schwarm',53:'Projektion',54:'Wendigkeit',55:'Tageszeit'}},
+ DEF={8:{32:0,34:.15,35:.25,43:.4,55:0,12:.35,39:.5,40:0,44:.4},0:{32:.5,34:.3,35:.3,43:.4,55:0},3:{32:0,34:.3,35:.3,43:.4,55:0},4:{32:0,34:.15,35:.18,43:0,55:.12},5:{32:0,34:.35,35:.3,43:.4,55:0},6:{32:0,34:.12,35:.18,43:.4,55:.45},7:{32:0,34:.35,35:.3,43:.4,55:0}};
 for(const k in DEF[0])setP(+k,DEF[0][k]);
 const ACC=['#4cc3ff','#5be3a0','#ff8a3d','#5aa0ff','#a8cfff','#c98bff','#ffb38a','#e7b8ff','#ff4fa0'],MN=['WELLE','','','TIEFE','WOLKEN','PRISMA LEGACY','MURMURATION','PRISMA','RETRO 80'],COL=[[.35,.65,1],[.2,.9,.6],[1,.4,.12],[.1,.55,.9],[.3,.5,.95],[.35,.3,.6],[.35,.5,.8],[.55,.6,.9],[.62,.6,1]];
 function startFade(sec){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,snT);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,cv.width,cv.height,0);xf=0;xd=sec}
