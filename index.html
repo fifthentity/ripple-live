@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v31</title><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v32</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -51,8 +51,8 @@ input[type=number]{background:#111;color:inherit;border:1px solid #333;border-ra
 #ui.win input[type=range]::-webkit-slider-thumb{width:18px;height:18px;box-shadow:0 0 0 3px #0006}
 #ui.win details{background:linear-gradient(180deg,#151a26,#101420)}
 #ui.win summary.g{font-size:12px;letter-spacing:.08em}
-.tools{display:flex;gap:6px;margin:2px 0 6px}.tools button{flex:1;padding:6px;border-radius:6px;border:1px solid #333;background:#111;color:#99a;cursor:pointer}.tools button.on{background:var(--a);color:#001018;border-color:var(--a)}
-#ui.win .tools button{background:#1a2030;color:#c9d1e3;border-color:#2b3345}#ui.win .tools button.on{background:var(--a);color:#001018}
+.tools{display:flex;gap:6px;margin:2px 0 6px}.tools :is(button,label.b){flex:1;padding:6px;border-radius:6px;border:1px solid #333;background:#111;color:#99a;cursor:pointer}.tools :is(button,label.b).on{background:var(--a);color:#001018;border-color:var(--a)}
+#ui.win .tools :is(button,label.b){background:#1a2030;color:#c9d1e3;border-color:#2b3345}#ui.win .tools :is(button,label.b).on{background:var(--a);color:#001018}
 .hsT{color:#8b96b3;font-size:11px}
 .ic,.r i,.pad button.go b{filter:grayscale(1);opacity:.85}.ic{font-style:normal}
 .col{display:contents}
@@ -66,7 +66,7 @@ body.pop{overflow:hidden}
 #ui.win input[type=range]::-webkit-slider-thumb{width:15px;height:15px}
 #ui.win .pads{grid-template-columns:repeat(3,1fr);gap:8px}
 #ui.win .pad button.go{padding:6px 2px}#ui.win .pad button.go b{font-size:20px;margin-bottom:1px}
-#ui.win .pg button{padding:5px 0}#ui.win .tools button{padding:5px}
+#ui.win .pg button{padding:5px 0}#ui.win .tools :is(button,label.b){padding:5px}
 #ui.win #pv{width:520px}
 #ui.win{position:relative}
 #ed{display:none;position:absolute;inset:0;z-index:5;background:#0a0c10f2;padding:18px;gap:18px;align-items:flex-start}
@@ -88,7 +88,7 @@ body.pop{overflow:hidden}
 .lfo select{background:#1a2030;color:#c9d1e3;border:1px solid #2b3345;border-radius:4px;font:inherit;min-width:0}.lfo input{width:100%;margin:0}
 .sl{display:flex;gap:4px;margin:2px 0}.sl button:first-child{flex:1}.sl button,#ess button{padding:6px;border-radius:6px;border:1px solid #2b3345;background:#1a2030;color:#c9d1e3;cursor:pointer;font:inherit}
 .sl button.on,#ess button.on{background:var(--a);color:#001018}#ess{display:flex;flex-wrap:wrap;gap:4px}#ess button.full{border-color:var(--a);color:var(--a)}
-.tools{flex-wrap:wrap}.tools button{min-width:46%}
+.tools{flex-wrap:wrap}.tools :is(button,label.b){min-width:46%}
 .lfo{grid-template-columns:70px 1fr 56px}
 .lfo button{padding:5px 2px;border-radius:6px;border:1px solid #2b3345;background:#1a2030;color:#c9d1e3;cursor:pointer;font:inherit}.lfo button.on{background:var(--a);color:#001018}
 .r.mod{box-shadow:inset 3px 0 0 var(--a)}
@@ -145,7 +145,7 @@ body.touch .pads{gap:8px}
 body.touch .pad button.go{min-height:66px;padding:10px 2px}
 body.touch .pad button.go b{font-size:24px}
 body.touch .pg{gap:6px}body.touch .pg button{padding:12px 0;font-size:14px}
-body.touch .tools{gap:8px}body.touch .tools button{padding:11px 6px;font-size:13px}
+body.touch .tools{gap:8px}body.touch .tools :is(button,label.b){padding:11px 6px;font-size:13px}
 body.touch summary.g{font-size:12px;padding:10px 2px;color:var(--a);letter-spacing:.08em}
 body.touch details{margin-top:6px;border-top:1px solid #1d2331}
 body.touch select{font-size:16px;padding:4px 2px}
@@ -608,7 +608,8 @@ function syncHud(){document.body.classList.toggle('uih',ui.classList.contains('h
 ui.querySelector('#hx').onclick=()=>{ui.classList.add('h');syncHud()};
 {const b=document.createElement('button');b.id='ho';b.textContent='☰';b.title='HUD einblenden (H)';b.onclick=()=>{ui.classList.remove('h');syncHud()};document.body.appendChild(b)}
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function toggleFS(){const d=document.documentElement;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return msg('Vollbild: Teilen → „Zum Home-Bildschirm“ und als App öffnen');try{const q=r.call(d);if(q&&q.catch)q.catch(()=>msg('Vollbild nicht möglich – „Zum Home-Bildschirm“ nutzen'))}catch(x){}}
+const isApp=()=>navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
+function toggleFS(){if(isApp()&&!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))return msg('Läuft bereits als App im Vollbild');const d=document.documentElement;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return msg('Vollbild: Teilen → „Zum Home-Bildschirm“ und als App öffnen');try{const q=r.call(d);if(q&&q.catch)q.catch(()=>msg('Vollbild nicht möglich – „Zum Home-Bildschirm“ nutzen'))}catch(x){}}
 const GI={'EMITTER / HINDERNIS':'📍','WELLE & FARBE':'🎨','QUELLEN':'🎛','HINDERNIS FORM':'🧱','KALEIDOSKOP':'🔮','BEAT (Tap/Clock)':'🥁','MYZEL':'🍄','RAUM / BEAMER':'📽','TROPFEN':'💧','FADES & EVOLVE':'⏳','WASSER & ZEIT':'🌊','WETTER & DREHUNG':'⛈','WIND':'💨','FLÄCHEN-LOOK':'💠','SCHWARM':'🐦','PRISMA':'🔷','VIDEO':'🎞','MODULATION (LFO)':'〰','AKTIONEN':'⚡','PRESETS & FLÄCHEN':'💾'};
 const IC=['↔','↕','↔','↕','〰','⏱','🔉','🔆','💡','R','G','B','⛰','🔊','⏳','⭕','🌓','🪐','👥','✴','📐','📏','🚪','🔮','↔','↕','🥁','🌿','🎯','◉','🧭','🔍','◢','✨','⚫','▣','💧','⏳','🧬','🌊','☀','🧊','🔄','⚡','💎','💨','🧭','↔','🌀','⏳','💠','💎','🐦','🧲','↯','🌗','🎞','🌀','🪞','🎨','⏩','🔍'];
 const cols=[0,1,2,3,4].map(()=>{const c=document.createElement('div');c.className='col';ui.appendChild(c);return c});
@@ -847,12 +848,12 @@ function playVid(i){if(!VID.list.length)return;VID.idx=(i+VID.list.length)%VID.l
  vLbl.textContent='▶ '+(VID.idx+1)+'/'+VID.list.length+' · '+c.n;msg('Video: '+c.n)}
 function addVids(fs){fs=fs.filter(f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm)$/i.test(f.name));if(!fs.length)return msg('Keine Videodatei gefunden');
  VID.list.forEach(c=>URL.revokeObjectURL(c.u));VID.list=fs.map(f=>({u:URL.createObjectURL(f),n:f.name}));VID.ready=0;playVid(0);if(v[56]<.05)setP(56,.4)}
-const vIn=document.createElement('input');vIn.type='file';vIn.accept='video/*,.mp4,.mov,.m4v,.webm';vIn.multiple=true;vIn.style.display='none';document.body.appendChild(vIn);
+const vIn=document.createElement('input');vIn.type='file';vIn.accept='video/*';vIn.multiple=true;vIn.id='vIn';vIn.style.cssText='position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';
 vIn.onchange=()=>{addVids([...vIn.files]);vIn.value=''};
 addEventListener('dragover',ev=>ev.preventDefault());addEventListener('drop',ev=>{ev.preventDefault();if(ev.dataTransfer&&ev.dataTransfer.files.length)addVids([...ev.dataTransfer.files])});
 const vLbl=document.createElement('div');vLbl.className='hsT';vLbl.textContent='Kein Video · Clips wählen (mehrere = Playlist) oder aufs Fenster ziehen';
-{const vt=document.createElement('div');vt.className='tools t3';vt.innerHTML='<button><i class=ic>🎞</i> Clips laden</button><button><i class=ic>⏭</i> Nächster</button><button><i class=ic>⏯</i> Play/Pause</button>';
- const[lB,nB,pB]=vt.children;lB.onclick=()=>vIn.click();nB.onclick=()=>fire('vnext');pB.onclick=()=>{const el=VID.el;if(!VID.list.length)return vIn.click();if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{});vLbl.textContent=vLbl.textContent.replace('⏸','▶')}else{el.pause();vLbl.textContent=vLbl.textContent.replace('▶','⏸')}};
+{const vt=document.createElement('div');vt.className='tools t3';vt.innerHTML='<label class=b for=vIn style="text-align:center;display:block"><i class=ic>🎞</i> Clips laden</label><button><i class=ic>⏭</i> Nächster</button><button><i class=ic>⏯</i> Play/Pause</button>';
+ const[lB,nB,pB]=vt.children;vt.appendChild(vIn);nB.onclick=()=>fire('vnext');pB.onclick=()=>{const el=VID.el;if(!VID.list.length)return vIn.click();if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{});vLbl.textContent=vLbl.textContent.replace('⏸','▶')}else{el.pause();vLbl.textContent=vLbl.textContent.replace('▶','⏸')}};
  const vb=document.createElement('div');vb.className='lfo';vb.innerHTML='<span>Blend</span><select><option value=0>Mischen</option><option value=1>Screen</option><option value=2>Overlay</option><option value=3>Differenz</option><option value=4>Hell-Key</option><option value=5>Dunkel-Key</option></select><span></span>';
  const bs=vb.children[1];bs.value=VID.bm;bs.onchange=()=>{VID.bm=+bs.value;try{localStorage.rl31v=VID.bm}catch(x){}};
  const d=rowEl[56].parentNode;d.insertBefore(vt,rowEl[56]);d.insertBefore(vLbl,rowEl[56]);d.insertBefore(vb,rowEl[56])}
@@ -1075,4 +1076,4 @@ cv.addEventListener('webglcontextlost',ev=>{ev.preventDefault();saveCtx();msg('G
 cv.addEventListener('webglcontextrestored',()=>location.reload());
 try{const r=JSON.parse(sessionStorage[SK]||'null');if(r){sessionStorage.removeItem(SK);if(r.m!==mode)setMode(r.m,1);r.v.forEach((x,i)=>{if(i<PR.length){setP(i,x);s[i]=x}});fast=r.f;evo=r.evo;editM=r.surfOff;xf=1;msg('Nach GPU-Neustart wiederhergestellt')}}catch(x){}
 requestAnimationFrame(frame);onmousemove();applyRel();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
