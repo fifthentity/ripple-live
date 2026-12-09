@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Remote">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="manifest-remote.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Ripple Remote</title>
+<meta name="claude:search" content="Ripple Remote turns an iPad into a touch controller and motion sensor for Ripple Live running on a Mac: faders, pads, drawing waves, tilt and microphone, connected directly over the local network.">
+<style>
+:root{--a:#4cc3ff;--bg:#05070b;--p:#0d1118;--l:#1c2330;--t:#c9d1e3;--d:#7d879b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:14px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px 12px;touch-action:manipulation}
+button.on{background:var(--a);color:#001018;border-color:var(--a)}
+button:active{filter:brightness(1.4)}
+.hide{display:none!important}
+/* pairing */
+#pair{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px calc(24px + env(safe-area-inset-right)) 24px calc(24px + env(safe-area-inset-left));text-align:center;overflow:auto}
+#pair h1{margin:0;font-size:22px;letter-spacing:.14em}#pair h1 b{color:var(--a)}
+#pair p{margin:0;max-width:520px;color:var(--d)}#pair p b{color:var(--t)}
+#qr{width:min(70vw,46vh,360px);background:#fff;border-radius:12px;padding:6px}#qr svg{display:block;width:100%;height:auto}
+#pst{min-height:1.4em;color:var(--a)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{font-size:17px;padding:14px 20px}
+/* controller */
+#ctl{position:fixed;inset:0;display:grid;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+ grid-template-columns:minmax(0,1fr) minmax(320px,42%);grid-template-rows:auto 1fr auto;grid-template-areas:"hd hd" "xy fd" "pd pd"}
+#ctl>*{min-width:0}
+@media (orientation:portrait){#ctl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,40%) 1fr auto;grid-template-areas:"hd" "xy" "fd" "pd"}}
+#hd{grid-area:hd;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}#hd::-webkit-scrollbar{display:none}
+#hd button{padding:8px 11px;white-space:nowrap;flex:none}
+#dot{width:12px;height:12px;border-radius:50%;background:#e44;flex:none;margin:0 4px;box-shadow:0 0 8px currentColor}#dot.ok{background:#3d6}
+.sep{width:1px;align-self:stretch;background:var(--l);flex:none;margin:0 2px}
+/* xy pad */
+#xyw{grid-area:xy;display:flex;flex-direction:column;gap:6px;min-height:0}
+#tools{display:flex;gap:6px;align-items:center}#tools button{flex:1;padding:8px 4px;font-size:13px}
+#bw{flex:1.3;display:flex;align-items:center;gap:6px;color:var(--d);font-size:12px}
+#xyb{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center}
+#xy{position:relative;background:radial-gradient(circle at 50% 45%,#0c1a26,#05080c);border:1px solid var(--l);border-radius:12px;touch-action:none;overflow:hidden;max-width:100%;max-height:100%}
+#xy::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--l) 1px,transparent 1px) 0 0/12.5% 12.5%,linear-gradient(90deg,var(--l) 1px,transparent 1px) 0 0/12.5% 12.5%;opacity:.35;pointer-events:none}
+#xy .tp{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;border:2px solid var(--a);box-shadow:0 0 18px var(--a);pointer-events:none;z-index:1}
+#xy .tp.x{border-color:#fff;box-shadow:0 0 12px #fff;width:36px;height:36px;margin:-18px}
+#xyh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--d);font-size:13px;pointer-events:none;text-align:center;padding:10px}
+/* faders */
+#fdw{grid-area:fd;display:flex;flex-direction:column;gap:6px;min-height:0}
+#tabs{display:flex;gap:5px;overflow-x:auto;flex:none;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{padding:7px 10px;font-size:12px;white-space:nowrap;flex:none;letter-spacing:.05em}
+#fds{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.fd{position:relative;height:50px;flex:none;border-radius:10px;background:var(--p);border:1px solid var(--l);overflow:hidden;touch-action:pan-y}
+.fd i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#16506e,var(--a));opacity:.85;pointer-events:none}
+.fd span{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;text-shadow:0 1px 3px #000;font-weight:600}
+.fd em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;pointer-events:none;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
+.fd.act{border-color:var(--a)}
+#sen{display:flex;gap:6px;flex:none}#sen button{flex:1;padding:8px 4px;font-size:13px;position:relative;overflow:hidden}
+#sen button u{position:absolute;left:0;bottom:0;height:3px;background:var(--a);width:0;text-decoration:none}
+/* pads */
+#pd{grid-area:pd;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+#pd button{padding:11px 4px;font-size:13px}#pd button.pr{border-style:dashed;color:var(--d)}#pd button.pr.has{border-style:solid;color:var(--t)}
+#pd button.hit{animation:hit .35s}@keyframes hit{from{background:var(--a);color:#001018}}
+#lost{position:fixed;inset:auto 0 0 0;padding:14px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom));background:#2a0d10ee;display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
+#msg{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:#000c;border:1px solid var(--l);padding:6px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+</style></head><body>
+<div id="pair">
+ <h1>RIPPLE <b>REMOTE</b></h1>
+ <p id="pi">Öffne <b>Ripple Live</b> auf dem Mac, tippe im HUD auf <b>„📲 iPad koppeln“</b> und scanne den QR-Code mit der Kamera des iPads.<br>Oder kopiere am Mac den Link und füge ihn hier ein.</p>
+ <div id="qr" class="hide"></div>
+ <div id="pst"></div>
+ <div class="row" id="pb1"><button class="big" id="paste">📋 Code vom Mac einfügen</button></div>
+ <div class="row hide" id="pb2"><button class="big" id="copy">📋 Antwort-Code kopieren</button></div>
+ <p id="ph" class="hide">Am Mac: QR-Code mit <b>„📷 Kamera scannen“</b> einlesen – oder hier kopieren und am Mac mit <b>⌘V</b> ins Antwort-Feld einfügen. Mac und iPad müssen im selben WLAN sein.</p>
+</div>
+<div id="ctl" class="hide">
+ <div id="hd"><span id="dot" title="Verbindung"></span><span id="md" style="display:contents"></span><span class="sep"></span>
+  <button id="pz">⏸ Pause</button><button id="cw">🧽 Wellen weg</button><button id="cm">🧱 Wände weg</button></div>
+ <div id="xyw"><div id="tools"><button data-w="0" class="on">🌊 Welle</button><button data-w="1">↩ Gegen</button><button data-w="2">🧱 Wand</button><button data-w="3">🧽 Radier</button>
+  <label id="bw">Pinsel <input type="range" min="2" max="40" step="1" value="10" style="flex:1"></label></div>
+  <div id="xyb"><div id="xy"><div id="xyh">Hier malen = auf dem Beamer malen<br>weitere Finger = Tropfen</div></div></div></div>
+ <div id="fdw"><div id="sen"><button id="smo">📱 Bewegung<u></u></button><button id="smi">🎤 Mikro<u></u></button><button id="sca">◎ Kalibrieren</button></div><div id="tabs"></div><div id="fds"></div></div>
+ <div id="pd"></div>
+</div>
+<div id="lost" class="hide"><span>Verbindung zum Mac verloren</span><button id="rep">Neu koppeln</button></div>
+<div id="msg"></div>
+<script src="lib/qrcode.js"></script><script src="link.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+let pc=null,dc=null,cfg=null,ans='',mode=0,vals=[],tool=0,curG=null,lastSt=0;
+const hold=new Map();// param -> time until which incoming values are ignored (finger on fader)
+const say=t=>{const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1800)};
+const send=o=>{if(dc&&dc.readyState=='open')try{dc.send(JSON.stringify(o))}catch(x){}};
+const pst=t=>$('#pst').textContent=t;
+
+// ---------- pairing ----------
+async function join(raw){
+ const code=RL.extract(raw);if(!code.startsWith('o|'))return pst('Das ist kein Kopplungs-Code vom Mac.');
+ try{if(pc)pc.close()}catch(x){}
+ pst('Verbinde …');
+ pc=new RTCPeerConnection(RL.RTC);
+ pc.ondatachannel=e=>wire(e.channel);
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s=='failed'||s=='disconnected'||s=='closed')lost()};
+ try{await pc.setRemoteDescription(RL.unpack(code));await pc.setLocalDescription(await pc.createAnswer());await RL.gather(pc)}
+ catch(er){return pst('Kopplung fehlgeschlagen: '+er.message)}
+ ans=RL.pack('answer',pc.localDescription.sdp);
+ $('#qr').innerHTML=RL.qrSvg(ans);$('#qr').classList.remove('hide');$('#pb1').classList.add('hide');$('#pb2').classList.remove('hide');$('#ph').classList.remove('hide');
+ $('#pi').innerHTML='<b>Fast fertig:</b> Jetzt braucht der Mac noch diesen Antwort-Code.';
+ pst('Warte auf den Mac …');
+}
+$('#paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(x){}
+ if(!t)t=prompt('Link oder Code vom Mac hier einfügen:')||'';if(t)join(t)};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(ans);pst('Kopiert – am Mac mit ⌘V einfügen')}catch(x){prompt('Code kopieren:',ans)}};
+function lost(){if(!$('#ctl').classList.contains('hide'))$('#lost').classList.remove('hide');$('#dot').classList.remove('ok')}
+$('#rep').onclick=()=>{try{pc&&pc.close()}catch(x){}location.hash='';location.reload()};
+
+// ---------- data channel ----------
+function wire(ch){dc=ch;
+ ch.onopen=()=>{pst('Verbunden');$('#pair').classList.add('hide');$('#ctl').classList.remove('hide');$('#lost').classList.add('hide');wake();sizeXY()};
+ ch.onclose=lost;
+ ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t=='cfg'){cfg=m;build()}
+  else if(m.t=='st'){lastSt=performance.now();$('#dot').classList.add('ok');
+   if(m.m!=mode){mode=m.m;markModes();buildTabs()}
+   if(m.ar&&Math.abs(m.ar-(cfg.ar||0))>.01){cfg.ar=m.ar;sizeXY()}
+   vals=m.v.map(x=>x/1000);updFaders();
+   $('#pz').classList.toggle('on',!!m.pz);if(pB.evo)pB.evo.classList.toggle('on',!!m.evo);
+   prB.forEach((b,i)=>b.classList.toggle('has',m.pr.includes(i)))}
+  else if(m.t=='msg')say(m.s)}}
+setInterval(()=>{if(dc&&dc.readyState=='open'&&performance.now()-lastSt>2500)$('#dot').classList.remove('ok')},1000);
+
+// ---------- controller UI ----------
+const pB={},prB=[],mB={};let fdEls=[];
+function build(){
+ const md=$('#md');md.innerHTML='';cfg.modes.forEach(([i,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>send({t:'m',m:i});md.appendChild(b);mB[i]=b});
+ cfg.grp=[];let g='';cfg.PR.forEach((q,i)=>{if(q[1])g=q[1];cfg.grp[i]=g});
+ const pd=$('#pd');pd.innerHTML='';
+ cfg.BT.forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;pB[k]=b;
+  if(k=='stasis'){const up=()=>{send({t:'f',k,v:0});b.classList.remove('on')};b.onpointerdown=()=>{send({t:'f',k,v:1});b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onpointerleave=up}
+  else b.onclick=()=>{send({t:'f',k});hit(b)};pd.appendChild(b)});
+ for(let i=0;i<8;i++){const b=document.createElement('button');b.className='pr';b.textContent='Preset '+(i+1);b.onclick=()=>{send({t:'pr',n:i});hit(b)};pd.appendChild(b);prB[i]=b}
+ markModes();buildTabs();sizeXY()}
+const hit=b=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
+function markModes(){Object.entries(mB).forEach(([i,b])=>b.classList.toggle('on',+i==mode))}
+const relOf=()=>{const r=cfg.rel[mode]||[];return r.length?r:cfg.PR.map((_,i)=>i).filter(i=>!cfg.dead.includes(i))};
+function buildTabs(){if(!cfg)return;const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
+ if(!gs.includes(curG))curG=gs.includes('WELLE & FARBE')?'WELLE & FARBE':gs[0];
+ const tb=$('#tabs');tb.innerHTML='';gs.forEach(g=>{const b=document.createElement('button');b.textContent=g;b.classList.toggle('on',g==curG);b.onclick=()=>{curG=g;buildTabs()};tb.appendChild(b)});
+ buildFaders(rel.filter(i=>cfg.grp[i]==curG).sort((a,b)=>a-b))}
+function buildFaders(ids){const w=$('#fds');w.innerHTML='';fdEls=ids.map(i=>{
+ const d=document.createElement('div');d.className='fd';const name=(cfg.alt[mode]&&cfg.alt[mode][i])||cfg.PR[i][0];
+ d.innerHTML='<i></i><span>'+name+'</span><em></em>';w.appendChild(d);
+ let id=null,x0=0,y0=0,v0=0,drag=0;
+ const setFrom=(cx)=>{const r=d.getBoundingClientRect(),x=Math.max(0,Math.min(1,v0+(cx-x0)/r.width));vals[i]=x;paint(d,x);hold.set(i,performance.now()+600);queue(i,x)};
+ d.onpointerdown=e=>{id=e.pointerId;x0=e.clientX;y0=e.clientY;v0=vals[i]||0;drag=0};
+ d.onpointermove=e=>{if(e.pointerId!==id)return;if(!drag){if(Math.abs(e.clientX-x0)>8&&Math.abs(e.clientX-x0)>Math.abs(e.clientY-y0)){drag=1;d.setPointerCapture(id);d.classList.add('act');x0=e.clientX}else if(Math.abs(e.clientY-y0)>10){id=null;return}else return}setFrom(e.clientX)};
+ const end=e=>{if(e.pointerId!==id)return;if(!drag){const r=d.getBoundingClientRect();v0=0;x0=r.left;setFrom(e.clientX)}id=null;d.classList.remove('act')};
+ d.onpointerup=end;d.onpointercancel=()=>{id=null;d.classList.remove('act')};
+ d.dataset.i=i;paint(d,vals[i]||0);return d})}
+function paint(d,x){d.firstChild.style.width=(x*100)+'%';d.lastChild.textContent=Math.round(x*100)}
+function updFaders(){const now=performance.now();fdEls.forEach(d=>{const i=+d.dataset.i;if((hold.get(i)||0)<now)paint(d,vals[i]||0)})}
+const pend=new Map();let qT=0;
+function queue(i,x){pend.set(i,x);if(!qT)qT=setTimeout(()=>{qT=0;pend.forEach((x,i)=>send({t:'p',i,v:Math.round(x*1000)/1000}));pend.clear()},25)}
+
+$('#pz').onclick=()=>send({t:'tb',k:'pause'});$('#cw').onclick=()=>send({t:'tb',k:'cw'});$('#cm').onclick=()=>send({t:'tb',k:'cm'});
+$('#tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=+b.dataset.w;[...$('#tools').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x==b))};
+$('#bw input').oninput=e=>send({t:'bw',v:+e.target.value});
+
+// ---------- XY pad: drawing on the Mac canvas ----------
+const xy=$('#xy'),dots=new Map();let first=null,mvT=0;const mv=new Map();
+function sizeXY(){const b=$('#xyb').getBoundingClientRect(),ar=(cfg&&cfg.ar)||16/9;let w=b.width,h=w/ar;if(h>b.height){h=b.height;w=h*ar}xy.style.width=w+'px';xy.style.height=h+'px'}
+addEventListener('resize',()=>setTimeout(sizeXY,50));
+const nrm=e=>{const r=xy.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+function dot(e,x){let d=dots.get(e.pointerId);if(!d){d=document.createElement('div');d.className='tp'+(x?' x':'');xy.appendChild(d);dots.set(e.pointerId,d)}
+ const r=xy.getBoundingClientRect();d.style.left=(e.clientX-r.left)+'px';d.style.top=(e.clientY-r.top)+'px'}
+xy.onpointerdown=e=>{xy.setPointerCapture(e.pointerId);$('#xyh').classList.add('hide');const[x,y]=nrm(e);if(first==null)first=e.pointerId;
+ dot(e,first!==e.pointerId);send({t:'pt',ph:'d',id:e.pointerId,x,y,tl:tool})};
+xy.onpointermove=e=>{if(!dots.has(e.pointerId))return;dot(e);const[x,y]=nrm(e);mv.set(e.pointerId,[x,y]);
+ if(!mvT)mvT=requestAnimationFrame(()=>{mvT=0;mv.forEach(([x,y],id)=>send({t:'pt',ph:'m',id,x,y}));mv.clear()})};
+xy.onpointerup=xy.onpointercancel=e=>{const d=dots.get(e.pointerId);if(!d)return;d.remove();dots.delete(e.pointerId);mv.delete(e.pointerId);if(first===e.pointerId)first=null;
+ const[x,y]=nrm(e);send({t:'pt',ph:'u',id:e.pointerId,x,y})};
+
+// ---------- sensors on the iPad, mapped on the Mac (HUD → SENSOREN) ----------
+const SE={mot:0,mic:0,g0:null,raw:[0,0,0],lvl:-1,shT:0,onT:0,ac:null,an:null,st:null,td:null,fd:null,pk:.02,bAvg:0};
+const scrA=()=>{const a=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0);return((a%360)+360)%360};
+function onMot(ev){const g=ev.accelerationIncludingGravity;if(!g||g.x==null)return;const a=scrA();let x=g.x,y=g.y;
+ if(a==90){const q=x;x=-y;y=q}else if(a==180){x=-x;y=-y}else if(a==270){const q=x;x=y;y=-q}
+ if(!SE.g0)SE.g0=[x,y];SE.raw[0]=(x-SE.g0[0])/4.9;SE.raw[1]=(y-SE.g0[1])/4.9;const rr=ev.rotationRate;SE.raw[2]=rr&&rr.alpha!=null?rr.alpha/180:0;
+ const la=ev.acceleration,m=la&&la.x!=null?Math.hypot(la.x,la.y,la.z):0,now=performance.now();
+ if(m>13&&now-SE.shT>400){SE.shT=now;send({t:'ev',k:'sh',a:Math.min(1,(m-13)/15)});say('Schütteln')}}
+addEventListener('orientationchange',()=>SE.g0=null);if(screen.orientation)screen.orientation.addEventListener('change',()=>SE.g0=null);
+$('#smo').onclick=()=>{const b=$('#smo');
+ if(SE.mot){SE.mot=0;removeEventListener('devicemotion',onMot);b.classList.remove('on');return say('Bewegung aus')}
+ const D=window.DeviceMotionEvent;if(!D)return say('Kein Bewegungssensor');
+ const go=()=>{addEventListener('devicemotion',onMot);SE.mot=1;SE.g0=null;b.classList.add('on');say('Bewegung an – aktuelle Lage = Mitte')};
+ if(typeof D.requestPermission=='function')D.requestPermission().then(r=>r=='granted'?go():say('Bewegung verweigert')).catch(er=>say('Bewegung: '+er.message));else go()};
+$('#sca').onclick=()=>{SE.g0=null;SE.pk=.02;say('Kalibriert')};
+$('#smi').onclick=async()=>{const b=$('#smi');
+ if(SE.mic){SE.mic=0;SE.lvl=-1;try{SE.st.getTracks().forEach(t=>t.stop());SE.ac.close()}catch(x){}b.classList.remove('on');return say('Mikro aus')}
+ let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  await ac.resume();const an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.4;ac.createMediaStreamSource(st).connect(an);
+  Object.assign(SE,{ac,an,st,td:new Float32Array(an.fftSize),fd:new Uint8Array(an.frequencyBinCount),mic:1,pk:.02,bAvg:0});b.classList.add('on');say('Mikro an')}
+ catch(er){try{ac&&ac.close()}catch(x){}say('Mikro: '+(er.message||er.name))}};
+let lt=performance.now(),sT=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-lt)/1000);lt=t;
+ if(SE.mic&&SE.an){const td=SE.td;SE.an.getFloatTimeDomainData(td);let q=0;for(let i=0;i<td.length;i++)q+=td[i]*td[i];const rms=Math.sqrt(q/td.length);
+  SE.pk=Math.max(rms,SE.pk*Math.exp(-dt/6),.01);SE.lvl=Math.min(1,rms/SE.pk);
+  SE.an.getByteFrequencyData(SE.fd);const nb=Math.max(2,Math.round(150*SE.an.fftSize/SE.ac.sampleRate));let b=0;for(let i=1;i<=nb;i++)b+=SE.fd[i];b/=nb*255;
+  if(b>SE.bAvg*1.3+.06&&t-SE.onT>220){SE.onT=t;send({t:'ev',k:'ob',a:Math.min(1,b*1.2)})}SE.bAvg+=(b-SE.bAvg)*(1-Math.exp(-dt/.6))}
+ if((SE.mot||SE.mic)&&t-sT>33){sT=t;send({t:'s',mo:SE.mot,a:SE.raw.map(x=>Math.round(x*1000)/1000),l:SE.mic?Math.round(SE.lvl*1000)/1000:-1})}
+ $('#smo u').style.width=SE.mot?Math.min(100,Math.hypot(SE.raw[0],SE.raw[1])*70)+'%':'0';$('#smi u').style.width=SE.mic?SE.lvl*100+'%':'0'}
+requestAnimationFrame(loop);
+
+// ---------- keep the iPad awake while controlling ----------
+let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock&&document.visibilityState=='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(x){}}
+document.addEventListener('visibilitychange',wake);addEventListener('pointerdown',wake);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+// ---------- start ----------
+if(!window.RTCPeerConnection){pst('Dieser Browser unterstützt keine direkte Verbindung (WebRTC).')}
+else if(/[#&]c=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname);join(h)}
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
