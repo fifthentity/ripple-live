@@ -17,6 +17,9 @@ button:active{filter:brightness(1.4)}
 #pair{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px calc(24px + env(safe-area-inset-right)) 24px calc(24px + env(safe-area-inset-left));text-align:center;overflow:auto}
 #pair h1{margin:0;font-size:22px;letter-spacing:.14em}#pair h1 b{color:var(--a)}
 #pair p{margin:0;max-width:520px;color:var(--d)}#pair p b{color:var(--t)}
+#scw{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#scv{width:min(92vw,70vh,620px);aspect-ratio:1;object-fit:cover;border-radius:16px;background:#111}
+#scw p{margin:0;color:var(--t);font-size:17px;text-align:center}
 #qr{width:min(82vw,58vh,520px);background:#fff;border-radius:14px;padding:8px}#qr svg{display:block;width:100%;height:auto}
 #pst{min-height:1.4em;color:var(--a);font-size:16px}#pst.err{color:#ff7a7a}
 #pair h2{margin:0;font-size:24px}
@@ -66,7 +69,7 @@ button:active{filter:brightness(1.4)}
  <p id="pi">Am Mac in Ripple Live auf <b>„📲 iPad koppeln“</b> klicken und den Code dort mit der <b>Kamera-App</b> des iPads scannen.</p>
  <div id="qr" class="hide"></div>
  <div id="pst"></div>
- <div class="row" id="pb1"><button class="big" id="paste">📋 Link vom Mac einfügen</button></div>
+ <div class="row" id="pb1"><button class="big on" id="scan">📷 Code am Mac scannen</button><button class="big" id="paste">📋 Link einfügen</button></div>
  <details id="pb2" class="hide"><summary>Mac hat keine Kamera?</summary><div class="row" style="margin-top:8px"><button id="copy">📋 Antwort-Code kopieren</button></div><p style="margin-top:8px">Dann am Mac unter „Ohne Kamera koppeln“ mit ⌘V einfügen.</p></details>
 </div>
 <div id="ctl" class="hide">
@@ -80,6 +83,7 @@ button:active{filter:brightness(1.4)}
 </div>
 <div id="lost" class="hide"><span>Verbindung zum Mac verloren</span><button id="rep">Neu koppeln</button></div>
 <div id="msg"></div>
+<div id="scw" class="hide"><p>Richte die Kamera auf den Code am Mac</p><video id="scv" playsinline muted autoplay></video><div id="scs" style="color:var(--d)"></div><button class="big" id="scx">Abbrechen</button></div>
 <script src="lib/qrcode.js"></script><script src="link.js"></script>
 <script>
 'use strict';
@@ -107,6 +111,22 @@ async function join(raw){
  $('#pi').innerHTML='Bildschirm zur Mac-Kamera drehen, etwa 30–50 cm Abstand. Der Mac verbindet dann von selbst.';
  pst('Warte auf den Mac …');clearTimeout(jT);jT=setTimeout(()=>{if(!dc||dc.readyState!='open')fail()},45000);
 }
+// ---------- in-app QR scanner (the Camera app would open Safari instead of this home-screen app) ----------
+let scSt=null,scOn=0;
+function scStop(){scOn=0;if(scSt){scSt.getTracks().forEach(t=>t.stop());scSt=null}$('#scw').classList.add('hide')}
+$('#scx').onclick=scStop;
+$('#scan').onclick=async()=>{const vd=$('#scv');$('#scs').textContent='';$('#scw').classList.remove('hide');
+ if(!window.jsQR)await new Promise(r=>{const s=document.createElement('script');s.src='lib/jsQR.js';s.onload=s.onerror=r;document.head.appendChild(s)});
+ try{scSt=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});vd.srcObject=scSt;await vd.play()}
+ catch(er){$('#scs').textContent='Kamera nicht verfügbar ('+(er.name||'Fehler')+'). Erlaube sie unter Einstellungen → Safari → Kamera, oder nutze „Link einfügen“.';return}
+ let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(x){}}
+ const c2=document.createElement('canvas'),cx=c2.getContext('2d',{willReadFrequently:true});scOn=1;
+ const step=async()=>{if(!scOn)return;let t='';
+  try{if(det){const r=await det.detect(vd);if(r[0])t=r[0].rawValue}
+   else if(window.jsQR&&vd.videoWidth){const w=720,h=Math.round(w*vd.videoHeight/vd.videoWidth);c2.width=w;c2.height=h;cx.drawImage(vd,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)t=r.data}}catch(x){}
+  const code=RL.extract(t);if(code.startsWith('o|')){scStop();return join(code)}
+  if(code.startsWith('a|'))$('#scs').textContent='Das ist der Code des iPads – scanne den Code am Mac.';
+  setTimeout(step,120)};step()};
 $('#paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(x){}
  if(!t)t=prompt('Link oder Code vom Mac hier einfügen:')||'';if(t)join(t)};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(ans);pst('Kopiert – am Mac mit ⌘V einfügen')}catch(x){prompt('Code kopieren:',ans)}};
