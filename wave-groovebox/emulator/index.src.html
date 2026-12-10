@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Wave Groovebox – Emulator 480×800</title>
+<style>
+:root{--bg:#000;--panel:#0d0f14;--line:#1c2130;--txt:#e8ecf4;--dim:#7d869c;
+  --c0:#ff5a4e;--c1:#ffb547;--c2:#58e0c0;--c3:#c08cff;--c4:#4fa8ff;--accent:var(--c0)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#15171c;color:var(--txt);
+  font:14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:50%;top:50%;transform-origin:center}
+#device{width:520px;height:880px;border-radius:44px;padding:40px 20px;
+  background:linear-gradient(160deg,#3a3d44,#1d1f24 40%,#111215);box-shadow:0 30px 80px #0009,inset 0 0 0 2px #50545d}
+#screen{position:relative;width:480px;height:800px;background:var(--bg);overflow:hidden;border-radius:4px;
+  display:grid;grid-template-rows:36px 64px 56px 480px 104px 60px}
+.row{display:flex;align-items:center;gap:8px;padding:0 10px}
+header{font-size:12px;color:var(--dim);justify-content:space-between;border-bottom:1px solid var(--line)}
+header b{color:var(--txt);letter-spacing:.12em;font-size:13px}
+#led{width:10px;height:10px;border-radius:50%;background:#333;display:inline-block;margin-right:6px;vertical-align:-1px}
+#led.on{background:var(--c0);box-shadow:0 0 8px var(--c0)}
+button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;height:44px;min-width:44px;padding:0 12px;touch-action:manipulation}
+button:active{filter:brightness(1.6)}
+button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+#play{width:72px;font-size:20px}
+#play.on{background:var(--accent);color:#000}
+.val{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.val small{display:block;color:var(--dim);font-size:10px}
+#tracks{gap:6px;padding:6px 8px}
+#tracks button{flex:1;height:44px;padding:0;font-size:12px;font-weight:600;letter-spacing:.05em;position:relative}
+#tracks button.sel{color:#000;background:var(--tc);border-color:var(--tc)}
+#tracks button.muted{opacity:.35;text-decoration:line-through}
+main{position:relative}
+.page{position:absolute;inset:0;padding:10px;display:none;overflow-y:auto}
+.page.show{display:block}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:100%}
+.pad{border-radius:14px;background:#11141b;border:1px solid var(--line);position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-size:12px;color:var(--dim);touch-action:none}
+.pad.on{background:color-mix(in srgb,var(--accent) calc(var(--v)*80%),#11141b);border-color:var(--accent);color:#000}
+.pad.beat{border-color:#3a4156}
+.pad.cur{outline:3px solid #fff;outline-offset:-3px}
+.pad .nn{font-weight:700;font-size:15px}
+#kbd{display:flex;gap:4px;padding:6px 8px;align-items:stretch}
+#kbd .k{flex:1;border-radius:8px;background:#e9ecf2;color:#333;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;touch-action:none}
+#kbd .k.b{background:#232733;color:#aaa}
+#kbd .k.down{background:var(--accent);color:#000}
+#kbd .k.brush{box-shadow:inset 0 -5px 0 var(--accent)}
+#kbd .oct{flex:0 0 40px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+#kbd .dp{flex:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;touch-action:none}
+#kbd .dp.down{filter:brightness(1.5)}
+nav{display:flex;border-top:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;height:60px;background:#07080b;color:var(--dim);letter-spacing:.1em;font-weight:600}
+nav button.sel{color:var(--txt);box-shadow:inset 0 3px 0 var(--accent)}
+.ctl{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:8px;margin:4px 0;height:38px}
+.ctl label{color:var(--dim);font-size:12px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+h3{margin:12px 0 4px;font-size:11px;color:var(--dim);letter-spacing:.12em;font-weight:600}
+h3:first-child{margin-top:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.btnrow button{flex:1;height:40px;font-size:13px}
+.note{font-size:12px;color:var(--dim);line-height:1.45;background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
+.note b{color:var(--txt)}
+#midilog{font:11px/1.35 ui-monospace,Menlo,monospace;color:var(--c2);height:92px;overflow:hidden;background:#05060a;border-radius:8px;padding:6px 8px;white-space:pre}
+#devs label{display:flex;align-items:center;gap:8px;margin:4px 0}
+#boot{position:absolute;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+#boot h1{margin:0;font-size:30px;letter-spacing:.2em;font-weight:300}
+#boot p{color:var(--dim);font-size:13px;line-height:1.5;margin:0}
+#boot button{height:64px;padding:0 36px;font-size:18px;border-radius:32px;border-color:var(--c0);color:var(--c0)}
+#err{color:var(--c0);font-size:12px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="device"><div id="screen">
+
+  <div id="boot">
+    <h1>WAVE<br>GROOVEBOX</h1>
+    <p>Emulator für 480×800 · 44,1 kHz<br>Die Audio-Engine ist derselbe C++-Code wie für bada,<br>hier als WebAssembly kompiliert.</p>
+    <button id="power">⏻ Einschalten</button>
+    <div id="err"></div>
+  </div>
+
+  <header class="row"><span><span id="led"></span><b>WAVE GROOVEBOX</b></span><span id="fmt">–</span></header>
+
+  <div class="row" id="transport">
+    <button id="play">▶</button>
+    <button id="bpmDn">−</button>
+    <div class="val"><span id="bpm">120</span><small id="bpmLbl">BPM</small></div>
+    <button id="bpmUp">+</button>
+    <div class="val"><span id="swingV">54%</span><small>Swing</small></div>
+    <button id="ext" style="margin-left:auto;font-size:12px">EXT CLK</button>
+  </div>
+
+  <div class="row" id="tracks"></div>
+
+  <main>
+    <div class="page show" id="pg-seq"><div id="grid"></div></div>
+    <div class="page" id="pg-snd"></div>
+    <div class="page" id="pg-midi">
+      <h3>MIDI-EINGANG (Web MIDI = Ersatz für Bluetooth-SPP am Gerät)</h3>
+      <div class="btnrow"><button id="midiOn">MIDI-Geräte verbinden</button></div>
+      <div id="devs"></div>
+      <div id="midilog">MIDI-Monitor bereit.</div>
+      <h3>GERÄTEMODUS</h3>
+      <div class="btnrow"><button id="devMode">16 Bit + 100 ms Latenz simulieren</button></div>
+      <div class="note">Simuliert das echte Wave: bada&nbsp;1.2 gibt über <b>AudioOut</b> nur <b>16&nbsp;Bit</b> aus
+        (hier mit TPDF-Dither), und Live-Eingaben kommen mit ca. <b>50–150&nbsp;ms</b> Verzögerung an.
+        Intern rechnet die Engine immer mit 32-Bit-Float.</div>
+      <h3>PATTERN</h3>
+      <div class="btnrow"><button id="save">Speichern</button><button id="load">Laden</button>
+        <button id="demo">Demo</button><button id="clear">Leeren</button></div>
+      <h3>MIDI-ZUORDNUNG</h3>
+      <div class="note">Kanal 10: 36 Kick · 38 Snare · 42/46 Hat · 39 Clap<br>
+        Andere Kanäle: Synth (4 Stimmen), Pitchbend ±2<br>
+        CC 74 Cutoff · 71 Reso · 73 Decay · 72 Sustain · 79 Env · 91 Delay · 7 Volume<br>
+        Clock/Start/Stop/Continue (mit EXT CLK)</div>
+    </div>
+  </main>
+
+  <div id="kbd"></div>
+
+  <nav><button data-p="seq" class="sel">SEQ</button><button data-p="snd">SOUND</button><button data-p="midi">MIDI</button></nav>
+</div></div></div>
+
+<!-- Gemeinsamer Kern: läuft im AudioWorklet (oder als Fallback im Hauptthread) -->
+<script type="text/plain" id="wg-core">
+class WGCore {
+  constructor(wasm, sr) {
+    const inst = new WebAssembly.Instance(new WebAssembly.Module(wasm), {});
+    this.x = inst.exports; this.sr = sr;
+    this.x.wg_init(sr); this.x.wg_load_demo();
+    this.q = []; this.frame = 0; this.device = false; this.lastStep = -2; this.lastPlay = -1;
+  }
+  state() {
+    const x = this.x, st = { steps: [], notes: [], params: [], mutes: [] };
+    for (let t = 0; t < 5; t++) { st.steps.push([]); st.mutes.push(x.wg_get_mute(t));
+      for (let s = 0; s < 16; s++) st.steps[t].push(x.wg_get_step(t, s)); }
+    for (let s = 0; s < 16; s++) st.notes.push(x.wg_get_note(s));
+    for (let p = 0; p < 18; p++) st.params.push(x.wg_get_param(p));
+    return st;
+  }
+  load(st) {
+    const x = this.x;
+    st.steps.forEach((r, t) => r.forEach((v, s) => x.wg_set_step(t, s, v)));
+    st.notes.forEach((n, s) => x.wg_set_note(s, n));
+    st.params.forEach((v, p) => { if (p !== 17) x.wg_set_param(p, v); });
+    (st.mutes || []).forEach((m, t) => x.wg_set_mute(t, m));
+  }
+  msg(m) {
+    const x = this.x;
+    switch (m.t) {
+      case 'midi': {
+        const due = this.frame + (this.device ? Math.round(0.1 * this.sr) : 0);
+        this.q.push({ due, src: m.src, bytes: m.bytes }); return;
+      }
+      case 'param': x.wg_set_param(m.id, m.v); return;
+      case 'step': x.wg_set_step(m.tr, m.s, m.v); return;
+      case 'note': x.wg_set_note(m.s, m.n); return;
+      case 'mute': x.wg_set_mute(m.tr, m.m); return;
+      case 'play': x.wg_set_playing(m.on ? 1 : 0); return;
+      case 'device': this.device = !!m.on; return;
+      case 'demo': x.wg_load_demo(); return { t: 'state', state: this.state() };
+      case 'clear': for (let t = 0; t < 5; t++) for (let s = 0; s < 16; s++) x.wg_set_step(t, s, 0);
+        return { t: 'state', state: this.state() };
+      case 'load': this.load(m.state); return { t: 'state', state: this.state() };
+      case 'get': return { t: 'state', state: this.state() };
+    }
+  }
+  process(L, R) {
+    const x = this.x, n = L.length;
+    while (this.q.length && this.q[0].due <= this.frame) {
+      const e = this.q.shift(); for (const b of e.bytes) x.wg_midi(e.src, b);
+    }
+    x.wg_render(n);
+    if (this.device) x.wg_simulate16(n);
+    const buf = new Float32Array(x.memory.buffer, x.wg_buffer(), n * 2);
+    for (let i = 0; i < n; i++) { L[i] = buf[2 * i]; R[i] = buf[2 * i + 1]; }
+    this.frame += n;
+    const s = x.wg_current_step(), p = x.wg_get_playing();
+    if (s !== this.lastStep || p !== this.lastPlay) {
+      this.lastStep = s; this.lastPlay = p;
+      return { t: 'pos', s, playing: p, bpm: x.wg_bpm() };
+    }
+    return null;
+  }
+}
+if (typeof registerProcessor === 'function') {
+  registerProcessor('wg', class extends AudioWorkletProcessor {
+    constructor(o) {
+      super();
+      this.core = new WGCore(o.processorOptions.wasm, sampleRate);
+      this.port.onmessage = e => { const r = this.core.msg(e.data); if (r) this.port.postMessage(r); };
+      this.port.postMessage({ t: 'state', state: this.core.state() });
+    }
+    process(inp, out) {
+      const o = out[0], r = this.core.process(o[0], o[1] || o[0]);
+      if (r) this.port.postMessage(r);
+      return true;
+    }
+  });
+}
+</script>
+
+<script>
+const WASM_B64 = "__WG_WASM_BASE64__";
+const P = {BPM:0,SWING:1,MASTER:2,CUTOFF:3,RESO:4,ENVMOD:5,DECAY:6,SUSTAIN:7,WAVE:8,DETUNE:9,DMIX:10,DFB:11,LK:12,LS:13,LH:14,LC:15,LSY:16,EXT:17};
+const TRACKS = [{n:'KICK',c:'--c0',gm:36},{n:'SNARE',c:'--c1',gm:38},{n:'HAT',c:'--c2',gm:42},{n:'CLAP',c:'--c3',gm:39},{n:'SYNTH',c:'--c4'}];
+const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const nn = n => NOTE[n % 12] + (Math.floor(n / 12) - 1);
+const $ = s => document.querySelector(s);
+
+let send = () => {}, S = null, cur = 0, pos = -1, playing = 0, brush = 36, octave = 2, devMode = false;
+
+/* ---------- Gerät auf Fenster skalieren ---------- */
+function fit() {
+  const k = Math.min(innerWidth / 520, innerHeight / 880);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- Audio starten ---------- */
+$('#power').onclick = async () => {
+  try {
+    const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100, latencyHint: 'interactive' });
+    const coreSrc = $('#wg-core').textContent;
+    let mode = 'AudioWorklet';
+    try {
+      const url = URL.createObjectURL(new Blob([coreSrc], { type: 'application/javascript' }));
+      await ctx.audioWorklet.addModule(url);
+      const node = new AudioWorkletNode(ctx, 'wg', { numberOfInputs: 0, outputChannelCount: [2],
+        processorOptions: { wasm: bytes.buffer } });
+      node.port.onmessage = e => onCore(e.data);
+      node.connect(ctx.destination);
+      send = m => node.port.postMessage(m);
+    } catch (e) {
+      console.warn("AudioWorklet nicht verfügbar, Fallback:", e);
+      /* Fallback: ScriptProcessor im Hauptthread (ähnlich dem Puffer-Callback von bada) */
+      mode = 'ScriptProcessor';
+      const sc = document.createElement('script'); sc.textContent = coreSrc + ';window.WGCore=WGCore;';
+      document.head.appendChild(sc);
+      const core = new window.WGCore(bytes.buffer, ctx.sampleRate);
+      const sp = ctx.createScriptProcessor(1024, 0, 2);
+      sp.onaudioprocess = ev => { const r = core.process(ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1)); if (r) onCore(r); };
+      sp.connect(ctx.destination);
+      send = m => { const r = core.msg(m); if (r) onCore(r); };
+      onCore({ t: 'state', state: core.state() });
+    }
+    await ctx.resume();
+    window._fmt = `${(ctx.sampleRate / 1000).toFixed(1).replace('.', ',')} kHz · ${mode}`;
+    updFmt();
+    $('#boot').remove();
+  } catch (e) { $('#err').textContent = 'Fehler: ' + e.message; }
+};
+function updFmt() { $('#fmt').textContent = `${window._fmt || ''} · ${devMode ? '16 Bit (Gerät)' : '32f'}`; }
+
+function onCore(m) {
+  if (m.t === 'state') { S = m.state; renderAll(); }
+  else if (m.t === 'pos') {
+    pos = m.s; playing = m.playing;
+    $('#play').classList.toggle('on', !!playing); $('#play').textContent = playing ? '■' : '▶';
+    $('#led').classList.toggle('on', playing && pos % 4 === 0);
+    if (S && S.params[P.EXT] > 0.5) $('#bpm').textContent = Math.round(m.bpm);
+    drawGrid();
+  }
+}
+
+/* ---------- Spuren ---------- */
+function buildTracks() {
+  const el = $('#tracks'); el.innerHTML = '';
+  TRACKS.forEach((t, i) => {
+    const b = document.createElement('button'); b.textContent = t.n; b.style.setProperty('--tc', `var(${t.c})`);
+    let timer = null, long = false;
+    b.onpointerdown = () => { long = false; timer = setTimeout(() => { long = true;
+      S.mutes[i] = S.mutes[i] ? 0 : 1; send({ t: 'mute', tr: i, m: S.mutes[i] }); renderTracks(); }, 450); };
+    b.onpointerup = b.onpointerleave = () => clearTimeout(timer);
+    b.onclick = () => { if (!long) { cur = i; renderAll(); } };
+    el.appendChild(b);
+  });
+}
+function renderTracks() {
+  [...$('#tracks').children].forEach((b, i) => { b.classList.toggle('sel', i === cur); b.classList.toggle('muted', !!S.mutes[i]); });
+  document.documentElement.style.setProperty('--accent', `var(${TRACKS[cur].c})`);
+}
+
+/* ---------- Step-Raster 4×4 ---------- */
+const pads = [];
+function buildGrid() {
+  const g = $('#grid');
+  for (let s = 0; s < 16; s++) {
+    const p = document.createElement('div'); p.className = 'pad' + (s % 4 === 0 ? ' beat' : '');
+    p.innerHTML = `<span class="nn"></span><span>${s + 1}</span>`;
+    let timer = null, long = false;
+    p.onpointerdown = e => {
+      e.preventDefault(); long = false;
+      timer = setTimeout(() => { long = true; setStep(s, 127, true); }, 400);   /* lang = Akzent */
+    };
+    p.onpointerup = () => { clearTimeout(timer); if (!long) tapStep(s); };
+    p.onpointerleave = p.onpointercancel = () => clearTimeout(timer);
+    pads.push(p); g.appendChild(p);
+  }
+}
+function tapStep(s) {
+  const v = S.steps[cur][s];
+  if (cur === 4 && v && S.notes[s] !== brush) { setNote(s, brush); return; }
+  setStep(s, v ? 0 : 100, true);
+}
+function setStep(s, v, withNote) {
+  S.steps[cur][s] = v; send({ t: 'step', tr: cur, s, v });
+  if (cur === 4 && v && withNote) setNote(s, brush); else drawGrid();
+}
+function setNote(s, n) { S.notes[s] = n; send({ t: 'note', s, n }); drawGrid(); }
+function drawGrid() {
+  if (!S) return;
+  pads.forEach((p, s) => {
+    const v = S.steps[cur][s];
+    p.classList.toggle('on', v > 0); p.style.setProperty('--v', (0.45 + 0.55 * v / 127).toFixed(2));
+    p.classList.toggle('cur', playing && s === pos);
+    p.firstChild.textContent = cur === 4 && v ? nn(S.notes[s]) : (v === 127 ? 'ACC' : '');
+  });
+}
+
+/* ---------- Tastatur / Drum-Pads (live, über MIDI-Bytes wie am Gerät) ---------- */
+function buildKbd() {
+  const k = $('#kbd'); k.innerHTML = '';
+  if (cur < 4) {
+    TRACKS.slice(0, 4).forEach((t, i) => {
+      const d = document.createElement('div'); d.className = 'dp'; d.textContent = t.n; d.style.background = `var(${t.c})`;
+      d.onpointerdown = e => { e.preventDefault(); d.classList.add('down'); send({ t: 'midi', src: 0, bytes: [0x99, t.gm, 110] }); };
+      d.onpointerup = d.onpointerleave = d.onpointercancel = () => d.classList.remove('down');
+      k.appendChild(d);
+    });
+    return;
+  }
+  const dn = document.createElement('div'); dn.className = 'oct'; dn.textContent = '‹';
+  dn.onclick = () => { octave = Math.max(0, octave - 1); buildKbd(); };
+  k.appendChild(dn);
+  for (let i = 0; i < 13; i++) {
+    const n = 12 * (octave + 1) + i, key = document.createElement('div');
+    key.className = 'k' + ([1, 3, 6, 8, 10].includes(i % 12) ? ' b' : '') + (n === brush ? ' brush' : '');
+    key.textContent = i % 12 === 0 ? nn(n) : '';
+    const off = () => { if (key.classList.contains('down')) { key.classList.remove('down'); send({ t: 'midi', src: 0, bytes: [0x80, n, 0] }); } };
+    key.onpointerdown = e => { e.preventDefault(); key.releasePointerCapture?.(e.pointerId);
+      key.classList.add('down'); brush = n; send({ t: 'midi', src: 0, bytes: [0x90, n, 100] });
+      [...k.querySelectorAll('.k')].forEach(x => x.classList.toggle('brush', x === key)); };
+    key.onpointerup = key.onpointerleave = key.onpointercancel = off;
+    k.appendChild(key);
+  }
+  const up = document.createElement('div'); up.className = 'oct'; up.textContent = '›';
+  up.onclick = () => { octave = Math.min(7, octave + 1); buildKbd(); };
+  k.appendChild(up);
+}
+
+/* ---------- Sound-Seite ---------- */
+const CTL = [
+  ['SYNTH'],
+  ['Cutoff', P.CUTOFF, 0, 1, 0.001, v => Math.round(30 * Math.pow(400, v)) + ' Hz', v => 30 * Math.pow(400, v), p => Math.log(p / 30) / Math.log(400)],
+  ['Resonanz', P.RESO, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Env-Mod', P.ENVMOD, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Decay', P.DECAY, 0.02, 2, 0.01, v => v.toFixed(2) + ' s'],
+  ['Sustain', P.SUSTAIN, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Wellenform', P.WAVE, 0, 1, 1, v => v > 0.5 ? 'Rechteck' : 'Sägezahn'],
+  ['Detune', P.DETUNE, 0, 50, 1, v => Math.round(v) + ' ct'],
+  ['DELAY 3/16 · PING-PONG'],
+  ['Send', P.DMIX, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Feedback', P.DFB, 0, 0.9, 0.01, v => Math.round(v * 100) + ' %'],
+  ['MIXER'],
+  ['Kick', P.LK, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Snare', P.LS, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Hat', P.LH, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Clap', P.LC, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Synth', P.LSY, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['Master', P.MASTER, 0, 1, 0.01, v => Math.round(v * 100) + ' %'],
+  ['TEMPO'],
+  ['BPM', P.BPM, 40, 240, 1, v => Math.round(v)],
+  ['Swing', P.SWING, 50, 75, 1, v => Math.round(v) + ' %'],
+];
+const ctlEls = {};
+function buildSound() {
+  const pg = $('#pg-snd');
+  CTL.forEach(c => {
+    if (c.length === 1) { const h = document.createElement('h3'); h.textContent = c[0]; pg.appendChild(h); return; }
+    const [label, id, min, max, step, fmt, toP, fromP] = c;
+    const row = document.createElement('div'); row.className = 'ctl';
+    row.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+    const inp = row.querySelector('input'), out = row.querySelector('output');
+    inp.oninput = () => { const ui = +inp.value, v = toP ? toP(ui) : ui;
+      S.params[id] = v; send({ t: 'param', id, v }); out.textContent = fmt(ui); if (id === P.BPM || id === P.SWING) renderTransport(); };
+    ctlEls[id] = { inp, out, fmt, fromP };
+    pg.appendChild(row);
+  });
+}
+function renderSound() {
+  for (const id in ctlEls) {
+    const c = ctlEls[id], v = S.params[id], ui = c.fromP ? c.fromP(v) : v;
+    c.inp.value = ui; c.out.textContent = c.fmt(ui);
+  }
+}
+
+/* ---------- Transport ---------- */
+function setParam(id, v) { S.params[id] = v; send({ t: 'param', id, v }); renderTransport(); renderSound(); }
+$('#play').onclick = () => send({ t: 'play', on: !playing });
+$('#bpmDn').onclick = () => setParam(P.BPM, Math.max(40, Math.round(S.params[P.BPM]) - 1));
+$('#bpmUp').onclick = () => setParam(P.BPM, Math.min(240, Math.round(S.params[P.BPM]) + 1));
+$('#swingV').parentNode.onclick = () => setParam(P.SWING, S.params[P.SWING] >= 70 ? 50 : S.params[P.SWING] + 4);
+$('#ext').onclick = () => setParam(P.EXT, S.params[P.EXT] > 0.5 ? 0 : 1);
+function renderTransport() {
+  const ext = S.params[P.EXT] > 0.5;
+  $('#bpm').textContent = Math.round(S.params[P.BPM]);
+  $('#bpmLbl').textContent = ext ? 'EXT BPM' : 'BPM';
+  $('#swingV').textContent = Math.round(S.params[P.SWING]) + '%';
+  $('#ext').classList.toggle('on', ext);
+}
+
+/* ---------- MIDI-Seite ---------- */
+const log = [];
+function logMidi(src, d) {
+  if (d[0] === 0xF8) return;   /* Clock nicht loggen */
+  log.push(`${src} ${[...d].map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
+  while (log.length > 7) log.shift();
+  $('#midilog').textContent = log.join('\n');
+}
+$('#midiOn').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { $('#devs').innerHTML = '<div class="note">Web MIDI wird von diesem Browser nicht unterstützt (Chrome/Edge verwenden).</div>'; return; }
+  try {
+    const acc = await navigator.requestMIDIAccess({ sysex: false });
+    const list = () => {
+      const d = $('#devs'); d.innerHTML = '';
+      if (!acc.inputs.size) d.innerHTML = '<div class="note">Kein MIDI-Eingang gefunden.</div>';
+      acc.inputs.forEach(inp => {
+        const l = document.createElement('label');
+        l.innerHTML = `<input type="checkbox" checked> ${inp.name}`;
+        const cb = l.querySelector('input');
+        const on = () => { inp.onmidimessage = cb.checked ? e => { send({ t: 'midi', src: 1, bytes: [...e.data] }); logMidi('EXT', e.data); } : null; };
+        cb.onchange = on; on(); d.appendChild(l);
+      });
+    };
+    acc.onstatechange = list; list();
+  } catch (e) { $('#devs').innerHTML = `<div class="note">MIDI-Zugriff abgelehnt: ${e.message}</div>`; }
+};
+$('#devMode').onclick = () => { devMode = !devMode; $('#devMode').classList.toggle('on', devMode); send({ t: 'device', on: devMode }); updFmt(); };
+$('#save').onclick = () => { try { localStorage.setItem('wg-pattern', JSON.stringify(S)); $('#save').textContent = 'Gespeichert ✓'; setTimeout(() => $('#save').textContent = 'Speichern', 1200); } catch (e) {} };
+$('#load').onclick = () => { try { const st = JSON.parse(localStorage.getItem('wg-pattern')); if (st) send({ t: 'load', state: st }); } catch (e) {} };
+$('#demo').onclick = () => send({ t: 'demo' });
+$('#clear').onclick = () => send({ t: 'clear' });
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('sel', x === b));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('show', p.id === 'pg-' + b.dataset.p));
+});
+
+function renderAll() { if (!S) return; renderTracks(); renderTransport(); renderSound(); drawGrid(); buildKbd(); }
+buildTracks(); buildGrid(); buildSound();
+
+/* Tastatur am PC: Leertaste = Play/Stop */
+addEventListener('keydown', e => { if (e.code === 'Space' && S) { e.preventDefault(); send({ t: 'play', on: !playing }); } });
+</script>
+</body>
+</html>
