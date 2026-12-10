@@ -69,12 +69,11 @@ Windows und Linux: **Actions → „Build Dirt Echo plugin“ → letzter Lauf �
 
 **Installieren:**
 
-- **macOS**: `Dirt Echo.vst3` nach `~/Library/Audio/Plug-Ins/VST3/` kopieren und
-  `Dirt Echo.component` nach `~/Library/Audio/Plug-Ins/Components/`. Die Builds sind nicht
-  notarisiert, deshalb musst du einmal im Terminal die Quarantäne entfernen:
-  ```
-  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Dirt Echo.vst3" ~/Library/Audio/Plug-Ins/Components/"Dirt Echo.component"
-  ```
+- **macOS**: ZIP entpacken und **`Dirt Echo Installer.pkg`** öffnen. Falls macOS ihn blockiert:
+  *Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“* und den Installer
+  erneut starten. Er installiert VST3 und AU nach `/Library/Audio/Plug-Ins/`.
+  Wichtig: Kopiere die Bundles **nicht** von Hand aus dem Artifact-ZIP, denn GitHub entfernt
+  darin die Ausführungsrechte, und Ableton ignoriert das Plugin dann.
 - **Windows**: `Dirt Echo.vst3` nach `C:\Program Files\Common Files\VST3\` kopieren.
 - **Linux**: `Dirt Echo.vst3` nach `~/.vst3/` kopieren.
 

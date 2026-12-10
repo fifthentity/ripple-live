@@ -50,11 +50,27 @@ jobs:
         run: |
           mkdir -p dist
           ART=build/DirtEcho_artefacts/Release
-          cp -R "$ART/VST3/Dirt Echo.vst3" dist/
           if [ "$RUNNER_OS" == "macOS" ]; then
-            cp -R "$ART/AU/Dirt Echo.component" dist/
-            codesign --force --deep -s - "dist/Dirt Echo.vst3"
-            codesign --force --deep -s - "dist/Dirt Echo.component"
+            # Installer package: keeps file permissions and signatures (artifact zips strip the
+            # executable bit), installs straight into the system plug-in folders, and can be
+            # opened via "Open Anyway" in Privacy & Security.
+            ROOT=pkgroot
+            mkdir -p "$ROOT/Library/Audio/Plug-Ins/VST3" "$ROOT/Library/Audio/Plug-Ins/Components"
+            ditto "$ART/VST3/Dirt Echo.vst3" "$ROOT/Library/Audio/Plug-Ins/VST3/Dirt Echo.vst3"
+            ditto "$ART/AU/Dirt Echo.component" "$ROOT/Library/Audio/Plug-Ins/Components/Dirt Echo.component"
+            chmod +x "$ROOT/Library/Audio/Plug-Ins/VST3/Dirt Echo.vst3/Contents/MacOS/"*
+            chmod +x "$ROOT/Library/Audio/Plug-Ins/Components/Dirt Echo.component/Contents/MacOS/"*
+            codesign --force --deep -s - "$ROOT/Library/Audio/Plug-Ins/VST3/Dirt Echo.vst3"
+            codesign --force --deep -s - "$ROOT/Library/Audio/Plug-Ins/Components/Dirt Echo.component"
+            codesign --verify --deep --strict --verbose=2 "$ROOT/Library/Audio/Plug-Ins/VST3/Dirt Echo.vst3"
+            codesign --verify --deep --strict --verbose=2 "$ROOT/Library/Audio/Plug-Ins/Components/Dirt Echo.component"
+            lipo -info "$ROOT/Library/Audio/Plug-Ins/VST3/Dirt Echo.vst3/Contents/MacOS/"*
+            pkgbuild --root "$ROOT" --identifier com.ripple.dirtecho.pkg --version 1.0.1 \
+                     --install-location / "dist/Dirt Echo Installer.pkg"
+            # Plain bundles too, as a tarball (tar keeps the executable bit, unlike the artifact zip)
+            tar -czf dist/DirtEcho-bundles-mac.tar.gz -C "$ROOT/Library/Audio/Plug-Ins" VST3 Components
+          else
+            cp -R "$ART/VST3/Dirt Echo.vst3" dist/
           fi
           cp README.md dist/
 
