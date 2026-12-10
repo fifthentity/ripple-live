@@ -17,8 +17,10 @@ button:active{filter:brightness(1.4)}
 #pair{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px calc(24px + env(safe-area-inset-right)) 24px calc(24px + env(safe-area-inset-left));text-align:center;overflow:auto}
 #pair h1{margin:0;font-size:22px;letter-spacing:.14em}#pair h1 b{color:var(--a)}
 #pair p{margin:0;max-width:520px;color:var(--d)}#pair p b{color:var(--t)}
-#qr{width:min(70vw,46vh,360px);background:#fff;border-radius:12px;padding:6px}#qr svg{display:block;width:100%;height:auto}
-#pst{min-height:1.4em;color:var(--a)}
+#qr{width:min(82vw,58vh,520px);background:#fff;border-radius:14px;padding:8px}#qr svg{display:block;width:100%;height:auto}
+#pst{min-height:1.4em;color:var(--a);font-size:16px}#pst.err{color:#ff7a7a}
+#pair h2{margin:0;font-size:24px}
+#pair details{color:var(--d);font-size:13px;max-width:520px}#pair summary{cursor:pointer;padding:6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .big{font-size:17px;padding:14px 20px}
 /* controller */
@@ -60,12 +62,12 @@ button:active{filter:brightness(1.4)}
 </style></head><body>
 <div id="pair">
  <h1>RIPPLE <b>REMOTE</b></h1>
- <p id="pi">Öffne <b>Ripple Live</b> auf dem Mac, tippe im HUD auf <b>„📲 iPad koppeln“</b> und scanne den QR-Code mit der Kamera des iPads.<br>Oder kopiere am Mac den Link und füge ihn hier ein.</p>
+ <h2 id="ph2" class="hide">Halte dieses iPad vor die Kamera des Macs</h2>
+ <p id="pi">Am Mac in Ripple Live auf <b>„📲 iPad koppeln“</b> klicken und den Code dort mit der <b>Kamera-App</b> des iPads scannen.</p>
  <div id="qr" class="hide"></div>
  <div id="pst"></div>
- <div class="row" id="pb1"><button class="big" id="paste">📋 Code vom Mac einfügen</button></div>
- <div class="row hide" id="pb2"><button class="big" id="copy">📋 Antwort-Code kopieren</button></div>
- <p id="ph" class="hide">Am Mac: QR-Code mit <b>„📷 Kamera scannen“</b> einlesen – oder hier kopieren und am Mac mit <b>⌘V</b> ins Antwort-Feld einfügen. Mac und iPad müssen im selben WLAN sein.</p>
+ <div class="row" id="pb1"><button class="big" id="paste">📋 Link vom Mac einfügen</button></div>
+ <details id="pb2" class="hide"><summary>Mac hat keine Kamera?</summary><div class="row" style="margin-top:8px"><button id="copy">📋 Antwort-Code kopieren</button></div><p style="margin-top:8px">Dann am Mac unter „Ohne Kamera koppeln“ mit ⌘V einfügen.</p></details>
 </div>
 <div id="ctl" class="hide">
  <div id="hd"><span id="dot" title="Verbindung"></span><span id="md" style="display:contents"></span><span class="sep"></span>
@@ -86,22 +88,24 @@ let pc=null,dc=null,cfg=null,ans='',mode=0,vals=[],tool=0,curG=null,lastSt=0;
 const hold=new Map();// param -> time until which incoming values are ignored (finger on fader)
 const say=t=>{const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1800)};
 const send=o=>{if(dc&&dc.readyState=='open')try{dc.send(JSON.stringify(o))}catch(x){}};
-const pst=t=>$('#pst').textContent=t;
+const pst=(t,e)=>{const x=$('#pst');x.textContent=t;x.classList.toggle('err',!!e)};
+const fail=()=>pst('Keine Verbindung. Sind iPad und Mac im selben WLAN? Gäste- und Firmen-WLANs blockieren das oft – dann den Hotspot des iPads nutzen und am Mac neu koppeln.',1);
 
 // ---------- pairing ----------
+let jT=0;
 async function join(raw){
- const code=RL.extract(raw);if(!code.startsWith('o|'))return pst('Das ist kein Kopplungs-Code vom Mac.');
+ const code=RL.extract(raw);if(!code.startsWith('o|'))return pst('Das ist kein Kopplungs-Code vom Mac.',1);
  try{if(pc)pc.close()}catch(x){}
  pst('Verbinde …');
  pc=new RTCPeerConnection(RL.RTC);
  pc.ondatachannel=e=>wire(e.channel);
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s=='failed'||s=='disconnected'||s=='closed')lost()};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s=='failed'&&!dc)fail();if(s=='failed'||s=='disconnected'||s=='closed')lost()};
  try{await pc.setRemoteDescription(RL.unpack(code));await pc.setLocalDescription(await pc.createAnswer());await RL.gather(pc)}
- catch(er){return pst('Kopplung fehlgeschlagen: '+er.message)}
+ catch(er){return pst('Kopplung fehlgeschlagen: '+er.message,1)}
  ans=RL.pack('answer',pc.localDescription.sdp);
- $('#qr').innerHTML=RL.qrSvg(ans);$('#qr').classList.remove('hide');$('#pb1').classList.add('hide');$('#pb2').classList.remove('hide');$('#ph').classList.remove('hide');
- $('#pi').innerHTML='<b>Fast fertig:</b> Jetzt braucht der Mac noch diesen Antwort-Code.';
- pst('Warte auf den Mac …');
+ $('#qr').innerHTML=RL.qrSvg(ans);$('#qr').classList.remove('hide');$('#pb1').classList.add('hide');$('#pb2').classList.remove('hide');$('#ph2').classList.remove('hide');
+ $('#pi').innerHTML='Bildschirm zur Mac-Kamera drehen, etwa 30–50 cm Abstand. Der Mac verbindet dann von selbst.';
+ pst('Warte auf den Mac …');clearTimeout(jT);jT=setTimeout(()=>{if(!dc||dc.readyState!='open')fail()},45000);
 }
 $('#paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(x){}
  if(!t)t=prompt('Link oder Code vom Mac hier einfügen:')||'';if(t)join(t)};
@@ -111,7 +115,7 @@ $('#rep').onclick=()=>{try{pc&&pc.close()}catch(x){}location.hash='';location.re
 
 // ---------- data channel ----------
 function wire(ch){dc=ch;
- ch.onopen=()=>{pst('Verbunden');$('#pair').classList.add('hide');$('#ctl').classList.remove('hide');$('#lost').classList.add('hide');wake();sizeXY()};
+ ch.onopen=()=>{clearTimeout(jT);pst('Verbunden');$('#pair').classList.add('hide');$('#ctl').classList.remove('hide');$('#lost').classList.add('hide');wake();sizeXY()};
  ch.onclose=lost;
  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t=='cfg'){cfg=m;build()}

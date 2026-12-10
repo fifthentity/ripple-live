@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v35</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v36</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -913,71 +913,90 @@ function vidTick(dt){VID.a+=((VID.ready?1:0)-VID.a)*(1-Math.exp(-dt*2));
  const el=VID.el,rate=Math.max(.25,Math.min(4,2**((e[60]-.5)*3)));if(Math.abs(rate-VID.rate)>.01){VID.rate=rate;try{el.playbackRate=rate}catch(x){}}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidT);
  if(VID.ready&&el.readyState>=2&&(VID.fresh||!VID.rvfc)){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el)}catch(x){}VID.fresh=0}}
-// FERNSTEUERUNG: iPad als Controller (remote.html), direkte WebRTC-Verbindung im lokalen Netz
-const RC={pc:null,dc:null,url:'',sT:0,iv:0,cam:null,scan:0};
-{const st=document.createElement('style');st.textContent=`#rcp{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;font:13px/1.4 -apple-system,system-ui,sans-serif;color:#c9d1e3}
-#rcp>div{background:#0d1118;border:1px solid #2b3345;border-radius:14px;padding:18px 20px;width:min(560px,94vw);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px;position:relative}
-#rcp h2{margin:0;font-size:16px;letter-spacing:.1em}#rcp h2 b{color:var(--a)}#rcp p{margin:0;color:#8b95a8}#rcp p b{color:#c9d1e3}
-#rcq{align-self:center;width:min(300px,60vw);background:#fff;border-radius:10px;padding:4px}#rcq svg{display:block;width:100%;height:auto}
+// FERNSTEUERUNG: iPad als Controller (remote.html), direkte WebRTC-Verbindung im lokalen Netz.
+// Ablauf: Mac startet Kamera (dadurch nennt der Browser seine echte LAN-Adresse) -> QR fürs iPad ->
+// iPad zeigt Antwort-QR -> Mac-Kamera liest ihn automatisch -> verbunden.
+const RC={pc:null,dc:null,url:'',sT:0,iv:0,cam:null,scan:0,to:0};
+{const st=document.createElement('style');st.textContent=`#rcp{position:fixed;inset:0;z-index:50;background:#000d;display:none;align-items:center;justify-content:center;font:14px/1.45 -apple-system,system-ui,sans-serif;color:#c9d1e3}
+#rcp>div{background:#0d1118;border:1px solid #2b3345;border-radius:16px;padding:20px 22px;width:min(860px,96vw);max-height:96vh;overflow:auto;display:flex;flex-direction:column;gap:14px;position:relative}
+#rcp h2{margin:0;font-size:18px;letter-spacing:.08em}#rcp h2 b{color:var(--a)}
+#rcp .sts{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){#rcp .sts{grid-template-columns:1fr}}
+#rcp .st{background:#05070b;border:1px solid #2b3345;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+#rcp .st.dn{opacity:.45}#rcp .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--a);color:#001018;font-weight:700;align-items:center;justify-content:center;margin-right:6px}
+#rcq{width:min(280px,100%);aspect-ratio:1;background:#fff;border-radius:10px;padding:4px}#rcq svg{display:block;width:100%;height:auto}
+#rcvw{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+#rcv{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#rcvh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;color:#8b95a8}
+#rcvw::after{content:'';position:absolute;inset:18%;border:3px solid var(--a);border-radius:12px;opacity:.7}
+#rcs{font-size:15px;min-height:1.5em;text-align:center;color:var(--a)}#rcs.err{color:#ff7a7a}
 #rcp button{font:inherit;color:#c9d1e3;background:#1a2030;border:1px solid #2b3345;border-radius:8px;padding:8px 12px;cursor:pointer}
-#rcp .r{display:flex;gap:8px;flex-wrap:wrap}#rcp textarea{width:100%;height:54px;background:#05070b;color:#c9d1e3;border:1px solid #2b3345;border-radius:8px;padding:8px;font:12px ui-monospace,monospace;resize:none}
-#rcv{width:100%;border-radius:8px;background:#000;max-height:260px;object-fit:contain}#rcs{color:var(--a);min-height:1.4em}#rcx{position:absolute;right:10px;top:10px}`;document.head.appendChild(st)}
-const rcP=document.createElement('div');rcP.id='rcp';rcP.className='hide';rcP.style.display='none';
+#rcp details{color:#8b95a8;font-size:13px}#rcp summary{cursor:pointer}#rcp .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#rcp textarea{width:100%;height:50px;margin-top:8px;background:#05070b;color:#c9d1e3;border:1px solid #2b3345;border-radius:8px;padding:8px;font:12px ui-monospace,monospace;resize:none}
+#rcx{position:absolute;right:12px;top:12px}`;document.head.appendChild(st)}
+const rcP=document.createElement('div');rcP.id='rcp';
 rcP.innerHTML=`<div><button id=rcx>✕</button><h2>📲 iPad <b>koppeln</b></h2>
-<p><b>1.</b> QR-Code mit der Kamera des iPads scannen – oder Link kopieren und am iPad in „Ripple Remote“ einfügen.</p><div id=rcq></div>
-<div class=r><button id=rcc>📋 Link kopieren</button><button id=rcn>↻ Neuer Code</button></div>
-<p><b>2.</b> Das iPad zeigt dann einen Antwort-Code. Mit der Mac-Kamera scannen oder hier einfügen (⌘V):</p>
-<textarea id=rca placeholder="Antwort-Code vom iPad (beginnt mit a|…)"></textarea>
-<div class=r><button id=rck>📷 Kamera scannen</button><button id=rcg>Verbinden</button></div><video id=rcv playsinline muted style="display:none"></video>
-<div id=rcs></div><p>Mac und iPad müssen im selben WLAN sein. Die Verbindung läuft direkt zwischen den Geräten, ohne Server.</p></div>`;
+<div class=sts><div class=st id=rc1><div><span class=n>1</span>Öffne am iPad die <b>Kamera-App</b> und scanne diesen Code. Tippe dann auf den Link.</div><div id=rcq></div></div>
+<div class=st id=rc2><div><span class=n>2</span>Das iPad zeigt einen eigenen Code. <b>Halte ihn vor die Kamera des Macs.</b></div><div id=rcvw><video id=rcv playsinline muted></video><div id=rcvh>Kamera startet …</div></div></div></div>
+<div id=rcs></div>
+<details id=rcd><summary>Ohne Kamera koppeln</summary><div class=r><button id=rcc>📋 Link kopieren</button><span>… am iPad in Safari öffnen. Den Antwort-Code des iPads dann hier einfügen:</span></div>
+<textarea id=rca placeholder="Antwort-Code vom iPad (beginnt mit a|…)"></textarea><div class=r><button id=rcg>Verbinden</button><button id=rcn>↻ Neu starten</button></div></details>
+<p style="margin:0;color:#8b95a8;font-size:12px">Mac und iPad müssen im selben WLAN sein. Die Verbindung läuft direkt zwischen den Geräten, ohne Server.</p></div>`;
 document.body.appendChild(rcP);
-const rcS=t=>{rcP.querySelector('#rcs').textContent=t};
+const rcS=(t,err)=>{const e=rcP.querySelector('#rcs');e.textContent=t;e.classList.toggle('err',!!err)};
 const rcShow=o=>{rcP.style.display=o?'flex':'none';if(!o)rcCam(0)};
 function rcSend(o){const d=RC.dc;if(d&&d.readyState=='open')try{d.send(JSON.stringify(o))}catch(x){}}
 function rcState(){return{t:'st',m:mode,v:v.map(x=>Math.round(x*1000)),pz:paused?1:0,evo:evo?1:0,ar:W/H,pr:Object.keys(P_).map(Number).filter(n=>P_[n])}}
-async function rcStart(){
- try{RC.pc&&RC.pc.close()}catch(x){}RC.dc=null;clearInterval(RC.iv);
- if(!window.RTCPeerConnection)return rcS('Dieser Browser unterstützt kein WebRTC');
- rcS('Erzeuge Code …');rcP.querySelector('#rcq').innerHTML='';rcP.querySelector('#rca').value='';
- const pc=new RTCPeerConnection(RL.RTC);RC.pc=pc;const dc=pc.createDataChannel('ctl');
- dc.onopen=()=>{RC.dc=dc;rcSend({t:'cfg',PR:PR.map(q=>[q[0],q[2]||'']),BT,modes:[[0,'🌊 Welle'],[3,'🐠 Tiefe'],[4,'☁ Wolken'],[5,'🔷 Prisma L.'],[6,'🐦 Murm.'],[7,'🫧 Prisma'],[8,'📺 Retro 80']],dead:[...DEAD],alt:ALTM,rel:REL.map(s=>[...s]),ar:W/H});
-  rcSend(rcState());RC.iv=setInterval(()=>rcSend(rcState()),150);rcShow(0);rcB.classList.add('on');msg('📲 iPad verbunden')};
- dc.onclose=()=>{clearInterval(RC.iv);RC.dc=null;rcB.classList.remove('on');SE.rm=SE.rmi=0;rcUp();msg('📲 iPad getrennt')};
- dc.onmessage=ev=>{try{rcMsg(JSON.parse(ev.data))}catch(x){}};
- pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed')rcS('Verbindung fehlgeschlagen – gleiches WLAN? Neuen Code erzeugen.')};
- await pc.setLocalDescription(await pc.createOffer());await RL.gather(pc);
- const code=RL.pack('offer',pc.localDescription.sdp);if(!code.split('|')[5])rcS('Achtung: keine Netzwerkadresse gefunden – WLAN prüfen');else rcS('Bereit – warte auf das iPad');
- RC.url=new URL('remote.html',location.href).href+'#c='+encodeURIComponent(code);
- rcP.querySelector('#rcq').innerHTML=RL.qrSvg(RC.url)}
-async function rcAnswer(t){const c=RL.extract(t);if(!c.startsWith('a|'))return rcS('Das ist kein Antwort-Code vom iPad (beginnt mit a|)');
- if(!RC.pc||RC.pc.signalingState!='have-local-offer')return rcS('Code passt nicht mehr – bitte „Neuer Code“ und am iPad neu scannen');
- try{rcCam(0);rcS('Verbinde …');await RC.pc.setRemoteDescription(RL.unpack(c))}catch(er){rcS('Fehler: '+er.message)}}
-async function rcCam(on){const vd=rcP.querySelector('#rcv');
- if(!on){RC.scan=0;if(RC.cam){RC.cam.getTracks().forEach(t=>t.stop());RC.cam=null}vd.style.display='none';return}
- try{RC.cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:1280}});vd.srcObject=RC.cam;vd.style.display='';await vd.play()}catch(er){return rcS('Kamera: '+(er.message||er.name))}
- let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(x){}}
- if(!det&&!window.jsQR){await new Promise(r=>{const s=document.createElement('script');s.src='lib/jsQR.js';s.onload=s.onerror=r;document.head.appendChild(s)})}
- const cv2=document.createElement('canvas'),cx=cv2.getContext('2d',{willReadFrequently:true});RC.scan=1;rcS('Halte den QR-Code des iPads vor die Kamera …');
- const step=async()=>{if(!RC.scan)return;let txt='';
+function rcBase(){let p=location.pathname;if(!p.endsWith('/'))p=/\.[a-z]+$/i.test(p)?p.replace(/[^/]*$/,''):p+'/';return location.origin+p}
+async function rcCamOn(){const vd=rcP.querySelector('#rcv'),hint=rcP.querySelector('#rcvh');
+ if(RC.cam)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Keine Kamera verfügbar – unten „Ohne Kamera koppeln“';return false}
+ try{RC.cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}}});vd.srcObject=RC.cam;await vd.play();hint.textContent='';return true}
+ catch(er){hint.textContent='Kamera nicht erlaubt ('+(er.name||'Fehler')+'). Erlaube sie in der Adressleiste oder nutze unten „Ohne Kamera koppeln“.';rcP.querySelector('#rcd').open=true;return false}}
+function rcCam(on){if(!on){RC.scan=0;if(RC.cam){RC.cam.getTracks().forEach(t=>t.stop());RC.cam=null}return}}
+async function rcScan(){const vd=rcP.querySelector('#rcv');let det=null;
+ if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(x){}}
+ if(!det&&!window.jsQR)await new Promise(r=>{const s=document.createElement('script');s.src='lib/jsQR.js';s.onload=s.onerror=r;document.head.appendChild(s)});
+ const c2=document.createElement('canvas'),cx=c2.getContext('2d',{willReadFrequently:true});RC.scan=1;
+ const step=async()=>{if(!RC.scan||!RC.cam)return;let txt='';
   try{if(det){const r=await det.detect(vd);if(r[0])txt=r[0].rawValue}
-   else if(window.jsQR&&vd.videoWidth){const w=640,h=Math.round(640*vd.videoHeight/vd.videoWidth);cv2.width=w;cv2.height=h;cx.drawImage(vd,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r)txt=r.data}}catch(x){}
-  if(txt.startsWith('a|'))return rcAnswer(txt);setTimeout(step,120)};step()}
+   else if(window.jsQR&&vd.videoWidth){const w=800,h=Math.round(w*vd.videoHeight/vd.videoWidth);c2.width=w;c2.height=h;cx.drawImage(vd,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}}catch(x){}
+  if(/^a\|/.test(txt)){RC.scan=0;return rcAnswer(txt)}
+  if(/^o\||remote\.html/.test(txt))rcS('Das ist der Code des Macs – das iPad muss seinen eigenen Code zeigen (Schritt 2).',1);
+  setTimeout(step,150)};step()}
+async function rcStart(){
+ try{RC.pc&&RC.pc.close()}catch(x){}RC.dc=null;clearInterval(RC.iv);clearTimeout(RC.to);
+ const q=rcP.querySelector('#rcq');q.innerHTML='';rcP.querySelector('#rca').value='';rcP.querySelector('#rc1').classList.remove('dn');rcP.querySelector('#rc2').classList.add('dn');
+ if(!window.RTCPeerConnection)return rcS('Dieser Browser unterstützt keine Direktverbindung (WebRTC).',1);
+ rcS('Bitte die Kamera erlauben …');const cam=await rcCamOn();
+ rcS('Erzeuge Code …');
+ const pc=new RTCPeerConnection(RL.RTC);RC.pc=pc;const dc=pc.createDataChannel('ctl');
+ dc.onopen=()=>{clearTimeout(RC.to);RC.dc=dc;rcSend({t:'cfg',PR:PR.map(q=>[q[0],q[2]||'']),BT,modes:[[0,'🌊 Welle'],[3,'🐠 Tiefe'],[4,'☁ Wolken'],[5,'🔷 Prisma L.'],[6,'🐦 Murm.'],[7,'🫧 Prisma'],[8,'📺 Retro 80']],dead:[...DEAD],alt:ALTM,rel:REL.map(s=>[...s]),ar:W/H});
+  rcSend(rcState());RC.iv=setInterval(()=>rcSend(rcState()),150);rcS('✓ Verbunden');setTimeout(()=>rcShow(0),700);rcB.classList.add('on');rcB.innerHTML='📲 iPad verbunden';msg('📲 iPad verbunden')};
+ dc.onclose=()=>{clearInterval(RC.iv);RC.dc=null;rcB.classList.remove('on');rcB.innerHTML='📲 iPad koppeln';SE.rm=SE.rmi=0;markMods();msg('📲 iPad getrennt')};
+ dc.onmessage=ev=>{try{rcMsg(JSON.parse(ev.data))}catch(x){}};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed')rcFail()};
+ await pc.setLocalDescription(await pc.createOffer());await RL.gather(pc);
+ const code=RL.pack('offer',pc.localDescription.sdp);
+ if(!code.split('|')[5])return rcS('Keine Netzwerkadresse gefunden – ist der Mac mit einem WLAN verbunden?',1);
+ RC.url=rcBase()+'remote.html#c='+encodeURIComponent(code);q.innerHTML=RL.qrSvg(RC.url);
+ rcP.querySelector('#rc2').classList.remove('dn');
+ rcS(cam?'Warte auf das iPad …':'Warte auf den Antwort-Code (unten einfügen) …');if(cam)rcScan()}
+function rcFail(){rcS('Verbindung kommt nicht zustande. Sind Mac und iPad im selben WLAN? Gäste- und Firmen-WLANs blockieren das oft – dann den persönlichen Hotspot des iPads nutzen. „↻ Neu starten“ unter „Ohne Kamera koppeln“.',1)}
+async function rcAnswer(t){const c=RL.extract(t);if(!c.startsWith('a|'))return rcS('Das ist kein Antwort-Code vom iPad (er beginnt mit a|).',1);
+ if(!RC.pc||RC.pc.signalingState!='have-local-offer')return rcS('Dieser Code gehört zu einem älteren Versuch – bitte am iPad den neuen Code von Schritt 1 scannen.',1);
+ try{rcS('iPad erkannt – verbinde …');await RC.pc.setRemoteDescription(RL.unpack(c));RC.to=setTimeout(()=>{if(!RC.dc)rcFail()},12000)}catch(er){rcS('Fehler: '+er.message,1)}}
 rcP.querySelector('#rcx').onclick=()=>rcShow(0);
 rcP.querySelector('#rcn').onclick=rcStart;
-rcP.querySelector('#rcc').onclick=async()=>{try{await navigator.clipboard.writeText(RC.url);rcS('Link kopiert – am iPad in Ripple Remote einfügen')}catch(x){prompt('Link kopieren:',RC.url)}};
-rcP.querySelector('#rck').onclick=()=>RC.scan?rcCam(0):rcCam(1);
+rcP.querySelector('#rcc').onclick=async()=>{try{await navigator.clipboard.writeText(RC.url);rcS('Link kopiert')}catch(x){prompt('Link kopieren:',RC.url)}};
 rcP.querySelector('#rcg').onclick=()=>rcAnswer(rcP.querySelector('#rca').value);
 rcP.querySelector('#rca').oninput=e=>{if(/a\|\S+\|/.test(e.target.value))rcAnswer(e.target.value)};
 rcP.onkeydown=e=>e.stopPropagation();
 const rcB=document.createElement('button');rcB.dataset.t='rc';rcB.innerHTML='📲 iPad koppeln';ui.querySelector('#tb').appendChild(rcB);
-rcB.onclick=ev=>{ev.stopPropagation();rcShow(1);if(!RC.dc)rcStart();else rcS('iPad ist verbunden. „Neuer Code“ koppelt neu.')};
+rcB.onclick=ev=>{ev.stopPropagation();rcShow(1);if(RC.dc)rcS('iPad ist verbunden. „Ohne Kamera koppeln → Neu starten“ koppelt neu.');else rcStart()};
 // Fingers on the iPad pad act like fingers on this canvas
 function rPtr(m){const rc=cv.getBoundingClientRect(),ev={pointerId:'r'+m.id,clientX:rc.left+m.x*rc.width,clientY:rc.top+m.y*rc.height,pointerType:'touch',timeStamp:performance.now(),shiftKey:false};
  if(m.ph=='d'){if(mouse.b>=0&&mouse.id!==ev.pointerId){xp.set(ev.pointerId,ev.timeStamp);if(mouse.b==0)addDrop(ev,.7);return}
   mouse.id=ev.pointerId;mouse.b=m.tl>=2?2:0;mouse.s=m.tl==1||m.tl==3;pm(ev)}
  else if(m.ph=='m')pm(ev);
  else{if(ev.pointerId===mouse.id){mouse.b=-1;mouse.id=null}xp.delete(ev.pointerId)}}
-function rcUp(){markMods()}
 function rcMsg(m){switch(m.t){
  case'p':if(m.i>=0&&m.i<PR.length&&!DEAD.has(m.i)){const x=Math.max(0,Math.min(1,+m.v));v[m.i]=x;pk[m.i]=0;tc[m.i]=1;sl[m.i].value=x;fill(sl[m.i])}break;
  case'f':if(m.k=='stasis'){stH=m.v?1:0;if(stH)flash('stasis')}else if(m.k in bm)fire(m.k);break;
@@ -987,7 +1006,7 @@ function rcMsg(m){switch(m.t){
  case'bw':{const r=ui.querySelector('#bwr input');if(r){r.value=Math.max(2,Math.min(40,+m.v));r.oninput()}break}
  case'pt':rPtr(m);break;
  case's':{RC.sT=performance.now();const a=m.a||[];for(let i=0;i<3;i++)SE.raw[i]=+a[i]||0;const rm=!!m.mo,ri=m.l>=0;if(ri)SE.raw[3]=+m.l;
-  if(rm!=!!SE.rm||ri!=!!SE.rmi){SE.rm=rm;SE.rmi=ri;rcUp()}break}
+  if(rm!=!!SE.rm||ri!=!!SE.rmi){SE.rm=rm;SE.rmi=ri;markMods()}break}
  case'ev':sAct(m.k=='sh'?SE.shake:SE.onset,+m.a||.5);break}}
 // MIDI
 const hi={};

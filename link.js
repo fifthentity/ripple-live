@@ -21,6 +21,6 @@ const RL={
   (cs?cs.split(','):[]).forEach((c,i)=>{const[ad,po,ty]=c.split('~');const typ={h:'host',s:'srflx',p:'prflx'}[ty]||'host';
    L.push('a=candidate:'+(i+1)+' 1 udp '+(2122260223-i*256)+' '+ad+' '+po+' typ '+typ+(typ=='host'?'':' raddr 0.0.0.0 rport 0'))});
   return{type:t=='o'?'offer':'answer',sdp:L.join('\r\n')+'\r\n'}},
- qrSvg(text){const q=qrcode(0,'L');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:3,scalable:true})},
+ qrSvg(text,l){const q=qrcode(0,l||'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:3,scalable:true})},
  extract(s){s=(s||'').trim();const m=s.match(/[#&?]c=([^&\s]+)/);if(m)s=decodeURIComponent(m[1]);const k=s.match(/[oa]\|[^\s]+/);return k?k[0]:s}
 };
