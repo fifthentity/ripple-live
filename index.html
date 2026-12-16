@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v42</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v43</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -173,7 +173,9 @@ const LIN=gl.getExtension('OES_texture_float_linear')?gl.LINEAR:gl.NEAREST;
 const dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)):'';
 const VS=`#version 300 es
 out vec2 vIn;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vIn=p;gl_Position=vec4(p*2.-1.,0,1);}`;
-const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw,uVf,uVR,uVi,uKr;uniform vec2 uVp;uniform vec4 uAu;uniform float uAk;uniform vec3 uVc;
+const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw,uVf,uVR,uVi,uKr;uniform vec2 uVp;uniform vec4 uAu;uniform float uAk;uniform vec3 uVc;uniform sampler2D uAF;uniform float uAf;
+vec3 afp(float x){vec3 a=mix(vec3(.12,.05,.5),vec3(.95,.15,.62),smoothstep(.12,.45,x));a=mix(a,vec3(1.,.72,.22),smoothstep(.5,.78,x));a=mix(a,vec3(1.,1.,.92),smoothstep(.84,1.,x));
+ vec3 b=mix(vec3(.04,.1,.5),vec3(.25,.75,1.),smoothstep(.12,.7,x));b=mix(b,vec3(.92,1.,1.),smoothstep(.84,1.,x));return mix(a,b,clamp(uVt*1.4-.28,0.,1.));}
 vec2 gV;uniform float uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
 float sd(int i,vec2 q){
  vec2 asp=vec2(uA,1.);
@@ -226,6 +228,13 @@ vec3 post(vec3 c,vec2 vu){
   float n=fb(p*1.5+w*1.8+vec2(0.,t*.008),4)+.28*(1.-smoothstep(.15,.8,length((vu-.5)*vec2(uA*.8,1.))));
   float th=mix(1.,.3,uVw),m=smoothstep(th-.14,th+.14,n)*smoothstep(0.,.2,uVw);
   vec3 v=vtex(vu+(w-.5)*.05*uVb);c=mix(c,mix(v,max(c,v),.35)+c*.12,m);}
+  if(uAf>.001){vec4 F=texture(uAF,vu);vec2 px=vec2(.005/uA,.005);
+   float gI=(texture(uAF,vu+px).r+texture(uAF,vu-px).r+texture(uAF,vu+vec2(px.x,-px.y)).r+texture(uAF,vu+vec2(-px.x,px.y)).r)*.25;
+   float gE=(texture(uAF,vu+px*1.6).g+texture(uAF,vu-px*1.6).g+texture(uAF,vu+vec2(px.x,-px.y)*1.6).g+texture(uAF,vu+vec2(-px.x,px.y)*1.6).g)*.25;
+   float E=F.g,bd=.55+.45*cos(E*36.-uTm*1.2);
+   vec3 col=afp(E)*smoothstep(.03,.12,E)*bd*1.15+afp(gE)*gE*.7+vec3(.45,.5,.8)*F.r*.1+vec3(.22,.42,1.)*F.b*.8;
+   col*=1.+uAu.w*uAk*.6;c*=1.-uAf*.6*smoothstep(.05,.6,gI);
+   c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(col*uAf,0.,1.))+max(c-1.,0.);}
   if(uVf>.001){vec2 P=(vu-uVp)*vec2(uA,1.);float t=uTm*.6,R=uVR,d=length(P),an=atan(P.y,P.x);vec2 cs=vec2(cos(an),sin(an));
    float W=(1.-uKr)*(.55+uVb);
    float wb=.5*(.6+.4*sin(t*.13))*sin(2.*an+t*.5+1.3*sin(t*.23))+.36*(.5+.5*sin(t*.17+1.))*sin(3.*an-t*.7+2.*sin(t*.11))+.24*(.5+.5*sin(t*.29+2.))*sin(4.*an+t*1.1)+.07*sin(5.*an-t*1.3+sin(t*.4));
@@ -659,7 +668,7 @@ const PR=[['Emit X',.5,'EMITTER / HINDERNIS'],['Emit Y',.5],['Hind. X',.7],['Hin
 ['Freq',.45,'WELLE & FARBE'],['Speed',.9],['Damp',.1],['Gain',.5],['Light',.5],['Rot',.35],['Grün',.65],['Blau',1],['Relief',.35],
 ['Drone',0,'QUELLEN'],['Decay',.5],['Size',.5],['Phase',0],['Orbit',.5],['Voices',0],['Spread',.3],
 ['H-Winkel',.5,'HINDERNIS FORM'],['H-Länge',0],['H-Spalt',0],
-['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Unschärfe',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Größe',.5],['Video-Flug',.35]];
+['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Unschärfe',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Größe',.5],['Video-Flug',.35],['Key-Schwelle',.4],['Feedback',.7]];
 const BT=[['Panic','panic'],['Tap','tap'],['Slow/Fast','mode'],['Modus','scene'],['Tropfen','drop'],['Flächen','mask'],['N→Quelle','notes'],['Undo','undo'],['Random','random'],['Evolve','evo'],['Stasis','stasis'],['Video ⏭','vnext'],['Kamera ⇅','vcam'],['Audio ⇅','aud'],['Kugel ⇅','orb'],['Kugel rund','round']];
 let cc=PR.map((_,i)=>i==41?1:70+i),bm={panic:'',tap:'',mode:'',scene:'',drop:'',mask:'',notes:'',undo:'',random:'',evo:'',stasis:'',vnext:'',vcam:'',aud:'',orb:'',round:''};
 try{const o=JSON.parse(localStorage.rl4);cc=PR.map((_,i)=>o.cc[i]??(i==41?1:70+i));bm={...bm,...o.bm}}catch(e){}
@@ -671,7 +680,7 @@ const FMT={'16:9':16/9,'9:16':9/16,'4:3':4/3,'3:4':3/4},aspect=()=>FMT[fmt]||Mat
 try{if(localStorage.rl27r!=null)rsM=+localStorage.rl27r}catch(x){}
 let lfoArm=-1,skipM=0,showAll=0;const rowEl=[],cards=[],tc=PR.map(()=>0);
 const pk=PR.map(()=>0),lk=[],e=v.slice(),evN=PR.map(()=>0),evS=PR.map(()=>0);
-const LK0=[2,3,18,20,21,22,23,24,25,31,34,35,37,38,39,41,42,50,51,55,56,57,58,59,60,61,62];let lock=PR.map((_,i)=>LK0.includes(i));try{const q=JSON.parse(localStorage.rl15k);if(q.length==PR.length)lock=q;else if(q.length<PR.length)lock=PR.map((_,i)=>i<q.length?q[i]:LK0.includes(i))}catch(x){}
+const LK0=[2,3,18,20,21,22,23,24,25,31,34,35,37,38,39,41,42,50,51,55,56,57,58,59,60,61,62,63,64];let lock=PR.map((_,i)=>LK0.includes(i));try{const q=JSON.parse(localStorage.rl15k);if(q.length==PR.length)lock=q;else if(q.length<PR.length)lock=PR.map((_,i)=>i<q.length?q[i]:LK0.includes(i))}catch(x){}
 const saveLk=()=>{try{localStorage.rl15k=JSON.stringify(lock)}catch(x){}};
 function kn(i,x){const l=lk[i];lk[i]=x;if(!pk[i]){if(Math.abs(x-v[i])<.02||(l!=null&&(l-v[i])*(x-v[i])<=0))pk[i]=1;else return msg('Abholen: '+PR[i][0]+' → '+Math.round(v[i]*127))}tc[i]=1;v[i]=x;sl[i].value=x;fill(sl[i])}
 function rnd(){const ft=.5*120**v[37];PR.forEach((_,i)=>{if(!lock[i]&&!DEAD.has(i)&&(showAll||REL[mode].has(i)))setP(i,.08+.84*Math.random())});gr=3/ft;grT=tm+ft*1.4;startFade(Math.min(4,ft));s[18]=v[18];s[23]=v[23];msg('Random')}
@@ -700,7 +709,7 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const isApp=()=>navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
 function toggleFS(){if(isApp()&&!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))return msg('Läuft bereits als App im Vollbild');const d=document.documentElement;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return msg('Vollbild: Teilen → „Zum Home-Bildschirm“ und als App öffnen');try{const q=r.call(d);if(q&&q.catch)q.catch(()=>msg('Vollbild nicht möglich – „Zum Home-Bildschirm“ nutzen'))}catch(x){}}
 const GI={'AUDIO-REAKTION':'🔊','EMITTER / HINDERNIS':'📍','WELLE & FARBE':'🎨','QUELLEN':'🎛','HINDERNIS FORM':'🧱','KALEIDOSKOP':'🔮','BEAT (Tap/Clock)':'🥁','MYZEL':'🍄','RAUM / BEAMER':'📽','TROPFEN':'💧','FADES & EVOLVE':'⏳','WASSER & ZEIT':'🌊','WETTER & DREHUNG':'⛈','WIND':'💨','FLÄCHEN-LOOK':'💠','SCHWARM':'🐦','PRISMA':'🔷','VIDEO':'🎞','AUFNAHME':'⏺','MODULATION (LFO)':'〰','AKTIONEN':'⚡','PRESETS & FLÄCHEN':'💾'};
-const IC=['↔','↕','↔','↕','〰','⏱','🔉','🔆','💡','R','G','B','⛰','🔊','⏳','⭕','🌓','🪐','👥','✴','📐','📏','🚪','🔮','↔','↕','🥁','🌿','🎯','◉','🧭','🔍','◢','✨','⚫','▣','💧','⏳','🧬','🌊','☀','🧊','🔄','⚡','💎','💨','🧭','↔','🌀','⏳','💠','💎','🐦','🧲','↯','🌗','🎞','🌀','🪞','🎨','⏩','🫧','🛸'];
+const IC=['↔','↕','↔','↕','〰','⏱','🔉','🔆','💡','R','G','B','⛰','🔊','⏳','⭕','🌓','🪐','👥','✴','📐','📏','🚪','🔮','↔','↕','🥁','🌿','🎯','◉','🧭','🔍','◢','✨','⚫','▣','💧','⏳','🧬','🌊','☀','🧊','🔄','⚡','💎','💨','🧭','↔','🌀','⏳','💠','💎','🐦','🧲','↯','🌗','🎞','🌀','🪞','🎨','⏩','🫧','🛸','🔑','♾'];
 const cols=[0,1,2,3,4].map(()=>{const c=document.createElement('div');c.className='col';ui.appendChild(c);return c});
 const CM={'AUDIO-REAKTION':0,'AKTIONEN':0,'PRESETS & FLÄCHEN':0,'WELLE & FARBE':1,'QUELLEN':1,'EMITTER / HINDERNIS':2,'HINDERNIS FORM':2,'KALEIDOSKOP':1,'BEAT (Tap/Clock)':3,'MYZEL':3,'RAUM / BEAMER':3,'TROPFEN':3,'FADES & EVOLVE':3,'WASSER & ZEIT':4,'WETTER & DREHUNG':4,'WIND':4,'FLÄCHEN-LOOK':4,'SCHWARM':4,'PRISMA':4,'VIDEO':2,'MODULATION (LFO)':2};
 const fill=e=>e.style.setProperty('--p',e.value*100+'%');let cg=null;const grp=(t,o,ord)=>{const d=document.createElement('details');d.open=!!o;d.style.order=ord;d.innerHTML=`<summary class=g><i class=ic>${GI[t]||''}</i> ${t}</summary>`;cols[CM[t]??0].appendChild(d);cg=d};
@@ -731,7 +740,7 @@ BT.forEach(([n,k])=>{const d=document.createElement('div');d.className='pad';d.i
  t.children[0].onclick=()=>set(()=>true);t.children[1].onclick=()=>set(()=>false);t.children[2].onclick=()=>set(i=>LK0.includes(i))}
 const DEAD=new Set([27,28,29,30,33,42]);
 const REL=(()=>{const A=[5,7,8,9,10,11,31,32,34,35,37,38,41,50,51],W=[0,1,2,3,4,6,13,14,15,16,17,18,19,20,21,22,26,36];
- return[[...A,...W,12,23,24,25,39,40],[],[],[...A,...W,39],[...A,4,40,43,45,46,47,48,49,55],[...A,...W,39,43,44,55],[...A,0,1,17,19,36,40,52,53,54,55],[...A,...W,39,44,55],[...A,...W,12,23,24,25,39,40,44]].map(a=>new Set(a.length?[...a,56,57,58,59,60,61,62]:a))})();
+ return[[...A,...W,12,23,24,25,39,40],[],[],[...A,...W,39],[...A,4,40,43,45,46,47,48,49,55],[...A,...W,39,43,44,55],[...A,0,1,17,19,36,40,52,53,54,55],[...A,...W,39,44,55],[...A,...W,12,23,24,25,39,40,44]].map(a=>new Set(a.length?[...a,56,57,58,59,60,61,62,63,64]:a))})();
 function applyRel(){rowEl.forEach((r,i)=>r.style.display=((showAll&&!DEAD.has(i))||REL[mode].has(i))?'':'none');cards.forEach(c=>c.style.display=[...c.querySelectorAll('.r')].some(r=>r.style.display!='none')?'':'none')}
 function flash(k){const g=goB[k];if(!g)return;g.classList.remove('hit');void g.offsetWidth;g.classList.add('hit')}
 const rcl=[];function rollDice(){const b=goB.random.firstChild,now=performance.now();if(b.classList.contains('drip'))return;
@@ -991,7 +1000,40 @@ function audTick(dt,t){AE.k*=Math.exp(-dt*7);AE.sn*=Math.exp(-dt*9);
 // VIDEO BENDING ENGINE: eigene Clips als Textur, von der Wellensimulation gebogen
 const vidT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,vidT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.generateMipmap(gl.TEXTURE_2D);
-[pd,pdT,pdC,pdR,pdS,pdP,pdE].forEach(p=>{gl.useProgram(p);gl.uniform1i(Lc(p,'uVid'),3)});
+[pd,pdT,pdC,pdR,pdS,pdP,pdE].forEach(p=>{gl.useProgram(p);gl.uniform1i(Lc(p,'uVid'),3);gl.uniform1i(Lc(p,'uAF'),4)});
+// ANALOG-FEEDBACK (Kamera als „Analog-Feedback“): Nachbau einer Kette aus Luma-Keyer, Feedback-Schleife und Farbkorrektor.
+// Die Silhouette aus der Kamera wird freigestellt, jedes Bild leicht verkleinert in sich zurückgespeist (Kontur-Bänder),
+// danach in Falschfarben eingefärbt; dazu senkrechte Signalstreifen wie bei einem gebogenen Video-Mischer.
+const FS_AF=`#version 300 es
+precision highp float;
+uniform sampler2D uVid,uP;uniform float uA,uVa,uTh,uFb,uZ,uT,uSz,uBs,uKi;uniform vec2 uPx,uOf;in vec2 vIn;out vec4 o;
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float key(vec2 p){vec2 s=uA>uVa?vec2(1.,uVa/uA):vec2(uA/uVa,1.);vec2 q=.5+(p-.5)*s/uSz;q.y=1.-q.y;
+ if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;float l=dot(textureLod(uVid,q,2.).rgb,vec3(.3,.59,.11));l=mix(l,1.-l,uKi);return smoothstep(uTh-.05,uTh+.05,l);}
+void main(){vec2 uv=vIn;float k=key(uv);vec2 d=uPx*2.5;
+ float ed=clamp(length(vec2(key(uv+vec2(d.x,0.))-key(uv-vec2(d.x,0.)),key(uv+vec2(0.,d.y))-key(uv-vec2(0.,d.y))))*1.2,0.,1.);
+ float jit=(hs(vec2(floor(uv.y*240.),floor(uT*24.)))-.5)*uPx.x*1.2*(.3+uBs);
+ vec2 pu=vec2(.5)+(uv-.5)*uZ+uOf+vec2(jit,0.);float in_=step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
+ vec4 pr=texture(uP,pu)*in_;
+ float I=max(k,pr.r*uFb*.96),E=max(ed,pr.g*uFb);
+ float cl=floor(uv.x*180.),sl=hs(vec2(cl,7.)),fl=hs(vec2(cl,floor(uT*12.)));
+ float st=step(.965-.04*uBs,sl)*(.45+.55*fl)*(.75+.25*hs(vec2(cl,floor(uv.y*140.)+floor(uT*30.))));
+ st+=step(.93,fl)*.18*hs(vec2(cl,floor(uv.y*90.)+floor(uT*30.)))+step(.996,hs(uv*vec2(913.,577.)+fract(uT*7.)))*.5;
+ o=vec4(I,E,clamp(st,0.,1.),1.);}`;
+const pAF=prog(FS_AF);gl.useProgram(pAF);gl.uniform1i(Lc(pAF,'uVid'),3);gl.uniform1i(Lc(pAF,'uP'),5);
+const AF={t:[],f:[],c:0,w:0,h:0,on:0};
+function afSize(){const L=720,w=cv.width>=cv.height?L:Math.round(L*cv.width/cv.height),h=cv.width>=cv.height?Math.round(L*cv.height/cv.width):L;if(w==AF.w&&h==AF.h)return;
+ AF.t.forEach(t=>gl.deleteTexture(t));AF.f.forEach(x=>gl.deleteFramebuffer(x));AF.w=w;AF.h=h;
+ AF.t=[0,1].map(()=>{const t=mkTex(gl.RGBA8,w,h,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));return t});
+ AF.f=AF.t.map(t=>{const x=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,x);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return x})}
+function afTick(tv){const act=CAM.on&&CAM.dm==3&&VID.a>.003;if(!act){AF.on=0;return}if(!AF.w||!AF.on)AF.w=0;afSize();AF.on=1;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,AF.f[1-AF.c]);gl.viewport(0,0,AF.w,AF.h);gl.useProgram(pAF);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidT);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,AF.t[AF.c]);
+ const u=(n,x)=>gl.uniform1f(Lc(pAF,n),x),dr=.0015*(e[62]??.35);
+ u('uA',cv.width/cv.height);u('uVa',VID.ar);u('uTh',.12+.76*(e[63]??.4));u('uFb',.8+.19*(e[64]??.7));u('uZ',1+(e[57]-.2)*.05+AE.k*AE.kf*.05);u('uT',tv);u('uSz',2**((e[61]-.5)*2));u('uBs',AE.o[0]);u('uKi',CAM.ki?1:0);
+ gl.uniform2f(Lc(pAF,'uPx'),1/AF.w,1/AF.h);gl.uniform2f(Lc(pAF,'uOf'),dr*Math.sin(tv*.31),dr*Math.cos(tv*.23));gl.drawArrays(gl.TRIANGLES,0,3);AF.c=1-AF.c}
+afSize();
+
 const VID={el:document.createElement('video'),list:[],idx:0,ready:0,fresh:0,rvfc:0,ar:16/9,a:0,bm:1,rate:1};
 VID.bm=7;try{if(localStorage.rl39v!=null)VID.bm=+localStorage.rl39v}catch(x){}
 {const el=VID.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('muted','');el.preload='auto';
@@ -1019,7 +1061,7 @@ const vLbl=document.createElement('div');vLbl.className='hsT';vLbl.textContent='
 const KG={on:1,a:0,rd:0,st:0,ph:0,tn:10};try{if(localStorage.rl42k!=null)KG.on=+localStorage.rl42k}catch(x){}
 function kgRound(){KG.st=1;KG.ph=0;KG.tn=2.5+Math.random()*4}
 function kgToggle(){KG.on=KG.on?0:1;try{localStorage.rl42k=KG.on}catch(x){}window.kgB&&kgB.classList.toggle('on',!!KG.on);msg(KG.on?'Kugel ein':'Kugel aus')}
-const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'',show:1,dm:0};try{CAM.dev=localStorage.rl38c||'';if(localStorage.rl42d!=null)CAM.dm=+localStorage.rl42d}catch(x){}
+const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'',show:1,dm:0,ki:0};try{CAM.dev=localStorage.rl38c||'';CAM.ki=+(localStorage.rl43i||0);if(localStorage.rl42d!=null)CAM.dm=+localStorage.rl42d}catch(x){}
 {const el=CAM.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);
  el.onloadeddata=()=>{CAM.ready=1;CAM.fresh=1};if('requestVideoFrameCallback' in el){const cb=()=>{CAM.fresh=1;el.requestVideoFrameCallback(cb)};el.requestVideoFrameCallback(cb)}}
 async function camStart(){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
@@ -1036,7 +1078,7 @@ const camT=document.createElement('div');camT.className='tools t3';camT.innerHTM
 const[camB,camHB,camSel]=camT.children;window.camSel=camSel;camSel.innerHTML='<option value="">Standard-Kamera</option>';
 camB.onclick=()=>CAM.on?camStop():camStart();camHB.onclick=()=>fire('vcam');camSel.onfocus=devFill;
 camSel.onchange=()=>{CAM.dev=camSel.value;try{localStorage.rl38c=CAM.dev}catch(x){}if(CAM.on)camStart()};
-{const d=rowEl[56].parentNode;d.insertBefore(camT,d.querySelector('.tools.t3')||rowEl[56]);const r=document.createElement('div');r.className='lfo sn';r.innerHTML='<span>Kamera als</span><select><option value=0>⚫ nur in der Kugel</option><option value=2>⚫ + 🖼 Kugel und Bild</option><option value=1>🖼 nur Bild (Blend)</option></select><span></span>';camT.after(r);const kb=document.createElement('div');kb.className='tools t3';kb.innerHTML='<button><i class=ic>⚫</i> Kugel (O)</button><button><i class=ic>◯</i> Jetzt rund</button>';r.after(kb);window.kgB=kb.children[0];kgB.classList.toggle('on',!!KG.on);kgB.onclick=()=>fire('orb');kb.children[1].onclick=()=>fire('round');const q=r.children[1];q.value=CAM.dm;q.onchange=()=>{CAM.dm=+q.value;try{localStorage.rl42d=CAM.dm}catch(x){}}}
+{const d=rowEl[56].parentNode;d.insertBefore(camT,d.querySelector('.tools.t3')||rowEl[56]);const r=document.createElement('div');r.className='lfo sn';r.innerHTML='<span>Kamera als</span><select><option value=0>⚫ nur in der Kugel</option><option value=2>⚫ + 🖼 Kugel und Bild</option><option value=1>🖼 nur Bild (Blend)</option><option value=3>⚡ Analog-Feedback (Keyer)</option></select><button title="Keyer umkehren: dunkle statt helle Bereiche freistellen">◐</button>';camT.after(r);const kb=document.createElement('div');kb.className='tools t3';kb.innerHTML='<button><i class=ic>⚫</i> Kugel (O)</button><button><i class=ic>◯</i> Jetzt rund</button>';r.after(kb);window.kgB=kb.children[0];kgB.classList.toggle('on',!!KG.on);kgB.onclick=()=>fire('orb');kb.children[1].onclick=()=>fire('round');const q=r.children[1],kiB=r.children[2];kiB.classList.toggle('on',!!CAM.ki);kiB.onclick=()=>{CAM.ki=CAM.ki?0:1;kiB.classList.toggle('on',!!CAM.ki);try{localStorage.rl43i=CAM.ki}catch(x){}msg(CAM.ki?'Keyer: dunkle Bereiche':'Keyer: helle Bereiche')};q.value=CAM.dm;q.onchange=()=>{CAM.dm=+q.value;try{localStorage.rl42d=CAM.dm}catch(x){}}}
 {const bs=vLbl.nextSibling&&vLbl.nextSibling.querySelector&&vLbl.nextSibling.querySelector('select');if(bs){const o=document.createElement('option');o.value=6;o.textContent='☁ Wolke';bs.insertBefore(o,bs.firstChild);const o2=document.createElement('option');o2.value=7;o2.textContent='💧 Wasser (klein, diffus)';bs.insertBefore(o2,bs.firstChild);const o3=document.createElement('option');o3.value=8;o3.textContent='🫧 Ferrofluid-Tropfen';bs.insertBefore(o3,bs.firstChild);bs.value=VID.bm}}
 // FERROFLUID-TROPFEN: kleine, wabernde Video-Insel. Video-Größe = Radius, Video-Flug = wie weit/schnell sie umherfliegt.
 VID.fx=.5;VID.fy=.5;VID.fR=.07;VID.ft=Math.random()*50;
@@ -1408,9 +1450,9 @@ function frame(t){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur}
  if(mode==6)boids(dt*stm);const D=[pd,pd,pd,pdT,pdC,pdR,pdS,pdP,pdE][mode],U1=(n,x)=>gl.uniform1f(Lc(D,n),x);
  const ua=aaM==1||aaM==2,fd=xf<1||ua;gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(D);
- vidTick(dt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mode==6?bdT:tex[cur]);
+ vidTick(dt);afTick(tv);gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(D);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mode==6?bdT:tex[cur]);
  U1('uG',.5*16**e[7]);U1('uL',e[8]);U1('uK',e[23]<.08?0:Math.round(2+e[23]*10));U1('uA',cv.width/cv.height);U1('uR',e[12]);
- {const L=CAM.on,fer=L?CAM.dm!=1:VID.bm==8,cl=L?CAM.dm!=0:VID.bm!=8,cb=VID.bm==8?7:VID.bm,va=e[56]*VID.a;U1('uVm',cl&&cb<6?va:0);U1('uVw',cl&&cb>=6?va:0);U1('uVf',KG.a);U1('uVi',fer?VID.a:0);U1('uKr',KG.rd);U1('uVR',VID.fR*(1+.45*AE.vp*AE.o[0]));gl.uniform2f(Lc(D,'uVp'),VID.fx,VID.fy);gl.uniform4f(Lc(D,'uAu'),AE.o[0],AE.o[1],AE.o[2],AE.k);U1('uAk',AE.kf)}U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm==8?7:VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
+ {const L=CAM.on,fer=L?(CAM.dm==0||CAM.dm==2):VID.bm==8,cl=L?(CAM.dm==1||CAM.dm==2):VID.bm!=8,cb=VID.bm==8?7:VID.bm,va=e[56]*VID.a;U1('uVm',cl&&cb<6?va:0);U1('uVw',cl&&cb>=6?va:0);U1('uVf',KG.a);U1('uAf',AF.on?VID.a:0);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,AF.t[AF.c]);gl.activeTexture(gl.TEXTURE0);U1('uVi',fer?VID.a:0);U1('uKr',KG.rd);U1('uVR',VID.fR*(1+.45*AE.vp*AE.o[0]));gl.uniform2f(Lc(D,'uVp'),VID.fx,VID.fy);gl.uniform4f(Lc(D,'uAu'),AE.o[0],AE.o[1],AE.o[2],AE.k);U1('uAk',AE.kf)}U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm==8?7:VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
  gl.uniform2f(Lc(D,'uT'),1/W,1/H);gl.uniform2f(Lc(D,'uKc'),e[24],e[25]);gl.uniform3f(Lc(D,'uC'),e[9],e[10],e[11]);
  const nq=editM?0:surf.length;
  if(nq)surf.forEach((sf,i)=>{UN[i]=sf.p.length;UT[i]=sf.t;sf.p.forEach((q,j)=>{UP[(i*12+j)*2]=q[0];UP[(i*12+j)*2+1]=q[1]});MH.set(mapM(sf),i*9);sf.lv=(sf.lv??1)+((sf.fd===0?0:1)-(sf.lv??1))*(1-Math.exp(-dt*3/ft));UA[i]=sf.en===0?0:sf.lv;UINV[i]=sf.inv?1:0});
