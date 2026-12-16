@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v39</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v40</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -173,7 +173,7 @@ const LIN=gl.getExtension('OES_texture_float_linear')?gl.LINEAR:gl.NEAREST;
 const dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)):'';
 const VS=`#version 300 es
 out vec2 vIn;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vIn=p;gl_Position=vec4(p*2.-1.,0,1);}`;
-const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw;uniform vec3 uVc;
+const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw,uVf,uVR;uniform vec2 uVp;uniform vec3 uVc;
 vec2 gV;uniform float uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
 float sd(int i,vec2 q){
  vec2 asp=vec2(uA,1.);
@@ -226,6 +226,20 @@ vec3 post(vec3 c,vec2 vu){
   float n=fb(p*1.5+w*1.8+vec2(0.,t*.008),4)+.28*(1.-smoothstep(.15,.8,length((vu-.5)*vec2(uA*.8,1.))));
   float th=mix(1.,.3,uVw),m=smoothstep(th-.14,th+.14,n)*smoothstep(0.,.2,uVw);
   vec3 v=vtex(vu+(w-.5)*.05*uVb);c=mix(c,mix(v,max(c,v),.35)+c*.12,m);}
+  if(uVf>.001){vec2 P=(vu-uVp)*vec2(uA,1.);float t=uTm,R=uVR,d=length(P),an=atan(P.y,P.x);vec2 cs=vec2(cos(an),sin(an));
+   float wb=(fb(cs*1.4+vec2(t*.33,-t*.27),3)-.5)*.55+.07*sin(3.*an+t*1.3)+.045*sin(5.*an-t*1.9)+.03*sin(2.*an-t*.7);
+   float sp=pow(max(0.,sin(8.*an+t*.6+3.*fb(cs*.8+t*.11,2))),10.)*.16*uVb;
+   float Rr=R*(1.+wb*(.45+uVb)+sp),x=d/Rr,m=1.-smoothstep(.8,1.,x);
+   float o=m*smoothstep(0.,.5,uVf);c*=1.-.35*smoothstep(0.,.5,uVf)*(1.-smoothstep(1.,1.6,x))*(1.-m);
+   if(o>.001){vec2 lp=P/Rr;float xx=min(x,1.),z=sqrt(max(0.,1.-xx*xx));
+    vec2 fl=(vec2(fb(lp*1.6+vec2(t*.16,0.),3),fb(lp*1.6+vec2(5.2,2.1)-t*.14,3))-.5)*.5*(.3+uVb)+clamp(gV,-1.,1.)*.12;
+    vec2 tp=(lp*(.5+.5*z)+fl)*.42;vec2 tc=clamp(vec2(.5+tp.x/max(uVa,.2),.5-tp.y),.002,.998);
+    vec3 v=textureLod(uVid,tc,mix(.6,5.,uVr)).rgb;v=mix(v,vec3(dot(v,vec3(.3,.59,.11)))*uVc*1.7,uVt);
+    float rim=smoothstep(.45,1.,xx);v*=(.6+.55*z)*(1.-.7*rim);
+    v+=clamp(c,0.,1.)*rim*.45;
+    vec2 hl=lp-vec2(-.33,.38);float spc=pow(max(0.,1.-length(hl*vec2(1.,1.5))*1.9),4.);
+    v+=vec3(.9,.95,1.)*spc*.55+vec3(.7,.8,1.)*pow(rim,6.)*.25;
+    c=mix(c,v,o);}}
  if(gE<8.&&uGl>0.){float sheen=pow(max(0.,sin((vu.x-vu.y)*3.+uTm*.05)),30.);c+=vec3(.6,.75,1.)*sheen*uGl*.15;}
  if(gE<8.&&uBi>0.){vec3 ir=.5+.5*cos(6.2832*(vu.x*.6+vu.y*.4+uTm*.02+vec3(0.,.33,.67)));c=mix(c,c*(.4+1.3*ir),uBi*.7);}
  c*=mix(1.,mix(1.,.2,uTl*smoothstep(.2,1.,vu.y)),uTd);
@@ -639,7 +653,7 @@ const PR=[['Emit X',.5,'EMITTER / HINDERNIS'],['Emit Y',.5],['Hind. X',.7],['Hin
 ['Freq',.45,'WELLE & FARBE'],['Speed',.9],['Damp',.1],['Gain',.5],['Light',.5],['Rot',.35],['Grün',.65],['Blau',1],['Relief',.35],
 ['Drone',0,'QUELLEN'],['Decay',.5],['Size',.5],['Phase',0],['Orbit',.5],['Voices',0],['Spread',.3],
 ['H-Winkel',.5,'HINDERNIS FORM'],['H-Länge',0],['H-Spalt',0],
-['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Unschärfe',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Zoom',.5]];
+['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Unschärfe',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Größe',.35],['Video-Flug',.35]];
 const BT=[['Panic','panic'],['Tap','tap'],['Slow/Fast','mode'],['Modus','scene'],['Tropfen','drop'],['Flächen','mask'],['N→Quelle','notes'],['Undo','undo'],['Random','random'],['Evolve','evo'],['Stasis','stasis'],['Video ⏭','vnext'],['Kamera ⇅','vcam']];
 let cc=PR.map((_,i)=>i==41?1:70+i),bm={panic:'',tap:'',mode:'',scene:'',drop:'',mask:'',notes:'',undo:'',random:'',evo:'',stasis:'',vnext:'',vcam:''};
 try{const o=JSON.parse(localStorage.rl4);cc=PR.map((_,i)=>o.cc[i]??(i==41?1:70+i));bm={...bm,...o.bm}}catch(e){}
@@ -651,7 +665,7 @@ const FMT={'16:9':16/9,'9:16':9/16,'4:3':4/3,'3:4':3/4},aspect=()=>FMT[fmt]||Mat
 try{if(localStorage.rl27r!=null)rsM=+localStorage.rl27r}catch(x){}
 let lfoArm=-1,skipM=0,showAll=0;const rowEl=[],cards=[],tc=PR.map(()=>0);
 const pk=PR.map(()=>0),lk=[],e=v.slice(),evN=PR.map(()=>0),evS=PR.map(()=>0);
-const LK0=[2,3,18,20,21,22,23,24,25,31,34,35,37,38,39,41,42,50,51,55,56,57,58,59,60,61];let lock=PR.map((_,i)=>LK0.includes(i));try{const q=JSON.parse(localStorage.rl15k);if(q.length==PR.length)lock=q;else if(q.length<PR.length)lock=PR.map((_,i)=>i<q.length?q[i]:LK0.includes(i))}catch(x){}
+const LK0=[2,3,18,20,21,22,23,24,25,31,34,35,37,38,39,41,42,50,51,55,56,57,58,59,60,61,62];let lock=PR.map((_,i)=>LK0.includes(i));try{const q=JSON.parse(localStorage.rl15k);if(q.length==PR.length)lock=q;else if(q.length<PR.length)lock=PR.map((_,i)=>i<q.length?q[i]:LK0.includes(i))}catch(x){}
 const saveLk=()=>{try{localStorage.rl15k=JSON.stringify(lock)}catch(x){}};
 function kn(i,x){const l=lk[i];lk[i]=x;if(!pk[i]){if(Math.abs(x-v[i])<.02||(l!=null&&(l-v[i])*(x-v[i])<=0))pk[i]=1;else return msg('Abholen: '+PR[i][0]+' → '+Math.round(v[i]*127))}tc[i]=1;v[i]=x;sl[i].value=x;fill(sl[i])}
 function rnd(){const ft=.5*120**v[37];PR.forEach((_,i)=>{if(!lock[i]&&!DEAD.has(i)&&(showAll||REL[mode].has(i)))setP(i,.08+.84*Math.random())});gr=3/ft;grT=tm+ft*1.4;startFade(Math.min(4,ft));s[18]=v[18];s[23]=v[23];msg('Random')}
@@ -680,7 +694,7 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const isApp=()=>navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
 function toggleFS(){if(isApp()&&!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))return msg('Läuft bereits als App im Vollbild');const d=document.documentElement;if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return msg('Vollbild: Teilen → „Zum Home-Bildschirm“ und als App öffnen');try{const q=r.call(d);if(q&&q.catch)q.catch(()=>msg('Vollbild nicht möglich – „Zum Home-Bildschirm“ nutzen'))}catch(x){}}
 const GI={'EMITTER / HINDERNIS':'📍','WELLE & FARBE':'🎨','QUELLEN':'🎛','HINDERNIS FORM':'🧱','KALEIDOSKOP':'🔮','BEAT (Tap/Clock)':'🥁','MYZEL':'🍄','RAUM / BEAMER':'📽','TROPFEN':'💧','FADES & EVOLVE':'⏳','WASSER & ZEIT':'🌊','WETTER & DREHUNG':'⛈','WIND':'💨','FLÄCHEN-LOOK':'💠','SCHWARM':'🐦','PRISMA':'🔷','VIDEO':'🎞','AUFNAHME':'⏺','MODULATION (LFO)':'〰','AKTIONEN':'⚡','PRESETS & FLÄCHEN':'💾'};
-const IC=['↔','↕','↔','↕','〰','⏱','🔉','🔆','💡','R','G','B','⛰','🔊','⏳','⭕','🌓','🪐','👥','✴','📐','📏','🚪','🔮','↔','↕','🥁','🌿','🎯','◉','🧭','🔍','◢','✨','⚫','▣','💧','⏳','🧬','🌊','☀','🧊','🔄','⚡','💎','💨','🧭','↔','🌀','⏳','💠','💎','🐦','🧲','↯','🌗','🎞','🌀','🪞','🎨','⏩','🔍'];
+const IC=['↔','↕','↔','↕','〰','⏱','🔉','🔆','💡','R','G','B','⛰','🔊','⏳','⭕','🌓','🪐','👥','✴','📐','📏','🚪','🔮','↔','↕','🥁','🌿','🎯','◉','🧭','🔍','◢','✨','⚫','▣','💧','⏳','🧬','🌊','☀','🧊','🔄','⚡','💎','💨','🧭','↔','🌀','⏳','💠','💎','🐦','🧲','↯','🌗','🎞','🌀','🪞','🎨','⏩','🫧','🛸'];
 const cols=[0,1,2,3,4].map(()=>{const c=document.createElement('div');c.className='col';ui.appendChild(c);return c});
 const CM={'AKTIONEN':0,'PRESETS & FLÄCHEN':0,'WELLE & FARBE':1,'QUELLEN':1,'EMITTER / HINDERNIS':2,'HINDERNIS FORM':2,'KALEIDOSKOP':1,'BEAT (Tap/Clock)':3,'MYZEL':3,'RAUM / BEAMER':3,'TROPFEN':3,'FADES & EVOLVE':3,'WASSER & ZEIT':4,'WETTER & DREHUNG':4,'WIND':4,'FLÄCHEN-LOOK':4,'SCHWARM':4,'PRISMA':4,'VIDEO':2,'MODULATION (LFO)':2};
 const fill=e=>e.style.setProperty('--p',e.value*100+'%');let cg=null;const grp=(t,o,ord)=>{const d=document.createElement('details');d.open=!!o;d.style.order=ord;d.innerHTML=`<summary class=g><i class=ic>${GI[t]||''}</i> ${t}</summary>`;cols[CM[t]??0].appendChild(d);cg=d};
@@ -711,7 +725,7 @@ BT.forEach(([n,k])=>{const d=document.createElement('div');d.className='pad';d.i
  t.children[0].onclick=()=>set(()=>true);t.children[1].onclick=()=>set(()=>false);t.children[2].onclick=()=>set(i=>LK0.includes(i))}
 const DEAD=new Set([27,28,29,30,33,42]);
 const REL=(()=>{const A=[5,7,8,9,10,11,31,32,34,35,37,38,41,50,51],W=[0,1,2,3,4,6,13,14,15,16,17,18,19,20,21,22,26,36];
- return[[...A,...W,12,23,24,25,39,40],[],[],[...A,...W,39],[...A,4,40,43,45,46,47,48,49,55],[...A,...W,39,43,44,55],[...A,0,1,17,19,36,40,52,53,54,55],[...A,...W,39,44,55],[...A,...W,12,23,24,25,39,40,44]].map(a=>new Set(a.length?[...a,56,57,58,59,60,61]:a))})();
+ return[[...A,...W,12,23,24,25,39,40],[],[],[...A,...W,39],[...A,4,40,43,45,46,47,48,49,55],[...A,...W,39,43,44,55],[...A,0,1,17,19,36,40,52,53,54,55],[...A,...W,39,44,55],[...A,...W,12,23,24,25,39,40,44]].map(a=>new Set(a.length?[...a,56,57,58,59,60,61,62]:a))})();
 function applyRel(){rowEl.forEach((r,i)=>r.style.display=((showAll&&!DEAD.has(i))||REL[mode].has(i))?'':'none');cards.forEach(c=>c.style.display=[...c.querySelectorAll('.r')].some(r=>r.style.display!='none')?'':'none')}
 function flash(k){const g=goB[k];if(!g)return;g.classList.remove('hit');void g.offsetWidth;g.classList.add('hit')}
 const rcl=[];function rollDice(){const b=goB.random.firstChild,now=performance.now();if(b.classList.contains('drip'))return;
@@ -960,9 +974,16 @@ const[camB,camHB,camSel]=camT.children;window.camSel=camSel;camSel.innerHTML='<o
 camB.onclick=()=>CAM.on?camStop():camStart();camHB.onclick=()=>fire('vcam');camSel.onfocus=devFill;
 camSel.onchange=()=>{CAM.dev=camSel.value;try{localStorage.rl38c=CAM.dev}catch(x){}if(CAM.on)camStart()};
 {const d=rowEl[56].parentNode;d.insertBefore(camT,d.querySelector('.tools.t3')||rowEl[56])}
-{const bs=vLbl.nextSibling&&vLbl.nextSibling.querySelector&&vLbl.nextSibling.querySelector('select');if(bs){const o=document.createElement('option');o.value=6;o.textContent='☁ Wolke';bs.insertBefore(o,bs.firstChild);const o2=document.createElement('option');o2.value=7;o2.textContent='💧 Wasser (klein, diffus)';bs.insertBefore(o2,bs.firstChild);bs.value=VID.bm}}
+{const bs=vLbl.nextSibling&&vLbl.nextSibling.querySelector&&vLbl.nextSibling.querySelector('select');if(bs){const o=document.createElement('option');o.value=6;o.textContent='☁ Wolke';bs.insertBefore(o,bs.firstChild);const o2=document.createElement('option');o2.value=7;o2.textContent='💧 Wasser (klein, diffus)';bs.insertBefore(o2,bs.firstChild);const o3=document.createElement('option');o3.value=8;o3.textContent='🫧 Ferrofluid-Tropfen';bs.insertBefore(o3,bs.firstChild);bs.value=VID.bm}}
+// FERROFLUID-TROPFEN: kleine, wabernde Video-Insel. Video-Größe = Radius, Video-Flug = wie weit/schnell sie umherfliegt.
+VID.fx=.5;VID.fy=.5;VID.fR=.07;VID.ft=Math.random()*50;
+function ferTick(dt){const fl=e[62]??.35,A=cv.width/Math.max(1,cv.height),R=.012+.24*e[61]*e[61],Rw=R*1.25/A;
+ VID.ft+=dt*(.05+.45*fl);const t=VID.ft,k=Math.min(1,fl*1.8),mx=Math.max(0,.5-Rw-.03),my=Math.max(0,.5-R*1.25-.03);
+ const tx=.5+mx*k*(Math.sin(t*.71)*.7+Math.sin(t*1.93+1.3)*.3),ty=.5+my*k*(Math.sin(t*.53+2.1)*.7+Math.sin(t*1.37+.4)*.3);
+ const a=1-Math.exp(-dt*4);VID.fx+=(tx-VID.fx)*a;VID.fy+=(ty-VID.fy)*a;VID.fR+=(R-VID.fR)*a}
 function vidTick(dt){const live=CAM.on,src=live?CAM.el:VID.el,rdy=live?CAM.ready:VID.ready,fT=.5*120**e[37];
  VID.a+=((rdy?(live?CAM.show:1):0)-VID.a)*(1-Math.exp(-dt*3/Math.max(.3,fT)));
+ ferTick(dt);
  const el=VID.el,rate=Math.max(.25,Math.min(4,2**((e[60]-.5)*3)));if(Math.abs(rate-VID.rate)>.01){VID.rate=rate;try{el.playbackRate=rate}catch(x){}}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidT);
  if(live){if(CAM.ready&&src.readyState>=2&&CAM.fresh){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D)}catch(x){}CAM.fresh=0}}
@@ -1326,7 +1347,7 @@ function frame(t){
  const ua=aaM==1||aaM==2,fd=xf<1||ua;gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(D);
  vidTick(dt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mode==6?bdT:tex[cur]);
  U1('uG',.5*16**e[7]);U1('uL',e[8]);U1('uK',e[23]<.08?0:Math.round(2+e[23]*10));U1('uA',cv.width/cv.height);U1('uR',e[12]);
- U1('uVm',VID.bm>=6?0:e[56]*VID.a);U1('uVw',VID.bm>=6?e[56]*VID.a:0);U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
+ {const fer=CAM.on||VID.bm==8;U1('uVm',fer||VID.bm>=6?0:e[56]*VID.a);U1('uVw',!fer&&VID.bm>=6?e[56]*VID.a:0);U1('uVf',fer?e[56]*VID.a:0);U1('uVR',VID.fR);gl.uniform2f(Lc(D,'uVp'),VID.fx,VID.fy)}U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
  gl.uniform2f(Lc(D,'uT'),1/W,1/H);gl.uniform2f(Lc(D,'uKc'),e[24],e[25]);gl.uniform3f(Lc(D,'uC'),e[9],e[10],e[11]);
  const nq=editM?0:surf.length;
  if(nq)surf.forEach((sf,i)=>{UN[i]=sf.p.length;UT[i]=sf.t;sf.p.forEach((q,j)=>{UP[(i*12+j)*2]=q[0];UP[(i*12+j)*2+1]=q[1]});MH.set(mapM(sf),i*9);sf.lv=(sf.lv??1)+((sf.fd===0?0:1)-(sf.lv??1))*(1-Math.exp(-dt*3/ft));UA[i]=sf.en===0?0:sf.lv;UINV[i]=sf.inv?1:0});
