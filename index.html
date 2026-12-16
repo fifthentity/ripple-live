@@ -985,7 +985,8 @@ const recSave=()=>{try{localStorage.rl38r=JSON.stringify(Object.fromEntries(['rc
  rq('rcF').onchange=()=>{if(REC.on){rq('rcF').value=fmt;return msg('Format während der Aufnahme nicht wechselbar')}if(fs){fs.value=rq('rcF').value;fs.onchange()}}}
 const fmtMB=b=>b>1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(1)+' MB',fmtT=s=>{s=Math.floor(s);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 async function recList(){const L=rq('rcL');if(!navigator.storage||!navigator.storage.getDirectory){L.textContent='Dieser Browser hat keinen Aufnahme-Speicher.';return}
- const d=await navigator.storage.getDirectory(),items=[];for await(const[n,h]of d.entries())if(h.kind=='file'&&/^ripple-/.test(n))items.push([n,await h.getFile()]);
+ let d;try{d=await navigator.storage.getDirectory()}catch(x){L.textContent='Aufnehmen geht nur in der Online-Version (https://fifthentity.github.io/ripple-live/), nicht in der lokal geöffneten Datei.';return}
+ const items=[];for await(const[n,h]of d.entries())if(h.kind=='file'&&/^ripple-/.test(n))items.push([n,await h.getFile()]);
  items.sort((a,b)=>b[0].localeCompare(a[0]));L.innerHTML='';if(!items.length){L.textContent='–';return}
  for(const[n,f]of items){const r=document.createElement('div');r.className='tools';r.style.cssText='align-items:center;margin:3px 0';const live=REC.on&&n==REC.name;
   r.innerHTML=`<span style="flex:2;font-size:11px;word-break:break-all">${n}<br>${fmtMB(f.size)}${live?' · läuft':''}</span><button ${live?'disabled':''}>💾 Sichern</button><button ${live?'disabled':''}>🗑</button>`;
@@ -1057,7 +1058,7 @@ const rcS=(t,err)=>{const e=rcP.querySelector('#rcs');e.textContent=t;e.classLis
 const rcShow=o=>{rcP.style.display=o?'flex':'none';if(!o)rcCam(0)};
 function rcSend(o){const d=RC.dc;if(d&&d.readyState=='open')try{d.send(JSON.stringify(o))}catch(x){}}
 function rcState(){return{t:'st',m:mode,v:v.map(x=>Math.round(x*1000)),pz:paused?1:0,evo:evo?1:0,ar:W/H,pr:Object.keys(P_).map(Number).filter(n=>P_[n])}}
-function rcBase(){let p=location.pathname;if(!p.endsWith('/'))p=/\.[a-z]+$/i.test(p)?p.replace(/[^/]*$/,''):p+'/';return location.origin+p}
+function rcBase(){if(location.protocol=='file:')return 'https://fifthentity.github.io/ripple-live/';let p=location.pathname;if(!p.endsWith('/'))p=/\.[a-z]+$/i.test(p)?p.replace(/[^/]*$/,''):p+'/';return location.origin+p}
 async function rcCamOn(){const vd=rcP.querySelector('#rcv'),hint=rcP.querySelector('#rcvh');
  if(RC.cam)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Keine Kamera verfügbar – unten „Ohne Kamera koppeln“';return false}
  try{RC.cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}}});vd.srcObject=RC.cam;await vd.play();hint.textContent='';return true}
