@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v38</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v39</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -174,7 +174,7 @@ const dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?String(gl.getPara
 const VS=`#version 300 es
 out vec2 vIn;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vIn=p;gl_Position=vec4(p*2.-1.,0,1);}`;
 const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw;uniform vec3 uVc;
-uniform float uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
+vec2 gV;uniform float uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
 float sd(int i,vec2 q){
  vec2 asp=vec2(uA,1.);
  if(uMt[i]>.5){vec2 c=uMp[i*12]*asp,u=uMp[i*12+1]*asp-c,v=uMp[i*12+2]*asp-c,d=q-c;float lu=length(u)+1e-4,lv=length(v)+1e-4;vec2 ab=vec2(dot(d,u)/(lu*lu),dot(d,v)/(lv*lv));return(1.-length(ab))*min(lu,lv);}
@@ -184,7 +184,7 @@ float sd(int i,vec2 q){
   d=min(d,length(pa-e*clamp(dot(pa,e)/max(dot(e,e),1e-9),0.,1.)));}
  return ins?d:-d;}
 vec3 mapq(vec2 vu){
- gE=9.;if(uNM==0)return vec3(vu,1.);
+ gE=9.;gV=vec2(0.);if(uNM==0)return vec3(vu,1.);
  vec2 q=vu*vec2(uA,1.);float hole=1.,fw=.003+uFe*.06;vec3 res=vec3(0.);bool found=false,anyN=false;
  for(int i=0;i<8;i++){if(i<uNM&&uMa[i]>.001){float d=sd(i,q);
   if(uMi[i]>.5){hole*=1.-smoothstep(-fw,fw,d)*uMa[i];if(d<0.)gE=min(gE,-d);}
@@ -210,7 +210,18 @@ vec3 vblend(vec3 c,vec3 v,float a){vec3 k=clamp(c,0.,1.),r=v;float l=dot(v,vec3(
  return mix(c,r,a);}
 vec3 post(vec3 c,vec2 vu){
  if(uVm>.001&&uVs<.5)c=vblend(c,vtex(vu),uVm);
- if(uVw>.001){vec2 p=vu*vec2(uA,1.);float t=uTm;
+ if(uVw>.001&&uVbm>6.5){vec2 P=(vu-.5)*vec2(uA,1.);float t=uTm;
+  P-=vec2(sin(t*.05),cos(t*.037))*vec2(.06,.04);
+  vec2 w=vec2(fb(P*2.2+vec2(t*.05,0.),3),fb(P*2.2+vec2(3.1,7.7)-t*.04,3))-.5;
+  vec2 w2=vec2(fb(P*6.+vec2(0.,t*.12),2),fb(P*6.+vec2(4.4,t*.1),2))-.5+.35*vec2(sin(P.y*11.+t*.6),cos(P.x*9.-t*.5))*.1;
+  vec2 q=(P+(w*.22+w2*.1+gV*.2)*(.3+uVb))/(.21*uVz),ar=vec2(max(uVa,.2),1.);
+  float rr=length(q/ar*vec2(.92,1.))+(fb(P*3.5+t*.04,3)-.5)*.5,m=1.-smoothstep(.4,1.,rr);
+  vec2 tc=vec2(q.x/ar.x,-q.y)*.5+.5;float ld=mix(2.,7.5,uVr),br=.004+.03*uVr;
+  vec3 v=(textureLod(uVid,clamp(tc,0.,1.),ld).rgb*2.+textureLod(uVid,clamp(tc+vec2(br,0.),0.,1.),ld).rgb+textureLod(uVid,clamp(tc-vec2(br,0.),0.,1.),ld).rgb+textureLod(uVid,clamp(tc+vec2(0.,br),0.,1.),ld).rgb+textureLod(uVid,clamp(tc-vec2(0.,br),0.,1.),ld).rgb)/6.;
+  v=mix(v,vec3(dot(v,vec3(.3,.59,.11)))*uVc*1.7,uVt);
+  vec3 k=clamp(c,0.,1.);float bg=1.-smoothstep(.04,.5,dot(k,vec3(.3,.59,.11)));
+  vec3 a=clamp(v,0.,1.)*m*uVw*mix(.35,1.,bg);c=1.-(1.-k)*(1.-a)+max(c-1.,0.);}
+ else if(uVw>.001){vec2 p=vu*vec2(uA,1.);float t=uTm;
   vec2 w=vec2(fb(p*1.2+vec2(t*.013,0.),3),fb(p*1.2+vec2(5.2,1.3)-t*.011,3));
   float n=fb(p*1.5+w*1.8+vec2(0.,t*.008),4)+.28*(1.-smoothstep(.15,.8,length((vu-.5)*vec2(uA*.8,1.))));
   float th=mix(1.,.3,uVw),m=smoothstep(th-.14,th+.14,n)*smoothstep(0.,.2,uVw);
@@ -302,6 +313,7 @@ void main(){
   wt=mix(wt,vec3(.9,.95,1.)*(.4+.6*uL),fm*.7);
   wt=mix(wt,hor*.9,uTl*smoothstep(.45,1.,vUv.y)*.55);
   c=mix(c,wt,uWr);}
+ gV=vec2(hx,hy);
  if(uVm>.001){vec2 gN=vec2(hx,hy);float slp=clamp(length(gN)*.6,0.,1.);
   vec3 vR=vtex(vUv+gN*uVb*.08),vM=vtex(vec2(vUv.x,1.-vUv.y)+gN*uVb*.2);
   c=vblend(c,vR,uVm*(1.-.5*uVr*slp));c+=vM*uVm*uVr*(.12+.88*slp)*(.5+.5*uL)*.7;}
@@ -436,7 +448,7 @@ void main(){
   vec3 bgD=mix(vec3(.66,.74,.92),vec3(.97,.98,1.),smoothstep(0.,1.,vUv.y))*(.75+.45*uL);
   float aD=clamp(uRb*(.35+.65*mask)*1.2,0.,1.)*.8;
   vec3 wtD=mix(bgD,bgD*.5+irid*(.35+.6*rid)*1.1+metal*irid*.5*rid+irid*edge*pow(rid,2.)*1.2,aD);
-  wt=mix(wtN,wtD,uDn);
+  wt=mix(wtN,wtD,uDn);gV=vec2(hr-hl,hu-hd)*uG*.5;
   if(uVm>.001){vec2 co=(vec2(hs(vec2(vr.z,5.)),hs(vec2(vr.z,8.)))-.5)*.14*uVb;
    vec2 rp=vec2(vUv.x,1.-vUv.y)+Rf.xy*.2*uVb+co*mask,dsp=(Rf.xy+.1)*.012*(.3+uVb);
    vec3 vS=vec3(vtex(rp+dsp).r,vtex(rp).g,vtex(rp-dsp).b);
@@ -627,7 +639,7 @@ const PR=[['Emit X',.5,'EMITTER / HINDERNIS'],['Emit Y',.5],['Hind. X',.7],['Hin
 ['Freq',.45,'WELLE & FARBE'],['Speed',.9],['Damp',.1],['Gain',.5],['Light',.5],['Rot',.35],['Grün',.65],['Blau',1],['Relief',.35],
 ['Drone',0,'QUELLEN'],['Decay',.5],['Size',.5],['Phase',0],['Orbit',.5],['Voices',0],['Spread',.3],
 ['H-Winkel',.5,'HINDERNIS FORM'],['H-Länge',0],['H-Spalt',0],
-['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Spiegelung',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Zoom',.5]];
+['Kaleido',0,'KALEIDOSKOP'],['Kal X',.5],['Kal Y',.5],['Beat',0,'BEAT (Tap/Clock)'],['Verzweig',.5,'MYZEL'],['Fokus',.5],['Blende',.5],['Drift',.6],['Zoom',.5,'RAUM / BEAMER'],['Tilt',0],['Staub',0],['Schwarz',.35],['Rand',.3],['Regen',.35,'TROPFEN'],['Fade',.35,'FADES & EVOLVE'],['Evolve',.5],['Realismus',.75,'WASSER & ZEIT'],['Sonne',.3],['Stasis',0],['Drehung',.5,'WETTER & DREHUNG'],['Gewitter',.4],['Schimmer',.7],['Wind',.3,'WIND'],['Windrichtung',.1],['Gegenwind',.5],['Wirbel',.5],['Wirbelfade',.4],['Glas',.35,'FLÄCHEN-LOOK'],['Bismut-Ton',.2],['Schwarm',.5,'SCHWARM'],['Zusammenhalt',.35],['Wendigkeit',.5],['Tag/Nacht',0,'PRISMA'],['Video-Mix',0,'VIDEO'],['Bending',.5],['Unschärfe',.5],['Tönung',.2],['Video-Tempo',.5],['Video-Zoom',.5]];
 const BT=[['Panic','panic'],['Tap','tap'],['Slow/Fast','mode'],['Modus','scene'],['Tropfen','drop'],['Flächen','mask'],['N→Quelle','notes'],['Undo','undo'],['Random','random'],['Evolve','evo'],['Stasis','stasis'],['Video ⏭','vnext'],['Kamera ⇅','vcam']];
 let cc=PR.map((_,i)=>i==41?1:70+i),bm={panic:'',tap:'',mode:'',scene:'',drop:'',mask:'',notes:'',undo:'',random:'',evo:'',stasis:'',vnext:'',vcam:''};
 try{const o=JSON.parse(localStorage.rl4);cc=PR.map((_,i)=>o.cc[i]??(i==41?1:70+i));bm={...bm,...o.bm}}catch(e){}
@@ -905,10 +917,10 @@ function sensTick(dt,t){if((SE.rm||SE.rmi)&&performance.now()-RC.sT>1500){SE.rm=
   if(on&&c.d>=0)e[c.d]+=c.a*SE.val[i]*(c.bi?.5:.7)})}
 // VIDEO BENDING ENGINE: eigene Clips als Textur, von der Wellensimulation gebogen
 const vidT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,vidT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
-[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.MIRRORED_REPEAT));
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.generateMipmap(gl.TEXTURE_2D);
 [pd,pdT,pdC,pdR,pdS,pdP,pdE].forEach(p=>{gl.useProgram(p);gl.uniform1i(Lc(p,'uVid'),3)});
 const VID={el:document.createElement('video'),list:[],idx:0,ready:0,fresh:0,rvfc:0,ar:16/9,a:0,bm:1,rate:1};
-try{if(localStorage.rl31v!=null)VID.bm=+localStorage.rl31v}catch(x){}
+VID.bm=7;try{if(localStorage.rl39v!=null)VID.bm=+localStorage.rl39v}catch(x){}
 {const el=VID.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('muted','');el.preload='auto';
  el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);
  el.onloadeddata=()=>{msg('Video läuft: '+el.videoWidth+'×'+el.videoHeight);VID.ar=(el.videoWidth/el.videoHeight)||16/9;VID.ready=1;VID.fresh=1};
@@ -927,14 +939,14 @@ const vLbl=document.createElement('div');vLbl.className='hsT';vLbl.textContent='
 {const vt=document.createElement('div');vt.className='tools t3';vt.innerHTML='<label class=b style="text-align:center;display:block;position:relative;overflow:hidden"><i class=ic>🎞</i> Clips laden</label><button><i class=ic>⏭</i> Nächster</button><button><i class=ic>⏯</i> Play/Pause</button>';
  const[lB,nB,pB]=vt.children;lB.appendChild(vIn);nB.onclick=()=>fire('vnext');pB.onclick=()=>{const el=VID.el;if(!VID.list.length)return vIn.click();if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{});vLbl.textContent=vLbl.textContent.replace('⏸','▶')}else{el.pause();vLbl.textContent=vLbl.textContent.replace('▶','⏸')}};
  const vb=document.createElement('div');vb.className='lfo';vb.innerHTML='<span>Blend</span><select><option value=0>Mischen</option><option value=1>Screen</option><option value=2>Overlay</option><option value=3>Differenz</option><option value=4>Hell-Key</option><option value=5>Dunkel-Key</option></select><span></span>';
- const bs=vb.children[1];bs.value=VID.bm;bs.onchange=()=>{VID.bm=+bs.value;try{localStorage.rl31v=VID.bm}catch(x){}};
+ const bs=vb.children[1];bs.value=VID.bm;bs.onchange=()=>{VID.bm=+bs.value;try{localStorage.rl39v=VID.bm}catch(x){}};
  const d=rowEl[56].parentNode;d.insertBefore(vt,rowEl[56]);d.insertBefore(vLbl,rowEl[56]);d.insertBefore(vb,rowEl[56])}
 // LIVE-KAMERA (z.B. Sony ZV-1 über Imaging Edge Webcam oder HDMI-Capture-Karte)
 const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'',show:1};try{CAM.dev=localStorage.rl38c||''}catch(x){}
 {const el=CAM.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);
  el.onloadeddata=()=>{CAM.ready=1;CAM.fresh=1};if('requestVideoFrameCallback' in el){const cb=()=>{CAM.fresh=1;el.requestVideoFrameCallback(cb)};el.requestVideoFrameCallback(cb)}}
 async function camStart(){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
- const c={width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}};if(CAM.dev)c.deviceId={exact:CAM.dev};
+ const c={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};if(CAM.dev)c.deviceId={exact:CAM.dev};
  try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev)return msg('Kamera: '+(er.message||er.name));CAM.dev='';delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
  const el=CAM.el;el.srcObject=CAM.st;CAM.ready=0;CAM.on=1;CAM.show=1;try{await el.play()}catch(x){}
  const tr=CAM.st.getVideoTracks()[0],st=tr.getSettings();VID.ar=(st.width&&st.height)?st.width/st.height:16/9;
@@ -948,13 +960,13 @@ const[camB,camHB,camSel]=camT.children;window.camSel=camSel;camSel.innerHTML='<o
 camB.onclick=()=>CAM.on?camStop():camStart();camHB.onclick=()=>fire('vcam');camSel.onfocus=devFill;
 camSel.onchange=()=>{CAM.dev=camSel.value;try{localStorage.rl38c=CAM.dev}catch(x){}if(CAM.on)camStart()};
 {const d=rowEl[56].parentNode;d.insertBefore(camT,d.querySelector('.tools.t3')||rowEl[56])}
-{const bs=vLbl.nextSibling&&vLbl.nextSibling.querySelector&&vLbl.nextSibling.querySelector('select');if(bs){const o=document.createElement('option');o.value=6;o.textContent='☁ Wolke';bs.insertBefore(o,bs.firstChild);bs.value=VID.bm}}
+{const bs=vLbl.nextSibling&&vLbl.nextSibling.querySelector&&vLbl.nextSibling.querySelector('select');if(bs){const o=document.createElement('option');o.value=6;o.textContent='☁ Wolke';bs.insertBefore(o,bs.firstChild);const o2=document.createElement('option');o2.value=7;o2.textContent='💧 Wasser (klein, diffus)';bs.insertBefore(o2,bs.firstChild);bs.value=VID.bm}}
 function vidTick(dt){const live=CAM.on,src=live?CAM.el:VID.el,rdy=live?CAM.ready:VID.ready,fT=.5*120**e[37];
  VID.a+=((rdy?(live?CAM.show:1):0)-VID.a)*(1-Math.exp(-dt*3/Math.max(.3,fT)));
  const el=VID.el,rate=Math.max(.25,Math.min(4,2**((e[60]-.5)*3)));if(Math.abs(rate-VID.rate)>.01){VID.rate=rate;try{el.playbackRate=rate}catch(x){}}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidT);
- if(live){if(CAM.ready&&src.readyState>=2&&CAM.fresh){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}catch(x){}CAM.fresh=0}}
- else if(VID.ready&&el.readyState>=2&&(VID.fresh||!VID.rvfc)){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el)}catch(x){}VID.fresh=0}}
+ if(live){if(CAM.ready&&src.readyState>=2&&CAM.fresh){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D)}catch(x){}CAM.fresh=0}}
+ else if(VID.ready&&el.readyState>=2&&(VID.fresh||!VID.rvfc)){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);gl.generateMipmap(gl.TEXTURE_2D)}catch(x){}VID.fresh=0}}
 // AUFNAHME: Bild (feste Auflösung) + Audio-Eingang als eine Datei.
 // Jede Sekunde wird ein Stück in den Browser-Speicher (OPFS) geschrieben und sofort gesichert:
 // bricht etwas ab (Absturz, Akku, Reload), ist alles bis zur letzten Sekunde noch da.
@@ -1314,7 +1326,7 @@ function frame(t){
  const ua=aaM==1||aaM==2,fd=xf<1||ua;gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(D);
  vidTick(dt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mode==6?bdT:tex[cur]);
  U1('uG',.5*16**e[7]);U1('uL',e[8]);U1('uK',e[23]<.08?0:Math.round(2+e[23]*10));U1('uA',cv.width/cv.height);U1('uR',e[12]);
- U1('uVm',VID.bm==6?0:e[56]*VID.a);U1('uVw',VID.bm==6?e[56]*VID.a:0);U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
+ U1('uVm',VID.bm>=6?0:e[56]*VID.a);U1('uVw',VID.bm>=6?e[56]*VID.a:0);U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
  gl.uniform2f(Lc(D,'uT'),1/W,1/H);gl.uniform2f(Lc(D,'uKc'),e[24],e[25]);gl.uniform3f(Lc(D,'uC'),e[9],e[10],e[11]);
  const nq=editM?0:surf.length;
  if(nq)surf.forEach((sf,i)=>{UN[i]=sf.p.length;UT[i]=sf.t;sf.p.forEach((q,j)=>{UP[(i*12+j)*2]=q[0];UP[(i*12+j)*2+1]=q[1]});MH.set(mapM(sf),i*9);sf.lv=(sf.lv??1)+((sf.fd===0?0:1)-(sf.lv??1))*(1-Math.exp(-dt*3/ft));UA[i]=sf.en===0?0:sf.lv;UINV[i]=sf.inv?1:0});
