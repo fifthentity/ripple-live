@@ -731,7 +731,7 @@ function setLd(k,i){LFOS[k].d=i;lfoUI[k].sd.value=i;lfoArm=-1;lfoUI.forEach(u=>u
  markMods();
  msg(i>=0?'LFO'+(k+1)+' → '+PR[i][0]:'LFO'+(k+1)+': kein Ziel')}
 grp('AKTIONEN',1,1);const pads=document.createElement('div');pads.className='pads';cg.appendChild(pads);
-const AI={panic:'🛑',tap:'👆',mode:'🐢',scene:'🔀',drop:'💧',mask:'🔲',notes:'🎹',undo:'↩',random:'🎲',evo:'🧬',stasis:'🧊',vnext:'🎞'},goB={};
+const AI={panic:'🛑',tap:'👆',mode:'🐢',scene:'🔀',drop:'💧',mask:'🔲',notes:'🎹',undo:'↩',random:'🎲',evo:'🧬',stasis:'🧊',vnext:'🎞',vcam:'📷',aud:'🔊',orb:'⚫',round:'◯'},goB={};
 BT.forEach(([n,k])=>{const d=document.createElement('div');d.className='pad';d.innerHTML=`<button class=go data-k=${k}><b>${AI[k]}</b><span>${n}</span></button><div><span></span><button>L</button></div>`;pads.appendChild(d);
  const go=d.children[0],sp=d.children[1].children[0],b=d.children[1].children[1];goB[k]=go;bl[k]=sp;bb[k]=b;
  if(k=='stasis'){go.onpointerdown=()=>{stH=1;flash(k)};go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{stH=0}}else go.onclick=()=>fire(k);b.onclick=()=>{learnB=learnB==k?'':k;learn=-1;refresh()}});
