@@ -1,0 +1,28 @@
+[package]
+name = "ripple-live"
+version = "0.44.0"
+description = "Ripple Live – Live-Visuals (Desktop)"
+authors = ["fifthentity"]
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "ripple_live_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+midir = "0.10"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true

@@ -1,0 +1,164 @@
+// Ripple Live – Brücke zur Desktop-App (Tauri). Im Browser (GitHub Pages, Chrome, iPad) passiert hier NICHTS.
+// In der Desktop-App ersetzt sie, was der macOS-WebView fehlt, ohne die Web-App selbst zu ändern:
+// Web-MIDI (über natives CoreMIDI), Speichern-Dialoge, Aufnahme direkt in eine Datei (Filme/Ripple Live),
+// Vollbild über das Fenster, Interface-Fenster, iPad-Kopplungslink.
+(() => {
+  const T = window.__TAURI__;
+  if (!T || !T.core || !T.event) return;
+  const inv = T.core.invoke, listen = T.event.listen;
+  window.RLT = { desktop: true };
+  document.documentElement.classList.add('tauri');
+
+  // ---------- 1) Web-MIDI-Ersatz ----------
+  const evt = () => ({
+    _l: {},
+    addEventListener(t, f) { (this._l[t] = this._l[t] || []).push(f); },
+    removeEventListener(t, f) { this._l[t] = (this._l[t] || []).filter(x => x !== f); },
+    dispatchEvent(ev) { const h = this['on' + ev.type]; if (h) h.call(this, ev); (this._l[ev.type] || []).forEach(f => f.call(this, ev)); return true; },
+  });
+  const mkPort = (type, name) => {
+    const p = Object.assign(evt(), {
+      id: type + ':' + name, name, manufacturer: '', version: '', type, state: 'connected', connection: 'open',
+      onmidimessage: null, onstatechange: null,
+      open() { return Promise.resolve(this); }, close() { return Promise.resolve(this); },
+    });
+    if (type === 'output') {
+      p.send = d => { inv('midi_send', { port: name, data: Array.from(d) }).catch(() => {}); };
+      p.clear = () => {};
+    }
+    return p;
+  };
+  const acc = Object.assign(evt(), { inputs: new Map(), outputs: new Map(), sysexEnabled: false, onstatechange: null });
+  const sync = (P, quiet) => {
+    const changed = [];
+    [['input', acc.inputs, P.inputs || []], ['output', acc.outputs, P.outputs || []]].forEach(([type, map, names]) => {
+      for (const n of names) if (!map.has(type + ':' + n)) { const p = mkPort(type, n); map.set(p.id, p); changed.push(p); }
+      for (const [id, p] of [...map]) if (!names.includes(p.name)) { p.state = 'disconnected'; p.connection = 'closed'; map.delete(id); changed.push(p); }
+    });
+    if (!quiet) changed.forEach(port => { const ev = { type: 'statechange', port }; port.dispatchEvent(ev); acc.dispatchEvent(ev); });
+  };
+  let midiReady = null;
+  navigator.requestMIDIAccess = () => midiReady || (midiReady = (async () => {
+    sync(await inv('midi_ports'), true);
+    await listen('midi-ports', e => sync(e.payload));
+    await listen('midi-msg', e => {
+      const p = acc.inputs.get('input:' + e.payload.port);
+      if (!p) return;
+      const t = performance.now();
+      p.dispatchEvent({ type: 'midimessage', data: new Uint8Array(e.payload.data), timeStamp: t, receivedTime: t, target: p, currentTarget: p });
+    });
+    return acc;
+  })());
+
+  // ---------- 2) Speichern-Dialog (Preset-Export „Export Presets / alles“) ----------
+  const filters = types => (types || []).map(t => ({
+    name: t.description || 'Datei',
+    extensions: Object.values(t.accept || {}).flat().map(x => String(x).replace(/^\./, '')),
+  }));
+  const saveDialog = (name, types) => inv('plugin:dialog|save', { options: { defaultPath: name, filters: filters(types) } });
+  window.showSaveFilePicker = async (o = {}) => {
+    const path = await saveDialog(o.suggestedName, o.types);
+    if (!path) throw new DOMException('Abgebrochen', 'AbortError');
+    const name = String(path).split(/[\\/]/).pop();
+    return {
+      kind: 'file', name,
+      async createWritable() {
+        const parts = [];
+        return {
+          async write(d) { parts.push(d instanceof Blob ? d : new Blob([d])); },
+          async close() {
+            const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+            await inv('save_bytes', bytes, { headers: { 'x-path': encodeURIComponent(path) } });
+          },
+          async abort() {},
+        };
+      },
+    };
+  };
+
+  // ---------- 3) Aufnahme-Speicher: statt Browser-Speicher direkt in „Filme/Ripple Live“ ----------
+  // Die Web-App schreibt jede Sekunde ein Stück über einen Worker; hier geht jedes Stück sofort auf die Platte.
+  const NativeWorker = window.Worker;
+  window.Worker = function (url, opt) {
+    if (!(typeof url === 'string' && url.startsWith('blob:'))) return new NativeWorker(url, opt);
+    const w = {
+      onmessage: null, onerror: null, terminate() {}, addEventListener() {}, removeEventListener() {},
+      postMessage(m) {
+        (async () => {
+          try {
+            if (m.t === 'open') await inv('rec_open', { name: m.n });
+            else if (m.t === 'w') await inv('rec_append', new Uint8Array(m.b), { headers: { 'x-name': m.n } });
+            else if (m.t === 'close') await inv('rec_close', { name: m.n });
+            if (w.onmessage) w.onmessage({ data: { id: m.id, ok: 1 } });
+          } catch (er) {
+            if (w.onmessage) w.onmessage({ data: { id: m.id, err: String((er && er.message) || er) } });
+          }
+        })();
+      },
+    };
+    return w;
+  };
+  const fileH = it => ({ kind: 'file', name: it.name, getFile: async () => ({ name: it.name, size: it.size, type: '' }) });
+  const recDir = {
+    kind: 'directory', name: 'Ripple Live',
+    async *entries() { for (const it of await inv('rec_list')) yield [it.name, fileH(it)]; },
+    async getFileHandle(n) { const it = (await inv('rec_list')).find(x => x.name === n); if (!it) throw new DOMException('Nicht gefunden', 'NotFoundError'); return fileH(it); },
+    async removeEntry(n) { await inv('rec_remove', { name: n }); },
+  };
+  try {
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { getDirectory: async () => recDir, persist: async () => true, persisted: async () => true, estimate: async () => ({ usage: 0, quota: 0 }) },
+    });
+  } catch (x) {}
+
+  // ---------- Anpassungen, sobald die Web-App geladen ist ----------
+  document.addEventListener('DOMContentLoaded', () => {
+    const say = t => { try { msg(t); } catch (x) {} };
+
+    // Aufnahme „💾 Sichern“: Datei liegt schon auf der Platte → nur noch an den gewählten Ort kopieren.
+    window.recExport = async n => {
+      const st = t => { try { recSt(t); } catch (x) {} };
+      const ext = n.split('.').pop();
+      const dest = await inv('plugin:dialog|save', { options: { defaultPath: n, filters: [{ name: 'Video', extensions: [ext] }] } });
+      if (!dest) return;
+      st('Sichere ' + n + ' …');
+      try { await inv('rec_export', { name: n, dest }); st('✓ Gesichert: ' + dest + ' (das Original bleibt in Filme/Ripple Live).'); }
+      catch (er) { st('⚠ Sichern fehlgeschlagen: ' + er); }
+    };
+    const rcL = document.getElementById('rcL');
+    if (rcL && rcL.previousElementSibling) {
+      const h = rcL.previousElementSibling;
+      h.innerHTML = '<b>Aufnahmen</b> (werden sofort in Filme → Ripple Live gespeichert) <button style="margin-left:6px">📂 Ordner</button>';
+      h.querySelector('button').onclick = () => inv('rec_reveal').catch(er => say('Ordner: ' + er));
+    }
+    // Nur Formate anbieten, die dieser WebView wirklich aufnehmen kann (macOS: MP4 ja, MKV nein).
+    try {
+      const sel = document.getElementById('rcM');
+      if (sel && window.MediaRecorder && typeof RMT !== 'undefined') {
+        for (const o of [...sel.options]) if (RMT[o.value] && !RMT[o.value].some(t => MediaRecorder.isTypeSupported(t))) o.remove();
+        if (!sel.value && sel.options.length) sel.value = sel.options[0].value;
+      }
+    } catch (x) {}
+
+    // iPad-Kopplung: der QR-Code muss auf die Online-Version zeigen, nicht auf die App-interne Adresse.
+    window.rcBase = () => 'https://fifthentity.github.io/ripple-live/';
+
+    // Vollbild über das App-Fenster (Doppelklick, Button, Esc beendet).
+    const win = T.window && T.window.getCurrentWindow ? T.window.getCurrentWindow() : null;
+    if (win) {
+      window.toggleFS = async () => { try { await win.setFullscreen(!(await win.isFullscreen())); } catch (er) { say('Vollbild: ' + er); } };
+      addEventListener('keydown', async e => { if (e.key === 'Escape') { try { if (await win.isFullscreen()) win.setFullscreen(false); } catch (x) {} } });
+    }
+
+    // Interface-Fenster / Schwebend → echtes zweites App-Fenster („Schwebend“ = bleibt im Vordergrund).
+    const openOrig = window.openWin;
+    if (typeof openOrig === 'function') {
+      window.openWin = async pipWanted => { try { await inv('ui_window_mode', { onTop: !!pipWanted }); } catch (x) {} return openOrig(false); };
+      listen('ui-close-req', () => {
+        try { if (typeof pw !== 'undefined' && pw) pw.dispatchEvent(new Event('pagehide')); } catch (x) {}
+        inv('ui_destroy').catch(() => {});
+      });
+    }
+  });
+})();

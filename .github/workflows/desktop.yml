@@ -1,0 +1,55 @@
+name: Desktop-App (macOS)
+on:
+  push:
+    branches: [tauri]
+    tags: ['desktop-v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: Abhängigkeiten
+        working-directory: desktop
+        run: npm ci
+      - name: App bauen (Universal: Apple Silicon + Intel)
+        working-directory: desktop
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Prüfen (Signatur, Info.plist, Architekturen)
+        id: dmg
+        run: |
+          B=desktop/src-tauri/target/universal-apple-darwin/release/bundle
+          APP="$B/macos/Ripple Live.app"
+          codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Identifier|Signature|Format" || true
+          plutil -p "$APP/Contents/Info.plist" | grep -E "NSCamera|NSMicrophone|CFBundleName|LSMinimumSystemVersion"
+          lipo -archs "$APP/Contents/MacOS/ripple-live"
+          F=$(ls "$B"/dmg/*.dmg | head -1)
+          echo "file=$F" >> "$GITHUB_OUTPUT"
+          ls -la "$B"/dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ripple-Live-macOS
+          path: ${{ steps.dmg.outputs.file }}
+          if-no-files-found: error
+      - name: Release (nur bei Tag desktop-v*)
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Ripple Live Desktop ${{ github.ref_name }}
+          files: ${{ steps.dmg.outputs.file }}
