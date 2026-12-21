@@ -28,7 +28,7 @@ jobs:
       - name: Abhängigkeiten
         working-directory: desktop
         run: npm ci
-      - name: App bauen (Universal: Apple Silicon + Intel)
+      - name: "App bauen (Universal – Apple Silicon + Intel)"
         working-directory: desktop
         run: npx tauri build --target universal-apple-darwin --bundles app,dmg
       - name: Prüfen (Signatur, Info.plist, Architekturen)
