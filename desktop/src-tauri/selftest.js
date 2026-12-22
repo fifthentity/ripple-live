@@ -27,11 +27,18 @@
       window.__ci = setInterval(() => { x.fillStyle = '#111'; x.fillRect(0, 0, 640, 360); x.fillStyle = '#fff'; x.beginPath(); x.arc(320 + 90 * Math.sin(performance.now() / 700), 180, 90, 0, 7); x.fill(); }, 33);
       const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async k => k.video ? c.captureStream(30) : g(k);
       await camStart(); const o = {}; for (const dm of [0, 3]) { CAM.dm = dm; await wait(4000); o['darstellung' + dm] = await shot('kamera-' + dm + '.png'); } o.bereit = !!CAM.ready; return o; });
+    // Bildrate getrennt messen: nur Zeichnen in Aufnahmegröße / mit laufendem Rekorder.
+    const rate = async ms => { let n = 0, on = 1; const t0 = performance.now(), f = () => { n++; if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); await wait(ms); on = 0; return +(n / (performance.now() - t0) * 1000).toFixed(1); };
+    await step('bildrate', async () => { const o = { kerne: navigator.hardwareConcurrency }; CAM.dm = 0; for (const L of [1280, 1920, 3840]) { window.recL = L; sizeCv(); await wait(500); o['nurZeichnen_' + cv.width + 'x' + cv.height] = await rate(3000); } window.recL = 0; sizeCv(); return o; });
+    await step('rekorderAllein', async () => { // schlichtes 1080p-Canvas ohne Visuals: Tempo des Encoders dieses Rechners
+      const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d'); let on = 1; const f = () => { x.fillStyle = `hsl(${performance.now() / 10 % 360} 80% 50%)`; x.fillRect(0, 0, 1920, 1080); x.fillStyle = '#fff'; x.fillRect(performance.now() / 3 % 1900, 300, 200, 200); if (on) requestAnimationFrame(f); }; f();
+      const p = [], mr = new MediaRecorder(new MediaStream(c.captureStream(30).getVideoTracks()), { mimeType: 'video/mp4', videoBitsPerSecond: 15e6 }); mr.ondataavailable = e => p.push(e.data); const st = new Promise(r => mr.onstop = r); mr.start(1000); await wait(4000); mr.stop(); await st; on = 0;
+      await save('encoder.mp4', new Uint8Array(await new Blob(p).arrayBuffer())); });
     await step('aufnahme', async () => {
       const ac = new AudioContext(), os = ac.createOscillator(), dst = ac.createMediaStreamDestination(); os.frequency.value = 440; os.connect(dst); os.start(); await ac.resume(); AUD.st = dst.stream;
       document.getElementById('rcR').value = '1920'; document.getElementById('rcP').value = '30';
       await recStart(); if (!REC.on) return 'NICHT GESTARTET: ' + document.getElementById('rcSt').textContent;
-      const o = { mime: REC.mime, audio: ac.state, datei: REC.name }; await wait(6000); await inv('selftest_partial', { name: REC.name }); await wait(4000); recStop();
+      const o = { mime: REC.mime, audio: ac.state, datei: REC.name }; const r1 = rate(5000); await wait(6000); o.bildrateDabei = await r1; await inv('selftest_partial', { name: REC.name }); await wait(4000); recStop();
       for (let i = 0; i < 100 && REC.on; i++) await wait(100); o.fertig = !REC.on; o.liste = (await inv('rec_list')).find(x => x.name === o.datei); o.status = document.getElementById('rcSt').textContent; return o; });
     await step('presetExport', async () => { await inv('save_bytes', new TextEncoder().encode('ok'), { headers: { 'x-path': encodeURIComponent('/tmp/ripple preset ü.json') } }); });
     await step('midi', async () => { const a = await navigator.requestMIDIAccess(), names = () => [...a.inputs.values()].map(i => i.name), o = { vorher: names() }, got = []; const old = onMidi;

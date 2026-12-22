@@ -44,10 +44,16 @@ jobs:
           cd "$RIPPLE_SELFTEST_DIR"
           for f in *.mp4 *.webm; do [ -f "$f" ] || continue; echo "=== $f"; ls -l "$f"
             ffprobe -v error -show_entries format=format_name,duration:stream=codec_name,profile,width,height,avg_frame_rate,channels,sample_rate -of compact "$f" || true
-            ffmpeg -v error -i "$f" -f null - && echo "dekodiert fehlerfrei" || true
+            ffmpeg -v error -i "$f" -fps_mode passthrough -f null - && echo "dekodiert fehlerfrei" || true
+            echo "Bilder: $(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$f")"
             ffmpeg -v error -y -sseof -2 -i "$f" -frames:v 1 -vf scale=960:-1 "$f.png" || true
           done
           ls -la
+          # Kleine Übersicht direkt ins Log (Base64), damit das Ergebnis ohne Download prüfbar ist.
+          i=0; for f in modus-5 modus-0 modus-4 modus-7 kamera-0 kamera-3 vollbild bildschirm absturz.mp4; do
+            [ -f $f.png ] && ffmpeg -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2" s$i.png && i=$((i+1)); done
+          ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
+          echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
           grep -q '"fertig": true' report.json
       - uses: actions/upload-artifact@v4
         if: always()

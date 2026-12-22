@@ -138,6 +138,8 @@
       const sel = document.getElementById('rcM');
       if (sel && window.MediaRecorder && typeof RMT !== 'undefined' && Object.values(RMT).flat().some(t => MediaRecorder.isTypeSupported(t))) {
         for (const o of [...sel.options]) if (RMT[o.value] && !RMT[o.value].some(t => MediaRecorder.isTypeSupported(t))) o.remove();
+        const alt = [...sel.options].find(o => o.value === 'mkv');
+        if (alt && !RMT.mkv.some(t => /matroska/.test(t) && MediaRecorder.isTypeSupported(t))) alt.textContent = 'WebM (VP9)';
         if (!sel.value && sel.options.length) sel.value = sel.options[0].value;
       }
     } catch (x) {}
@@ -169,6 +171,7 @@
         // Dateien, die auf das Interface-Fenster gezogen werden, wie im Hauptfenster behandeln.
         if (typeof pw !== 'undefined' && pw && pw !== dropWin) {
           dropWin = pw;
+          pw.close = () => { inv('ui_destroy').catch(() => {}); }; // window.close() schließt das App-Fenster sonst nicht
           pw.addEventListener('dragover', e => e.preventDefault());
           pw.addEventListener('drop', e => { e.preventDefault(); const ev = new Event('drop'); ev.dataTransfer = e.dataTransfer; window.dispatchEvent(ev); });
         }
