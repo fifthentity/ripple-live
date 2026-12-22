@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v44</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v45</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -264,7 +264,7 @@ vec3 post(vec3 c,vec2 vu){
  c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.85,.98,1.2),uSx*.6);c+=(hs(gl_FragCoord.xy+fract(uTm))-.5)/255.;return c;}
 `;
 const FS_STEP=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 uniform sampler2D uS,uM;uniform float uD,uC,uK,uBh;uniform vec4 uSrc[9],uW1;uniform vec2 uW2;out vec4 o;
 float G(ivec2 q,ivec2 mx){return texelFetch(uS,clamp(q,ivec2(0),mx),0).x;}
 void main(){
@@ -287,7 +287,7 @@ void main(){
  if(m<.02||wall)n=0.;
  o=vec4(n,u,0,1);}`;
 const FS_DISP=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL,uK,uR,uWr,uSun;uniform vec2 uT,uKc;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 vec3 amb(vec2 p,float t){vec3 r=vec3(0.);vec2 d=vec2(.8,.6);float k=1.6,a=.45;
@@ -348,7 +348,7 @@ void main(){
   c=vblend(c,vR,uVm*(1.-.5*uVr*slp));c+=vM*uVm*uVr*(.12+.88*slp)*(.5+.5*uL)*.7;}
  o=vec4(post(c,vUv)*mq.z,1);}`;
 const FS_DISPT=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL,uVe;uniform vec2 uT,uE;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 void main(){
@@ -391,7 +391,7 @@ void main(){
  c*=mix(.75,1.25,uL);
  o=vec4(post(c,vUv)*mq.z,1);}`;
 const FS_DISPC=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform float uG,uL,uSun;uniform vec3 uC;uniform vec4 uVo[8];uniform vec2 uWo;
 in vec2 vIn;out vec4 o;
 vec2 swirl(vec2 b){for(int i=0;i<8;i++){vec4 v=uVo[i];if(v.w!=0.){vec2 d=b-v.xy;float r2=dot(d,d)/(v.z*v.z);float a=v.w*exp(-r2);float cs=cos(a),sn=sin(a);b=v.xy+mat2(cs,sn,-sn,cs)*d;}}return b;}
@@ -442,7 +442,7 @@ void main(){
  c+=vec3(.5,.6,1.)*fl*.25;
  o=vec4(post(c,vUv)*mq.z,1);}`;
 const FS_DISPR=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL;uniform vec2 uT;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 
@@ -486,7 +486,7 @@ void main(){
    wt+=vS*mix(vec3(1.),irid*1.3,.35)*rA*(.6+.6*rid)*(1.+edge*.6)*mix(1.,.6,uDn);}}
  o=vec4(post(wt,vUv)*mq.z,1);}`;
 const FS_DISPS=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uBd;uniform float uG,uL,uSun;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 void main(){
@@ -521,7 +521,7 @@ const VSP=`#version 300 es
 layout(location=0) in vec3 aP;uniform float uPs;void main(){gl_Position=vec4(aP.xy*2.-1.,0.,1.);gl_PointSize=uPs*(.55+.9*aP.z);}`,FSP=`#version 300 es
 precision mediump float;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=1.-smoothstep(.25,1.,d);o=vec4(0.,0.,0.,a*.8);}`;
 const FS_DISPP=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL;uniform vec2 uT;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 float fbm4(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.1+vec2(7.3,1.9);a*=.5;}return s;}
@@ -572,7 +572,7 @@ void main(){
  c=mix(bg,c,mix(1.,al,uDn));
  o=vec4(post(c,vUv)*mq.z,1);}`;
 const FS_DISPE=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL,uK,uR,uWr,uSun;uniform vec2 uT,uKc;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 vec3 PA,PB;
@@ -624,7 +624,7 @@ void main(){
  o=vec4(post(c,vUv)*mq.z,1);}`;
 
 const FS_BLIT=`#version 300 es
-precision highp float;uniform sampler2D uA1,uB1;uniform float uX,uAA;uniform vec2 uPx;in vec2 vIn;out vec4 o;
+precision highp float;precision highp int;uniform sampler2D uA1,uB1;uniform float uX,uAA;uniform vec2 uPx;in vec2 vIn;out vec4 o;
 vec3 fx(vec2 uv,vec2 px){
  vec3 nw=texture(uB1,uv+vec2(-1.,-1.)*px).rgb,ne=texture(uB1,uv+vec2(1.,-1.)*px).rgb,sw=texture(uB1,uv+vec2(-1.,1.)*px).rgb,se=texture(uB1,uv+vec2(1.,1.)*px).rgb,m=texture(uB1,uv).rgb;
  vec3 L=vec3(.299,.587,.114);float lnw=dot(nw,L),lne=dot(ne,L),lsw=dot(sw,L),lse=dot(se,L),lm=dot(m,L);
@@ -1030,7 +1030,7 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl
 // Die Silhouette aus der Kamera wird freigestellt, jedes Bild leicht verkleinert in sich zurückgespeist (Kontur-Bänder),
 // danach in Falschfarben eingefärbt; dazu senkrechte Signalstreifen wie bei einem gebogenen Video-Mischer.
 const FS_AF=`#version 300 es
-precision highp float;
+precision highp float;precision highp int;
 uniform sampler2D uVid,uP;uniform float uA,uVa,uTh,uFb,uZ,uT,uSz,uBs,uKi;uniform vec2 uPx,uOf;in vec2 vIn;out vec4 o;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float key(vec2 p){vec2 s=uA>uVa?vec2(1.,uVa/uA):vec2(uA/uVa,1.);vec2 q=.5+(p-.5)*s/uSz;q.y=1.-q.y;
