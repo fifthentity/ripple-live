@@ -10,6 +10,50 @@ concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Startet die App auf einem echten Mac und prüft Bild, Aufnahme, MIDI, Fenster.
+  selbsttest:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: Bauen
+        working-directory: desktop
+        run: |
+          (HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg > /tmp/brew.log 2>&1; touch /tmp/brew.done) &
+          npm ci
+          npx tauri build --debug --features selftest --bundles app
+      - name: Selbsttest
+        run: |
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
+          "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
+          P=$!
+          (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
+          for i in $(seq 1 150); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
+          cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
+          cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
+          for i in $(seq 1 120); do [ -f /tmp/brew.done ] && break; sleep 1; done
+          cd "$RIPPLE_SELFTEST_DIR"
+          for f in *.mp4 *.webm; do [ -f "$f" ] || continue; echo "=== $f"; ls -l "$f"
+            ffprobe -v error -show_entries format=format_name,duration:stream=codec_name,profile,width,height,avg_frame_rate,channels,sample_rate -of compact "$f" || true
+            ffmpeg -v error -i "$f" -f null - && echo "dekodiert fehlerfrei" || true
+            ffmpeg -v error -y -sseof -2 -i "$f" -frames:v 1 -vf scale=960:-1 "$f.png" || true
+          done
+          ls -la
+          grep -q '"fertig": true' report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Selbsttest
+          path: selbsttest
   macos:
     runs-on: macos-latest
     steps:

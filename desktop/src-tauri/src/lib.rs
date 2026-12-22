@@ -20,6 +20,7 @@ use midir::{Ignore, MidiInput, MidiInputConnection, MidiOutput, MidiOutputConnec
 use serde::Serialize;
 use tauri::{
     ipc::{InvokeBody, Request},
+    utils::config::BackgroundThrottlingPolicy,
     webview::NewWindowResponse,
     AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
@@ -189,14 +190,20 @@ fn rec_path(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
     Ok(rec_dir(app)?.join(name))
 }
 
-#[tauri::command]
+/// Läuft gerade eine Aufnahme? (Schützt vor versehentlichem Schließen.)
+static RECORDING: AtomicBool = AtomicBool::new(false);
+
+// Alle Datei-Befehle laufen als async außerhalb des Haupt-Threads: fsync und große Kopien
+// würden sonst das Fenster anhalten und das Bild ruckeln lassen.
+#[tauri::command(async)]
 fn rec_open(app: AppHandle, name: String) -> Result<(), String> {
     fs::File::create(rec_path(&app, &name)?).map_err(|e| e.to_string())?;
+    RECORDING.store(true, Ordering::SeqCst);
     Ok(())
 }
 
 #[tauri::command]
-fn rec_append(app: AppHandle, request: Request) -> Result<(), String> {
+async fn rec_append(app: AppHandle, request: Request<'_>) -> Result<(), String> {
     let name = request
         .headers()
         .get("x-name")
@@ -215,14 +222,15 @@ fn rec_append(app: AppHandle, request: Request) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn rec_close(app: AppHandle, name: String) -> Result<(), String> {
+    RECORDING.store(false, Ordering::SeqCst);
     let f = fs::File::open(rec_path(&app, &name)?).map_err(|e| e.to_string())?;
     let _ = f.sync_all();
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn rec_list(app: AppHandle) -> Result<Vec<RecItem>, String> {
     let mut v = Vec::new();
     for e in fs::read_dir(rec_dir(&app)?).map_err(|e| e.to_string())?.flatten() {
@@ -238,12 +246,12 @@ fn rec_list(app: AppHandle) -> Result<Vec<RecItem>, String> {
     Ok(v)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn rec_remove(app: AppHandle, name: String) -> Result<(), String> {
     fs::remove_file(rec_path(&app, &name)?).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn rec_export(app: AppHandle, name: String, dest: String) -> Result<(), String> {
     let src = rec_path(&app, &name)?;
     let dest = PathBuf::from(dest);
@@ -253,7 +261,7 @@ fn rec_export(app: AppHandle, name: String, dest: String) -> Result<(), String> 
     fs::copy(&src, &dest).map(|_| ()).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn rec_reveal(app: AppHandle) -> Result<(), String> {
     let d = rec_dir(&app)?;
     #[cfg(target_os = "macos")]
@@ -285,7 +293,7 @@ fn pct_decode(s: &str) -> String {
 
 /// Schreibt Bytes an einen Pfad, den der Nutzer im Speichern-Dialog gewählt hat (Preset-Export).
 #[tauri::command]
-fn save_bytes(request: Request) -> Result<(), String> {
+async fn save_bytes(request: Request<'_>) -> Result<(), String> {
     let path = request
         .headers()
         .get("x-path")
@@ -298,14 +306,21 @@ fn save_bytes(request: Request) -> Result<(), String> {
     fs::write(path, bytes).map_err(|e| e.to_string())
 }
 
+#[cfg(feature = "selftest")]
+mod selftest;
+
 // ---------- Interface-Fenster ----------
 
-static UI_ON_TOP: AtomicBool = AtomicBool::new(false);
 static UI_N: AtomicU32 = AtomicU32::new(0);
 
+/// „Schwebend“: Interface-Fenster bleibt vor allen anderen Fenstern.
 #[tauri::command]
-fn ui_window_mode(on_top: bool) {
-    UI_ON_TOP.store(on_top, Ordering::SeqCst);
+fn ui_window_mode(app: AppHandle, on_top: bool) {
+    for (label, w) in app.webview_windows() {
+        if label.starts_with("ui-") {
+            let _ = w.set_always_on_top(on_top);
+        }
+    }
 }
 
 #[tauri::command]
@@ -317,8 +332,21 @@ fn ui_destroy(app: AppHandle) {
     }
 }
 
+/// Beendet die App, nachdem die Web-App eine laufende Aufnahme sauber abgeschlossen hat.
+#[tauri::command]
+fn app_quit(app: AppHandle) {
+    app.exit(0);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // CoreMIDI meldet neue/entfernte Geräte nur über die Run-Loop des Threads, der den ERSTEN Client anlegt.
+    // Darum hier, auf dem Haupt-Thread, einen Client anlegen und offen halten – sonst bliebe die Geräteliste
+    // auf dem Stand vom App-Start.
+    if let Ok(keep) = MidiInput::new("Ripple Live Geräte") {
+        std::mem::forget(keep);
+    }
+
     let (tx, rx) = mpsc::channel();
     thread::spawn(move || midi_out(rx));
 
@@ -341,13 +369,30 @@ pub fn run() {
             rec_reveal,
             save_bytes,
             ui_window_mode,
-            ui_destroy
+            ui_destroy,
+            app_quit,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_save,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_partial,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_midi,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_windows,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_close_ui,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_close_main
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             let opener = app.handle().clone();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            let main = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Ripple Live")
+                // Clips und Preset-Dateien per Drag-and-drop: Tauri fängt Drops sonst ab, die Web-App sähe sie nie.
+                .disable_drag_drop_handler()
+                // Bild und Aufnahme laufen weiter, auch wenn das Fenster verdeckt ist (macOS 14+).
+                .background_throttling(BackgroundThrottlingPolicy::Disabled)
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(720.0, 480.0)
                 .on_new_window(move |url, features| {
@@ -357,14 +402,19 @@ pub fn run() {
                     let b = WebviewWindowBuilder::new(&opener, &label, WebviewUrl::External(url))
                         .inner_size(1280.0, 820.0)
                         .window_features(features)
-                        .title("Ripple Live – Interface")
-                        .always_on_top(UI_ON_TOP.load(Ordering::SeqCst));
+                        .disable_drag_drop_handler()
+                        .title("Ripple Live – Interface");
                     match b.build() {
                         Ok(window) => NewWindowResponse::Create { window },
-                        Err(_) => NewWindowResponse::Deny,
+                        Err(e) => {
+                            eprintln!("Interface-Fenster: {e}");
+                            NewWindowResponse::Deny
+                        }
                     }
-                })
-                .build()?;
+                });
+            #[cfg(feature = "selftest")]
+            let main = main.initialization_script(include_str!("../selftest.js"));
+            main.build()?;
 
             thread::spawn(move || midi_watch(handle));
 
@@ -385,7 +435,18 @@ pub fn run() {
                     api.prevent_close();
                     let _ = window.app_handle().emit_to("main", "ui-close-req", label);
                 } else if label == "main" {
-                    window.app_handle().exit(0);
+                    let app = window.app_handle().clone();
+                    if RECORDING.swap(false, Ordering::SeqCst) {
+                        // Erst die Aufnahme sauber beenden (die Web-App ruft danach app_quit), spätestens nach 6 s schließen.
+                        api.prevent_close();
+                        let _ = app.emit_to("main", "app-close-req", ());
+                        thread::spawn(move || {
+                            thread::sleep(Duration::from_secs(6));
+                            app.exit(0);
+                        });
+                    } else {
+                        app.exit(0);
+                    }
                 }
             }
         })

@@ -81,10 +81,11 @@
   const NativeWorker = window.Worker;
   window.Worker = function (url, opt) {
     if (!(typeof url === 'string' && url.startsWith('blob:'))) return new NativeWorker(url, opt);
+    let chain = Promise.resolve(); // strikt nacheinander: vertauschte Stücke würden die Datei zerstören
     const w = {
       onmessage: null, onerror: null, terminate() {}, addEventListener() {}, removeEventListener() {},
       postMessage(m) {
-        (async () => {
+        chain = chain.then(async () => {
           try {
             if (m.t === 'open') await inv('rec_open', { name: m.n });
             else if (m.t === 'w') await inv('rec_append', new Uint8Array(m.b), { headers: { 'x-name': m.n } });
@@ -93,7 +94,7 @@
           } catch (er) {
             if (w.onmessage) w.onmessage({ data: { id: m.id, err: String((er && er.message) || er) } });
           }
-        })();
+        });
       },
     };
     return w;
@@ -135,7 +136,7 @@
     // Nur Formate anbieten, die dieser WebView wirklich aufnehmen kann (macOS: MP4 ja, MKV nein).
     try {
       const sel = document.getElementById('rcM');
-      if (sel && window.MediaRecorder && typeof RMT !== 'undefined') {
+      if (sel && window.MediaRecorder && typeof RMT !== 'undefined' && Object.values(RMT).flat().some(t => MediaRecorder.isTypeSupported(t))) {
         for (const o of [...sel.options]) if (RMT[o.value] && !RMT[o.value].some(t => MediaRecorder.isTypeSupported(t))) o.remove();
         if (!sel.value && sel.options.length) sel.value = sel.options[0].value;
       }
@@ -151,10 +152,28 @@
       addEventListener('keydown', async e => { if (e.key === 'Escape') { try { if (await win.isFullscreen()) win.setFullscreen(false); } catch (x) {} } });
     }
 
+    // Fenster wird während einer Aufnahme geschlossen: erst sauber beenden, dann die App verlassen.
+    listen('app-close-req', async () => {
+      try { if (REC.on) { recStop(); for (let i = 0; i < 50 && REC.on; i++) await new Promise(r => setTimeout(r, 100)); } } catch (x) {}
+      inv('app_quit').catch(() => {});
+    });
+
     // Interface-Fenster / Schwebend → echtes zweites App-Fenster („Schwebend“ = bleibt im Vordergrund).
     const openOrig = window.openWin;
     if (typeof openOrig === 'function') {
-      window.openWin = async pipWanted => { try { await inv('ui_window_mode', { onTop: !!pipWanted }); } catch (x) {} return openOrig(false); };
+      let dropWin = null;
+      window.openWin = async pipWanted => {
+        // window.open muss direkt im Klick passieren (sonst Popup-Blocker) – „Schwebend“ wird danach gesetzt.
+        const r = await openOrig(false);
+        try { await inv('ui_window_mode', { onTop: !!pipWanted }); } catch (x) {}
+        // Dateien, die auf das Interface-Fenster gezogen werden, wie im Hauptfenster behandeln.
+        if (typeof pw !== 'undefined' && pw && pw !== dropWin) {
+          dropWin = pw;
+          pw.addEventListener('dragover', e => e.preventDefault());
+          pw.addEventListener('drop', e => { e.preventDefault(); const ev = new Event('drop'); ev.dataTransfer = e.dataTransfer; window.dispatchEvent(ev); });
+        }
+        return r;
+      };
       listen('ui-close-req', () => {
         try { if (typeof pw !== 'undefined' && pw) pw.dispatchEvent(new Event('pagehide')); } catch (x) {}
         inv('ui_destroy').catch(() => {});

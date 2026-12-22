@@ -1,6 +1,6 @@
 [package]
 name = "ripple-live"
-version = "0.44.0"
+version = "0.44.1"
 description = "Ripple Live – Live-Visuals (Desktop)"
 authors = ["fifthentity"]
 edition = "2021"
@@ -20,6 +20,10 @@ tauri-plugin-window-state = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 midir = "0.10"
+
+[features]
+# Nur für die CI: startet die App mit einem automatischen Selbsttest (nie in der ausgelieferten .dmg).
+selftest = []
 
 [profile.release]
 codegen-units = 1

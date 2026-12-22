@@ -17,5 +17,12 @@ Ein Tag `desktop-vX.Y.Z` erzeugt zusätzlich ein GitHub-Release.
 Lokal (mit Rust + Node): `cd desktop && npm ci && npx tauri dev`
 
 ## Erster Start auf dem Mac
-Die App ist nicht von Apple notarisiert. Nach dem Kopieren in „Programme“:
-Rechtsklick → **Öffnen** → **Öffnen** – oder im Terminal: `xattr -cr "/Applications/Ripple Live.app"`.
+Die App ist nicht von Apple notarisiert, macOS blockiert sie beim ersten Start. Nach dem Kopieren in „Programme“:
+
+- **macOS 15 und neuer:** App doppelklicken, Meldung schließen, dann **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“**.
+- **macOS 14 und älter:** Rechtsklick → **Öffnen** → **Öffnen**.
+- Oder im Terminal: `xattr -cr "/Applications/Ripple Live.app"`.
+
+## Selbsttest
+`cargo build --features selftest` baut eine Variante, die beim Start Rendering, Aufnahme, MIDI-Hot-Plug, Interface-Fenster
+und Vollbild prüft (`src-tauri/selftest.js`). Die CI führt sie auf einem echten Mac aus.

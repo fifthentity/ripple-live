@@ -1,0 +1,65 @@
+// Selbsttest (nur mit --features selftest, läuft in der CI auf einem echten Mac).
+// Ergebnisse landen in $RIPPLE_SELFTEST_DIR.
+use std::{fs, path::PathBuf, thread, time::Duration};
+use tauri::{ipc::{InvokeBody, Request}, AppHandle, Manager};
+
+fn dir() -> PathBuf {
+    let d = PathBuf::from(std::env::var("RIPPLE_SELFTEST_DIR").unwrap_or_else(|_| "/tmp/ripple-selftest".into()));
+    let _ = fs::create_dir_all(&d);
+    d
+}
+
+#[tauri::command]
+pub async fn selftest_save(request: Request<'_>) -> Result<(), String> {
+    let name = request.headers().get("x-name").and_then(|v| v.to_str().ok()).ok_or("Name fehlt")?.to_string();
+    let InvokeBody::Raw(b) = request.body() else { return Err("Keine Daten".into()) };
+    fs::write(dir().join(name), b).map_err(|e| e.to_string())
+}
+
+/// Stand einer noch laufenden Aufnahme kopieren = das, was nach einem Absturz übrig wäre.
+#[tauri::command(async)]
+pub fn selftest_partial(app: AppHandle, name: String) -> Result<(), String> {
+    fs::copy(super::rec_path(&app, &name)?, dir().join("absturz.mp4")).map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Virtuelles MIDI-Gerät anstecken, einen Regler schicken, wieder abziehen.
+#[tauri::command(async)]
+pub fn selftest_midi() -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use midir::os::unix::VirtualOutput;
+        let mut c = midir::MidiOutput::new("Selbsttest")
+            .map_err(|e| e.to_string())?
+            .create_virtual("Selbsttest-Controller")
+            .map_err(|e| e.to_string())?;
+        thread::sleep(Duration::from_secs(4));
+        for v in [10u8, 64, 127] {
+            c.send(&[0xB0, 21, v]).map_err(|e| e.to_string())?;
+            thread::sleep(Duration::from_millis(50));
+        }
+        thread::sleep(Duration::from_secs(1));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn selftest_windows(app: AppHandle) -> Vec<String> {
+    app.webview_windows().keys().cloned().collect()
+}
+
+/// Wie ein Klick auf den roten Schließen-Knopf.
+#[tauri::command]
+pub fn selftest_close_ui(app: AppHandle) {
+    for (l, w) in app.webview_windows() {
+        if l.starts_with("ui-") {
+            let _ = w.close();
+        }
+    }
+}
+
+#[tauri::command]
+pub fn selftest_close_main(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.close();
+    }
+}
