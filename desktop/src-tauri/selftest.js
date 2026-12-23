@@ -19,8 +19,9 @@
   const nachAbsturz = async () => {
     const alt = JSON.parse(localStorage['st-alt']); Object.assign(R, alt.R); const n = R.errors; R.errors = []; localStorage.removeItem('st-alt');
     await step('nachAbsturz', async () => { for (let i = 0; i < 60 && !REC.on; i++) await wait(200); await wait(3000);
-      return { sekundenBisHier: +((Date.now() - alt.t) / 1000).toFixed(1), modus: MN[mode], speed: v[5], sperre: LV.lock, aufnahmeLaeuft: !!REC.on, neueDatei: REC.name !== alt.rec, frei: LV.free, bild: await shot('nach-absturz.png') }; });
-    R.fehlerVorher = n; setLock(0); await wait(1200); R.protokoll = LV.log.slice(-25); R.fertig = true; R.schliessenDatei = REC.name; await flush();
+      const zurueck = mode === 3 && Math.abs(v[5] - .22) < .001 && LV.lock === 1 && LV.live === 1 && !!REC.on && REC.name !== alt.rec; R.allesZurueck = zurueck;
+      return { sekundenBisHier: +((Date.now() - alt.t) / 1000).toFixed(1), modus: MN[mode], speed: v[5], sperre: LV.lock, live: LV.live, aufnahmeLaeuft: !!REC.on, neueDatei: REC.name !== alt.rec, frei: LV.free, bild: await shot('nach-absturz.png') }; });
+    R.fehlerVorher = n; setLive(0, 1); await wait(1200); R.protokoll = LV.log.slice(-25); R.fertig = true; R.schliessenDatei = REC.name; await flush();
     await inv('selftest_close_main'); // Fenster während laufender Aufnahme schließen
   };
   addEventListener('load', async () => {
@@ -64,7 +65,7 @@
       aqS = 1; sizeCv(); fire('safe'); await wait(2500); o.glFehler = gl.getError(); o.gesund = [v, s, e].every(a => [...a].every(isFinite)); o.bild = await shot('nach-dauerlauf.png'); return o; }, 60000);
     await step('blackout', async () => { fire('black'); await wait(1500); const a = await shot('blackout.png'); fire('black'); await wait(1500); return { dunkel: a, wiederDa: await shot('blackout-ende.png') }; });
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
-    await flush(); setMode(3); setP(5, .22); setLock(1); await recStart(); await wait(4500); R.absturzDatei = REC.name;
+    await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');
   });
 })();

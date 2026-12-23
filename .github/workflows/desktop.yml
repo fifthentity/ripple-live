@@ -55,6 +55,8 @@ jobs:
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
           grep -q '"fertig": true' report.json
+          if grep -q 'FEHLER ' report.json; then echo "::error::Ein Schritt ist fehlgeschlagen"; exit 1; fi
+          grep -q '"allesZurueck": true' report.json || { echo "::error::Nach dem Absturz kam nicht alles zurück"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
