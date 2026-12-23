@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v47</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v47.1</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -645,7 +645,7 @@ gl.useProgram(ps);gl.uniform1i(Lc(ps,'uS'),0);gl.uniform1i(Lc(ps,'uM'),1);
 gl.useProgram(pd);gl.uniform1i(Lc(pd,'uS'),0);gl.useProgram(pdT);gl.uniform1i(Lc(pdT,'uS'),0);gl.useProgram(pdR);gl.uniform1i(Lc(pdR,'uS'),0);gl.useProgram(pdS);gl.uniform1i(Lc(pdS,'uBd'),0);gl.useProgram(pdP);gl.uniform1i(Lc(pdP,'uS'),0);gl.useProgram(pb);gl.uniform1i(Lc(pb,'uA1'),0);gl.uniform1i(Lc(pb,'uB1'),1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
 
 // Zustand der Live-Sicherheit (Logik weiter unten: „LIVE-SICHERHEIT“)
-const LV={lock:0,bk:0,b:0,bye:0,n:0,t0:0,low:0,aq:1,tMode:0,frT:performance.now(),raf:0,els:[]};let aqS=1;
+const LV={pe:{},lock:0,bk:0,b:0,bye:0,n:0,t0:0,low:0,aq:1,tMode:0,frT:performance.now(),raf:0,els:[]};let aqS=1;
 let aaM=1,Q=0,mode=0,drops=[],surf=[],selS=-1,evo=0,evT=0,actI=-1,zs=.5,zvel=0,plM=0,plN=-1,noteSrc=0,rain=0,editM=1,xf=1,xd=1,scT=null,scF=null,snT=null,bdT=null,bdF=null,W,H,tex=[],fb=[],cur=0,medT,med,th=0,dirty=0,paused=0,bw=8,fast=0,p=0,pT=0,cleared=0,bpm=0,ba=0,clockT=-1e9,tick=0,lastB=0,taps=[];
 const S=Array.from({length:8},()=>({mul:1,ph:0,env:0,on:0,att:0}));
 const mouse={x:0,y:0,b:-1,s:0,id:null},U=new Float32Array(36);
@@ -1104,9 +1104,9 @@ function kgToggle(){KG.on=KG.on?0:1;try{localStorage.rl42k=KG.on}catch(x){}windo
 const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'',lbl:'',show:1,dm:0,ki:0,lost:0,tF:0,tR:0};try{CAM.dev=localStorage.rl38c||'';CAM.lbl=localStorage.rl46c||'';CAM.ki=+(localStorage.rl43i||0);if(localStorage.rl42d!=null)CAM.dm=+localStorage.rl42d}catch(x){}
 {const el=CAM.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);
  el.onloadeddata=()=>{CAM.ready=1;CAM.fresh=1};if('requestVideoFrameCallback' in el){const cb=()=>{CAM.fresh=1;CAM.tF=performance.now();el.requestVideoFrameCallback(cb)};el.requestVideoFrameCallback(cb)}}
-async function camStart(){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
+async function camStart(strict){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
  const c={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};if(CAM.dev){const id=await findDev('videoinput',CAM.dev,CAM.lbl);if(id)CAM.dev=id;c.deviceId={exact:CAM.dev}}
- try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev)return msg('Kamera: '+(er.message||er.name));liveWarn('📷 „'+(CAM.lbl||'Kamera')+'“ fehlt – nutze die Standard-Kamera');delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
+ try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev||strict===1)return msg('Kamera: '+(er.message||er.name));liveWarn('📷 „'+(CAM.lbl||'Kamera')+'“ fehlt – nutze die Standard-Kamera');delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
  const el=CAM.el;el.srcObject=CAM.st;CAM.ready=0;CAM.on=1;CAM.show=1;try{await el.play()}catch(x){}
  const tr=CAM.st.getVideoTracks()[0],st=tr.getSettings();VID.ar=(st.width&&st.height)?st.width/st.height:16/9;
  if(VID.el&&!VID.el.paused)VID.el.pause();camB.classList.add('on');camOk(tr);vLbl.textContent='📷 Live · '+(st.width||'?')+'×'+(st.height||'?')+' · '+tr.label;msg('Live-Kamera: '+tr.label+' ('+st.width+'×'+st.height+')');
@@ -1545,16 +1545,19 @@ addEventListener('error',ev=>lvLog('Fehler: '+ev.message+' @'+ev.lineno));
 addEventListener('unhandledrejection',ev=>lvLog('Fehler: '+String(ev.reason&&ev.reason.message||ev.reason)));
 
 // ---- Zustand sichern / wiederherstellen ----
-function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,live:LV.live?1:0,bk:LV.bk,cam:CAM.on,camS:CAM.show,aud:AE.on,mic:SE.mic,rec:REC.want,
+function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,live:LV.live?1:0,bk:LV.bk,cam:CAM.on||LV.pe.cam,camS:LV.pe.cam?LV.pe.camS:CAM.show,aud:AE.on||LV.pe.aud,mic:SE.mic,rec:REC.want||LV.pe.rec,
  fs:fsEl()?1:0,hud:ui.classList.contains('h')?1:0,cp:curP,lfo:lfoUI.map((u,k)=>{const c=u.b.parentNode.children;return[LFOS[k].d,+c[2].value,+c[4].value,+c[7].value]})}}
 function saveLive(clean){if(LV.bye||LV.noSave||LV.gone||!LV.ready)return;const j=JSON.stringify(liveState()),n=Date.now();if(!clean&&j==LV.json&&n-LV.tS<10000)return;LV.json=j;LV.tS=n;try{localStorage[LVK]='{"t":'+n+',"clean":'+(clean?1:0)+',"o":'+j+'}'}catch(x){}}
 function applyLive(o,careful){if(MODES.includes(o.m)&&o.m!==mode)setMode(o.m,1);o.v.forEach((x,i)=>{if(i<PR.length&&isFinite(x)){setP(i,x);s[i]=x}});fast=o.f;evo=o.evo;editM=o.ed;noteSrc=o.ns;paused=o.pz;pT=o.pT;p=pT?1:0;if(o.bpm)bpm=o.bpm;zs=v[31];zvel=0;xf=1;
  LV.bk=o.bk;LV.b=o.bk;if(o.hud)ui.classList.add('h');syncHud();setLock(o.lock);if(o.live)setLive(1,1);curP=o.cp;markP();
  (o.lfo||[]).forEach((l,k)=>{const c=lfoUI[k].b.parentNode.children;c[2].value=l[1];c[2].onchange();c[4].value=l[2];c[7].value=l[3];c[4].oninput();if(l[0]>=0)setLd(k,l[0])});
  if(careful)return;
- if(o.aud&&!AE.on)audToggle();if(o.mic&&!SE.mic)miB.onclick();
- if(o.cam)camStart().then(()=>{CAM.show=o.camS;setP(56,o.v[56])});
+ // LV.pe = was noch zurückkommen soll; bleibt gespeichert, bis es wirklich läuft. Geräte brauchen nach einem Absturz manchmal ein paar Anläufe.
+ LV.pe={cam:o.cam?1:0,camS:o.camS,aud:o.aud?1:0,rec:0};if(o.aud)again('aud',()=>AE.on||audToggle(),()=>AE.on,'🔊 Audio');if(o.mic&&!SE.mic)miB.onclick();
+ if(o.cam)again('cam',()=>CAM.on||camStart(1),()=>CAM.on,'📷 Kamera',()=>{CAM.show=o.camS;setP(56,o.v[56]);camHB.classList.toggle('on',!!CAM.show)});
  if(o.fs&&!fsEl()){const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!fsEl())toggleFS()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}}
+async function again(k,go,ok,name,done){for(let i=0;i<12&&LV.pe[k];i++){if(i)await new Promise(r=>setTimeout(r,2000));if(!LV.pe[k])return;try{await go()}catch(x){}if(ok()){if(LV.pe[k]&&done)done();LV.pe[k]=0;if(i)liveWarn(name+' ist wieder da');return}}
+ if(LV.pe[k]){LV.pe[k]=0;liveWarn('⚠ '+name+' kam nicht zurück – bitte von Hand einschalten')}}
 async function liveBoot(){let st=null,nat=null;// immer fragen: der native Teil zählt damit die Ladevorgänge
  if(window.RLT&&RLT.crashed)nat=await RLT.crashed().catch(()=>null);
  try{st=JSON.parse(localStorage[LVK])}catch(x){}
@@ -1563,7 +1566,7 @@ async function liveBoot(){let st=null,nat=null;// immer fragen: der native Teil 
  if(back){const n=Date.now();let rs=[];try{rs=(JSON.parse(localStorage['live-rs'])||[]).filter(t=>n-t<9e4)}catch(x){}if(!st.clean)rs.push(n);try{localStorage['live-rs']=JSON.stringify(rs)}catch(x){}
   const careful=rs.length>3;applyLive(st.o,careful);if(careful){safeLook('mehrere Neustarts');LV.q=3;aqS=LVQ[3];sizeCv()}
   liveWarn(careful?'🛡 Mehrere Neustarts – sicherer Look, Kamera/Audio bitte von Hand einschalten':'🛡 Wiederhergestellt: weiter mit '+MN[mode]);
-  if(st.o.rec&&!careful&&n-st.t<6e4)setTimeout(()=>{if(!REC.on)recStart()},2500)}
+  if(st.o.rec&&!careful&&n-st.t<6e4){LV.pe.rec=1;setTimeout(()=>{(REC.on?Promise.resolve():Promise.resolve(recStart())).catch(()=>{}).finally(()=>LV.pe.rec=0)},2500)}}
  if(!back){let a=0;try{a=+localStorage['live-auto']}catch(x){}if(a)setLive(1,1)}
  LV.ready=1;setInterval(liveTick,1000);saveLive()}
 addEventListener('pagehide',()=>{saveLive(1);LV.gone=1});addEventListener('pageshow',()=>{LV.gone=0});
@@ -1679,8 +1682,8 @@ const lq=x=>lvp.querySelector(x),lqa=x=>[...lvp.querySelectorAll(x)],pvHome=pv.p
 const liveGo=document.createElement('button');liveGo.id='liveGo';liveGo.textContent='▶ Live-Modus (L)';liveGo.onclick=()=>setLive(1);ui.querySelector('#md').after(liveGo);
 {const l=document.createElement('label');l.className='hsT';l.style.cssText='display:block;margin-top:6px';l.innerHTML='<input type=checkbox> beim Öffnen direkt im Live-Modus starten';const q=l.firstChild;try{q.checked=!!+localStorage['live-auto']}catch(x){}q.onchange=()=>{try{localStorage['live-auto']=q.checked?1:0}catch(x){}};lvC.after(l)}
 // ---- Module ----
-function modCam(on){clearTimeout(LV.ct);if(on){if(!CAM.on){if(LV.cb)return;LV.cb=1;camStart().finally(()=>LV.cb=0)}else CAM.show=1}else{CAM.show=0;LV.ct=setTimeout(()=>{if(CAM.on&&!CAM.show)camStop()},4000)}camHB.classList.toggle('on',!!CAM.show)}
-function modAud(on){if(LV.ab||!!AE.on==!!on)return;LV.ab=1;audToggle().finally(()=>LV.ab=0)}
+function modCam(on){clearTimeout(LV.ct);LV.pe.cam=0;if(on){if(!CAM.on){if(LV.cb)return;LV.cb=1;camStart().finally(()=>LV.cb=0)}else CAM.show=1}else{CAM.show=0;LV.ct=setTimeout(()=>{if(CAM.on&&!CAM.show)camStop()},4000)}camHB.classList.toggle('on',!!CAM.show)}
+function modAud(on){LV.pe.aud=0;if(LV.ab||!!AE.on==!!on)return;LV.ab=1;audToggle().finally(()=>LV.ab=0)}
 const camUp=()=>!!(CAM.on&&CAM.show);
 lq('[data-m=cam] .lmb').onclick=()=>modCam(!camUp());lq('[data-m=aud] .lmb').onclick=()=>modAud(!AE.on);
 lqa('.lsg button').forEach(b=>b.onclick=()=>{camDm.value=b.dataset.d;camDm.onchange()});
@@ -1705,7 +1708,7 @@ function setLive(on,quiet){LV.live=on?1:0;setLock(on);lvp.classList.remove('off'
  if(!quiet)msg(on?'Live-Modus':'Live-Modus beendet');saveLive()}
 let lvM='',lvMt=0;const lvR2=(r,x)=>{if(r.matches(':active'))return;if(Math.abs(r.value-x)>.002){r.value=x}fill(r)};
 function lvTick(){if(!LV.live)return;const n=performance.now(),cu=camUp(),st=stEl.textContent;lvp.style.setProperty('--a',ACC[mode]);
- const C=lq('[data-m=cam]'),A=lq('[data-m=aud]'),cs=LV.cb?'startet …':CAM.lost?'weg – kommt von selbst zurück':cu?(CAM.cur||'an'):'aus',al=AUD.st&&AUD.st.active,au=LV.ab?'startet …':!AE.on?'aus':!al?'weg – verbinde neu …':LV.sil>8?'kein Signal – Pegel am Interface prüfen':(AE.bpm?Math.round(AE.bpm)+' BPM · ':'')+((AUD.st.getAudioTracks()[0]||{}).label||'an');
+ const C=lq('[data-m=cam]'),A=lq('[data-m=aud]'),cs=LV.cb||LV.pe.cam?'startet …':CAM.lost?'weg – kommt von selbst zurück':cu?(CAM.cur||'an'):'aus',al=AUD.st&&AUD.st.active,au=LV.ab||LV.pe.aud?'startet …':!AE.on?'aus':!al?'weg – verbinde neu …':LV.sil>8?'kein Signal – Pegel am Interface prüfen':(AE.bpm?Math.round(AE.bpm)+' BPM · ':'')+((AUD.st.getAudioTracks()[0]||{}).label||'an');
  C.classList.toggle('on',cu);C.classList.toggle('er',!!(cu&&CAM.lost));C.querySelector('.lmb').classList.toggle('on',cu);A.classList.toggle('on',!!AE.on);A.classList.toggle('er',!!(AE.on&&!al&&!LV.ab));A.querySelector('.lmb').classList.toggle('on',!!AE.on);
  const set=(q,t)=>{if(q.textContent!==t)q.textContent=t};set(C.querySelector('em'),cs);set(A.querySelector('em'),au);set(C.querySelector('label span'),CAM.dm==1?'Stärke':'Größe');
  lqa('.lsg button').forEach(b=>b.classList.toggle('on',CAM.dm==+b.dataset.d||(CAM.dm==2&&b.dataset.d=='1')));lvR2(lcR,v[lcI()]);lvR2(laR,AE.amt);lvF.forEach(r=>{const i=+r.dataset.i;lvR2(r,v[i]);set(r.previousSibling,(ALTM[mode]&&ALTM[mode][i])||r.dataset.n)});
