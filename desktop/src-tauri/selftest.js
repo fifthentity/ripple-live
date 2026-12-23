@@ -64,6 +64,16 @@
         for (let k = 0; k < 20; k++) onMidi({ data: [176, 70 + (i * 3 + k) % 60, (i * 7) % 128] }); await wait(250); if (i % 16 == 0) o.fps.push(Math.round(LV.rate)); }
       aqS = 1; sizeCv(); fire('safe'); await wait(2500); o.glFehler = gl.getError(); o.gesund = [v, s, e].every(a => [...a].every(isFinite)); o.bild = await shot('nach-dauerlauf.png'); return o; }, 60000);
     await step('blackout', async () => { fire('black'); await wait(1500); const a = await shot('blackout.png'); fire('black'); await wait(1500); return { dunkel: a, wiederDa: await shot('blackout-ende.png') }; });
+    // Dauerbetrieb: Uhr-Reset, stündlicher Aufnahme-Schnitt (hier nach 5 s), Techno-Spur durch die echte Audio-Kette.
+    await step('uhr', async () => { tv = 3599.8; await wait(1500); if (tv > 60) throw new Error('Uhr nicht zurückgesetzt: ' + tv); return +tv.toFixed(1); });
+    await step('techno', async () => {
+      const ac = new AudioContext({ sampleRate: 48000 }), len = 60 / 130 * 4, b = ac.createBuffer(1, Math.round(len * 48000), 48000), d = b.getChannelData(0), beat = 60 / 130;
+      for (let i = 0; i < d.length; i++) { const t = i / 48000, q = t % beat, u = t % (beat / 4), n = Math.floor(q / (beat / 4)); let x = Math.sin(6.2832 * (48 * q + 5 * (1 - Math.exp(-q * 25)))) * Math.exp(-q * 14); if (n) x += .3 * Math.sign(Math.sin(6.2832 * 52 * t)) * Math.exp(-u * 18); x += (Math.random() - .5) * .3 * Math.exp(-u * 70); d[i] = Math.max(-.98, Math.min(.98, x * 1.3)); }
+      const s = ac.createBufferSource(), o = ac.createMediaStreamDestination(); s.buffer = b; s.loop = true; s.connect(o); s.start(); await ac.resume(); AUD.st = o.stream; await audToggle(); if (!AE.on) throw new Error('Audio-Reaktion startet nicht: ' + document.querySelector('#hs, .hs')?.textContent);
+      await wait(11000); let k = 0, kt = AE.kT, mn = 1, mx = 0; for (let i = 0; i < 300; i++) { await wait(16); if (AE.kT !== kt) { kt = AE.kT; k++; } mn = Math.min(mn, AE.o[0]); mx = Math.max(mx, AE.o[0]); }
+      const r = { bpm: +AE.bpm.toFixed(1), kicks: k, bassMin: +mn.toFixed(2), bassMax: +mx.toFixed(2) }; await audToggle(); ac.close(); if (Math.abs(r.bpm - 130) > 2) throw new Error('Tempo falsch ' + JSON.stringify(r)); return r; });
+    await step('schnitt', async () => { LV.cutMs = 5000; await recStart(); const a = REC.name; for (let i = 0; i < 120 && (REC.name === a || !REC.on); i++) await wait(100); const b = REC.name; LV.cutMs = 36e5; await wait(2500); recStop(); for (let i = 0; i < 80 && REC.on; i++) await wait(100);
+      if (a === b) throw new Error('keine neue Datei'); return { a, b, gestoppt: !REC.on }; });
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');

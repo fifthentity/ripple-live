@@ -36,7 +36,7 @@ jobs:
           "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
           P=$!
           (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
-          for i in $(seq 1 210); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 280); do kill -0 $P 2>/dev/null || break; sleep 1; done
           if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
           cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
           cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
