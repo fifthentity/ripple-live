@@ -139,7 +139,7 @@ function wire(ch){dc=ch;
  ch.onclose=lost;
  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t=='cfg'){cfg=m;build()}
-  else if(m.t=='st'){lastSt=performance.now();$('#dot').classList.add('ok');
+  else if(m.t=='st'){lastSt=performance.now();$('#dot').classList.add('ok');$('#lost').classList.add('hide');
    if(m.m!=mode){mode=m.m;markModes();buildTabs()}
    if(m.ar&&Math.abs(m.ar-(cfg.ar||0))>.01){cfg.ar=m.ar;sizeXY()}
    vals=m.v.map(x=>x/1000);updFaders();
