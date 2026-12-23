@@ -60,6 +60,12 @@ button:active{filter:brightness(1.4)}
 #pd{grid-area:pd;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 #pd button{padding:11px 4px;font-size:13px}#pd button.pr{border-style:dashed;color:var(--d)}#pd button.pr.has{border-style:solid;color:var(--t)}
 #pd button.hit{animation:hit .35s}@keyframes hit{from{background:var(--a);color:#001018}}
+/* Live-Ansicht: nur Module, Malfläche, drei Regler, Looks und die wichtigsten Aktionen */
+#mods{display:none;gap:8px;flex:none}#ctl.live #mods{display:grid;grid-template-columns:1fr 1fr}#mods .mo{display:flex;flex-direction:column;gap:6px;background:var(--p);border:1px solid var(--l);border-radius:14px;padding:7px}
+#mods .mb{font-size:17px;font-weight:600;padding:20px 8px;background:#151b28}#mods .mb small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}#mods .mb.on{background:var(--a)}#mods .mb.er{background:#5a1620;border-color:#ff4b5c;color:#fff}
+#mods .sg{display:flex;gap:4px}#mods .sg button{flex:1;padding:8px 2px;font-size:12px}
+#ctl.live #tabs,#ctl.live #sen,#ctl.live #tools,#ctl.live #cw,#ctl.live #cm,#ctl.live #pd .xt{display:none}#ctl.live #pd{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}#ctl.live #pd button{padding:16px 4px}#ctl.live #fds .fd{height:auto;flex:1;min-height:54px;max-height:120px}
+#pd button.lit{background:var(--a);color:#001018;border-color:var(--a)}#pd button.lit[data-k=rec]{background:#d92b3f;border-color:#d92b3f;color:#fff}
 #lost{position:fixed;inset:auto 0 0 0;padding:14px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom));background:#2a0d10ee;display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 #msg{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:#000c;border:1px solid var(--l);padding:6px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
 </style></head><body>
@@ -74,11 +80,11 @@ button:active{filter:brightness(1.4)}
 </div>
 <div id="ctl" class="hide">
  <div id="hd"><span id="dot" title="Verbindung"></span><span id="md" style="display:contents"></span><span class="sep"></span>
-  <button id="pz">⏸ Pause</button><button id="cw">🧽 Wellen weg</button><button id="cm">🧱 Wände weg</button></div>
+  <button id="lvb">🎚 Live-Ansicht</button><button id="pz">⏸ Pause</button><button id="cw">🧽 Wellen weg</button><button id="cm">🧱 Wände weg</button></div>
  <div id="xyw"><div id="tools"><button data-w="0" class="on">🌊 Welle</button><button data-w="1">↩ Gegen</button><button data-w="2">🧱 Wand</button><button data-w="3">🧽 Radier</button>
   <label id="bw">Pinsel <input type="range" min="2" max="40" step="1" value="10" style="flex:1"></label></div>
   <div id="xyb"><div id="xy"><div id="xyh">Hier malen = auf dem Beamer malen<br>weitere Finger = Tropfen</div></div></div></div>
- <div id="fdw"><div id="sen"><button id="smo">📱 Bewegung<u></u></button><button id="smi">🎤 Mikro<u></u></button><button id="sca">◎ Kalibrieren</button></div><div id="tabs"></div><div id="fds"></div></div>
+ <div id="fdw"><div id="mods"><div class="mo"><button class="mb" id="mca">📷 Kamera<small>aus</small></button><div class="sg"><button data-d="0">⚫ Kugel</button><button data-d="1">🖼 Bild</button><button data-d="3">⚡ Analog</button></div></div><div class="mo"><button class="mb" id="mau">🔊 Audio<small>aus</small></button><div class="fd" id="amt" style="height:40px"><i></i><span>Wirkung</span><em></em></div></div></div><div id="sen"><button id="smo">📱 Bewegung<u></u></button><button id="smi">🎤 Mikro<u></u></button><button id="sca">◎ Kalibrieren</button></div><div id="tabs"></div><div id="fds"></div></div>
  <div id="pd"></div>
 </div>
 <div id="lost" class="hide"><span>Verbindung zum Mac verloren</span><button id="rep">Neu koppeln</button></div>
@@ -144,30 +150,41 @@ function wire(ch){dc=ch;
    if(m.ar&&Math.abs(m.ar-(cfg.ar||0))>.01){cfg.ar=m.ar;sizeXY()}
    vals=m.v.map(x=>x/1000);updFaders();
    $('#pz').classList.toggle('on',!!m.pz);if(pB.evo)pB.evo.classList.toggle('on',!!m.evo);
-   prB.forEach((b,i)=>b.classList.toggle('has',m.pr.includes(i)))}
+   prB.forEach((b,i)=>b.classList.toggle('has',m.pr.includes(i)));updMods(m)}
   else if(m.t=='msg')say(m.s)}}
 setInterval(()=>{if(dc&&dc.readyState=='open'&&performance.now()-lastSt>2500)$('#dot').classList.remove('ok')},1000);
 
 // ---------- controller UI ----------
+let ST={},LVW=1;try{LVW=localStorage.rrLive==null?1:+localStorage.rrLive}catch(x){}const LVP=['black','safe','drop','tap','round'];
+const lvw=()=>{$('#ctl').classList.toggle('live',!!LVW);$('#lvb').classList.toggle('on',!!LVW);buildTabs();setTimeout(sizeXY,30)};
+$('#lvb').onclick=()=>{LVW=LVW?0:1;try{localStorage.rrLive=LVW}catch(x){}if(!LVW)tool=0;lvw()};
+$('#mca').onclick=()=>send({t:'mod',k:'cam',v:ST.cam?0:1});$('#mau').onclick=()=>send({t:'mod',k:'aud',v:ST.aud?0:1});
+document.querySelectorAll('#mods .sg button').forEach(b=>b.onclick=()=>send({t:'mod',k:'dm',v:+b.dataset.d}));
+{const a=$('#amt');let id=null;const go=e=>{const r=a.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));paint(a,x);send({t:'mod',k:'amt',v:Math.round(x*1000)/1000});a._h=performance.now()+600};a.style.touchAction='none';a.onpointerdown=e=>{id=e.pointerId;a.setPointerCapture(id);go(e)};a.onpointermove=e=>{if(e.pointerId===id)go(e)};a.onpointerup=a.onpointercancel=()=>id=null}
+function updMods(m){ST=m;const f=(q,on,er,t)=>{q.classList.toggle('on',!!on&&!er);q.classList.toggle('er',!!on&&!!er);const s=q.querySelector('small');if(s.textContent!==t)s.textContent=t};
+ f($('#mca'),m.cam,m.ce,m.cam?(m.ce?'weg – kommt zurück':'an'):'aus');f($('#mau'),m.aud,m.ae==1,m.aud?(m.ae==1?'weg – kommt zurück':m.ae?'kein Signal':'an'):'aus');
+ document.querySelectorAll('#mods .sg button').forEach(b=>b.classList.toggle('on',m.cd==+b.dataset.d||(m.cd==2&&b.dataset.d=='1')));
+ if(!($('#amt')._h>performance.now()))paint($('#amt'),(m.am||0)/1000);for(const[k,x]of[['black',m.bk],['rec',m.rec],['vcam',m.cam],['aud',m.aud]])if(pB[k])pB[k].classList.toggle('lit',!!x)}
 const pB={},prB=[],mB={};let fdEls=[];
 function build(){
  const md=$('#md');md.innerHTML='';cfg.modes.forEach(([i,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>send({t:'m',m:i});md.appendChild(b);mB[i]=b});
  cfg.grp=[];let g='';cfg.PR.forEach((q,i)=>{if(q[1])g=q[1];cfg.grp[i]=g});
  const pd=$('#pd');pd.innerHTML='';
- cfg.BT.forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;pB[k]=b;
+ cfg.BT.forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;if(!LVP.includes(k))b.className='xt';pB[k]=b;
   if(k=='stasis'){const up=()=>{send({t:'f',k,v:0});b.classList.remove('on')};b.onpointerdown=()=>{send({t:'f',k,v:1});b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onpointerleave=up}
   else b.onclick=()=>{send({t:'f',k});hit(b)};pd.appendChild(b)});
+ {const b=document.createElement('button');b.textContent='⏺ Aufnahme';b.dataset.k='rec';pB.rec=b;let t=0;b.onclick=()=>{if(!ST.rec)return send({t:'mod',k:'rec',v:1});const n=performance.now();if(n-t<2500){t=0;send({t:'mod',k:'rec',v:0})}else{t=n;say('Nochmal tippen beendet die Aufnahme')}};pd.appendChild(b)}
  for(let i=0;i<8;i++){const b=document.createElement('button');b.className='pr';b.textContent='Preset '+(i+1);b.onclick=()=>{send({t:'pr',n:i});hit(b)};pd.appendChild(b);prB[i]=b}
- markModes();buildTabs();sizeXY()}
+ markModes();lvw();sizeXY()}
 const hit=b=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
 function markModes(){Object.entries(mB).forEach(([i,b])=>b.classList.toggle('on',+i==mode))}
 const relOf=()=>{const r=cfg.rel[mode]||[];return r.length?r:cfg.PR.map((_,i)=>i).filter(i=>!cfg.dead.includes(i))};
-function buildTabs(){if(!cfg)return;const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
+function buildTabs(){if(!cfg)return;if(LVW)return buildFaders([5,7,8,61]);const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
  if(!gs.includes(curG))curG=gs.includes('WELLE & FARBE')?'WELLE & FARBE':gs[0];
  const tb=$('#tabs');tb.innerHTML='';gs.forEach(g=>{const b=document.createElement('button');b.textContent=g;b.classList.toggle('on',g==curG);b.onclick=()=>{curG=g;buildTabs()};tb.appendChild(b)});
  buildFaders(rel.filter(i=>cfg.grp[i]==curG).sort((a,b)=>a-b))}
 function buildFaders(ids){const w=$('#fds');w.innerHTML='';fdEls=ids.map(i=>{
- const d=document.createElement('div');d.className='fd';const name=(cfg.alt[mode]&&cfg.alt[mode][i])||cfg.PR[i][0];
+ const d=document.createElement('div');d.className='fd';const name=(cfg.alt[mode]&&cfg.alt[mode][i])||(LVW&&{5:'Tempo',7:'Energie',8:'Licht',61:'Kamera-Größe'}[i])||cfg.PR[i][0];
  d.innerHTML='<i></i><span>'+name+'</span><em></em>';w.appendChild(d);
  let id=null,x0=0,y0=0,v0=0,drag=0;
  const setFrom=(cx)=>{const r=d.getBoundingClientRect(),x=Math.max(0,Math.min(1,v0+(cx-x0)/r.width));vals[i]=x;paint(d,x);hold.set(i,performance.now()+600);queue(i,x)};
