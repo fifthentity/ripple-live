@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v46</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v47</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -687,7 +687,7 @@ const LK0=[2,3,18,20,21,22,23,24,25,31,34,35,37,38,39,41,42,50,51,55,56,57,58,59
 const saveLk=()=>{try{localStorage.rl15k=JSON.stringify(lock)}catch(x){}};
 function kn(i,x){const l=lk[i];lk[i]=x;if(!pk[i]){if(Math.abs(x-v[i])<.02||(l!=null&&(l-v[i])*(x-v[i])<=0))pk[i]=1;else return msg('Abholen: '+PR[i][0]+' → '+Math.round(v[i]*127))}tc[i]=1;v[i]=x;sl[i].value=x;fill(sl[i])}
 function rnd(){const ft=.5*120**v[37];PR.forEach((_,i)=>{if(!lock[i]&&!DEAD.has(i)&&(showAll||REL[mode].has(i)))setP(i,.08+.84*Math.random())});gr=3/ft;grT=tm+ft*1.4;startFade(Math.min(4,ft));s[18]=v[18];s[23]=v[23];msg('Random')}
-ui.innerHTML=`<button id=hx title="HUD ausblenden (H)">✕</button><div id=hd><div><div class=ttl>RIPPLE <b>LIVE</b></div><div id=md></div><div id=st></div><div id=in></div><div class=hint><span class=kb>1–7 Modus (1 = Prisma Legacy) · O Kugel · U Audio · D Tropfen · P Panic · T Tap · B Flächen an/aus · C/X löschen · Leertaste Pause · 0 Blackout · 9 Sicherer Look · H HUD · W Fenster<br>Visuals-Fenster: Doppelklick = Vollbild · Maus links Welle, rechts Wand (+Shift löscht)<br></span><span class=tc>Finger auf dem Bild = gewähltes Werkzeug · weitere Finger = Tropfen<br>✕ blendet das HUD aus, ☰ oben links holt es zurück<br></span><span class=midi>L = MIDI-Learn · </span>Piktogramm antippen = für Random/Evolve sperren 🔒</div><div id=tb class=tools><button data-t=fs>⛶ Vollbild</button><button data-t=pause>⏸ Pause</button><button data-t=cw>🧽 Wellen weg</button><button data-t=cm>🧱 Wände weg</button></div><div id=tt class=tools><button data-w=0 class=on>👆 Welle</button><button data-w=1>👇 Gegenwelle</button><button data-w=2>🧱 Wand malen</button><button data-w=3>🧽 Wand radieren</button></div><div class=r id=bwr><span><i>⭕</i><em>Pinsel</em></span><input type=range min=2 max=40 step=1 value=8><span></span></div><button id=wb>⧉ Interface-Fenster</button> <button id=wp>📌 Schwebend</button></div><canvas id=pv width=640 height=360></canvas></div>`;
+ui.innerHTML=`<button id=hx title="HUD ausblenden (H)">✕</button><div id=hd><div><div class=ttl>RIPPLE <b>LIVE</b></div><div id=md></div><div id=st></div><div id=in></div><div class=hint><span class=kb>1–7 Modus (1 = Prisma Legacy) · O Kugel · U Audio · D Tropfen · P Panic · T Tap · B Flächen an/aus · C/X löschen · Leertaste Pause · 0 Blackout · 9 Sicherer Look · H HUD · W Fenster · L Live-Modus<br>Visuals-Fenster: Doppelklick = Vollbild · Maus links Welle, rechts Wand (+Shift löscht)<br></span><span class=tc>Finger auf dem Bild = gewähltes Werkzeug · weitere Finger = Tropfen<br>✕ blendet das HUD aus, ☰ oben links holt es zurück<br></span><span class=midi>L = MIDI-Learn · </span>Piktogramm antippen = für Random/Evolve sperren 🔒</div><div id=tb class=tools><button data-t=fs>⛶ Vollbild</button><button data-t=pause>⏸ Pause</button><button data-t=cw>🧽 Wellen weg</button><button data-t=cm>🧱 Wände weg</button></div><div id=tt class=tools><button data-w=0 class=on>👆 Welle</button><button data-w=1>👇 Gegenwelle</button><button data-w=2>🧱 Wand malen</button><button data-w=3>🧽 Wand radieren</button></div><div class=r id=bwr><span><i>⭕</i><em>Pinsel</em></span><input type=range min=2 max=40 step=1 value=8><span></span></div><button id=wb>⧉ Interface-Fenster</button> <button id=wp>📌 Schwebend</button></div><canvas id=pv width=640 height=360></canvas></div>`;
 const stEl=ui.querySelector('#st'),inEl=ui.querySelector('#in'),pv=ui.querySelector('#pv'),mb=[];[[5,'🔷 Prisma Legacy'],[0,'🌊 Welle'],[3,'🐠 Tiefe'],[4,'☁ Wolken'],[6,'🐦 Murmuration'],[7,'🫧 Prisma'],[8,'📺 Retro 80']].forEach(([i,n])=>{const b=document.createElement('button');b.innerHTML='<i class=ic>'+n.split(' ')[0]+'</i> '+n.slice(n.indexOf(' ')+1);b.onclick=()=>setMode(i);ui.querySelector('#md').appendChild(b);mb[i]=b});
 const MODES=[5,0,3,4,6,7,8];
 ui.querySelector('#wb').onclick=()=>openWin(false);ui.querySelector('#wp').onclick=()=>openWin(true);mb[0].className='on';
@@ -965,7 +965,7 @@ function audFree(){if(AUD.st&&!audUsed()){const st=AUD.st;AUD.st=null;st.getTrac
 const audSel=document.createElement('div');audSel.className='lfo sn';audSel.innerHTML='<span>Audio-Eingang</span><select><option value="">Standard-Eingang</option></select><span></span>';
 async function devFill(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;const ds=await navigator.mediaDevices.enumerateDevices();
  const fill=(sel,kind,cur,def)=>{const l=ds.filter(d=>d.kind==kind);sel.innerHTML='<option value="">'+def+'</option>'+l.map((d,i)=>`<option value="${d.deviceId}">${(d.label||(kind=='audioinput'?'Eingang ':'Kamera ')+(i+1)).replace(/</g,'')}</option>`).join('');sel.value=l.some(d=>d.deviceId==cur)?cur:''};
- fill(audSel.children[1],'audioinput',AUD.dev,'Standard-Eingang');if(window.camSel)fill(camSel,'videoinput',CAM.dev,'Standard-Kamera')}
+ fill(audSel.children[1],'audioinput',AUD.dev,'Standard-Eingang');if(window.camSel)fill(camSel,'videoinput',CAM.dev,'Standard-Kamera');fill(laS,'audioinput',AUD.dev,'Standard-Eingang');fill(lcS,'videoinput',CAM.dev,'Standard-Kamera')}
 audSel.children[1].onchange=async e=>{ AUD.dev=e.target.value;AUD.lbl=AUD.dev?e.target.selectedOptions[0].text:'';AUD.miss=0;try{localStorage.rl38a=AUD.dev;localStorage.rl46a=AUD.lbl}catch(x){}
  const old=AUD.st;AUD.st=null;if(old)old.getTracks().forEach(t=>t.stop());msg('Audio-Eingang: '+e.target.selectedOptions[0].text);
  if(audUsed())try{await audGet();audWire()}catch(er){msg('Audio: '+(er.message||er.name))}};
@@ -987,12 +987,12 @@ function sensTick(dt,t){if((SE.rm||SE.rmi)&&performance.now()-RC.sT>1500){SE.rm=
   if(on&&c.d>=0)e[c.d]+=c.a*SE.val[i]*(c.bi?.5:.7)})}
 // AUDIO-ENGINE: Signal vom Audio-Interface -> Bass / Mitten / Höhen (selbst einpegelnd),
 // Kick- und Snare-Erkennung, Tempo (BPM). Bänder frei auf Regler routbar, Kick/Snare lösen Aktionen aus.
-const AE={on:0,ac:null,an:null,fd:null,pv:null,sens:.5,kf:.3,vp:.6,kick:'drop',snare:'',
+const AE={on:0,ac:null,an:null,fd:null,pv:null,sens:.5,kf:.3,vp:.6,amt:.5,kick:'drop',snare:'',
  B:[[30,150],[250,2000],[4000,12000]],o:[0,0,0],pk:[.05,.05,.05],fl:[-1,-1,-1],k:0,sn:0,
  F:[[40,160],[1800,7000]],fm:[0,0],fv:[.001,.001],kT:0,sT:0,ons:[],bpm:0,
  rt:[{n:'Bass',d:7,a:.45},{n:'Mitten',d:8,a:.3},{n:'Höhen',d:44,a:.35},{n:'Kick',d:-1,a:.5}]};
-try{const o=JSON.parse(localStorage.rl41a);['sens','kf','vp','kick','snare'].forEach(k=>{if(k in o)AE[k]=o[k]});(o.rt||[]).forEach((r,i)=>AE.rt[i]&&Object.assign(AE.rt[i],{d:r.d,a:r.a}))}catch(x){}
-const saveAE=()=>{try{localStorage.rl41a=JSON.stringify({sens:AE.sens,kf:AE.kf,vp:AE.vp,kick:AE.kick,snare:AE.snare,rt:AE.rt.map(r=>({d:r.d,a:r.a}))})}catch(x){}};
+try{const o=JSON.parse(localStorage.rl41a);['sens','kf','vp','amt','kick','snare'].forEach(k=>{if(k in o)AE[k]=o[k]});(o.rt||[]).forEach((r,i)=>AE.rt[i]&&Object.assign(AE.rt[i],{d:r.d,a:r.a}))}catch(x){}
+const saveAE=()=>{try{localStorage.rl41a=JSON.stringify({sens:AE.sens,kf:AE.kf,vp:AE.vp,amt:AE.amt,kick:AE.kick,snare:AE.snare,rt:AE.rt.map(r=>({d:r.d,a:r.a}))})}catch(x){}};
 grp('AUDIO-REAKTION',0,5);
 const aeT=document.createElement('div');aeT.className='tools t3';aeT.innerHTML='<button><i class=ic>🔊</i> Audio-Reaktion (U)</button><canvas width=300 height=46 style="flex:1;min-width:55%;height:46px;background:#0007;border-radius:8px"></canvas>';cg.appendChild(aeT);
 const[aeB,aeC]=aeT.children;aeB.onclick=()=>fire('aud');
@@ -1000,7 +1000,7 @@ const aeHint=document.createElement('div');aeHint.style.cssText='font-size:10px;
 const aeRow=(lbl,inner)=>{const d=document.createElement('div');d.className='lfo sn';d.innerHTML=`<span>${lbl}</span>${inner}<span></span>`;cg.appendChild(d);return d};
 const aeSl=(lbl,k)=>{const d=aeRow(lbl,'<input type=range min=0 max=1 step=.001>'),rg=d.children[1],rv=d.children[2];
  const up=()=>{AE[k]=+rg.value;rv.textContent=Math.round(AE[k]*100)+'%';fill(rg)};rg.value=AE[k];up();rg.oninput=()=>{up();saveAE()}};
-aeSl('Empfindlich','sens');aeSl('Kick-Licht','kf');aeSl('Tropfen-Puls','vp');
+aeSl('Empfindlich','sens');aeSl('Wirkung','amt');aeSl('Kick-Licht','kf');aeSl('Tropfen-Puls','vp');
 [['Kick →','kick'],['Snare →','snare']].forEach(([l,k])=>{const d=aeRow(l,`<select>${AO}</select>`),q=d.children[1];q.value=AE[k];q.onchange=()=>{AE[k]=q.value;saveAE()}});
 AE.rt.forEach(r=>{const d=document.createElement('div');d.className='lfo sn';
  d.innerHTML=`<span class=snm>${r.n}</span><select><option value=-1>— Ziel —</option>${PR.map((q,i)=>DEAD.has(i)?'':`<option value=${i}>${q[0]}</option>`).join('')}</select><span></span><span>Tiefe</span><input type=range min=0 max=1 step=.001><span></span>`;
@@ -1011,7 +1011,7 @@ async function audToggle(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Audio braucht HTTPS');
  let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const st=await audGet();await acGo(ac);
   const an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;an.minDecibels=-95;an.maxDecibels=-12;
-  Object.assign(AE,{ac,an,sink:an,src:null,from:null,on:1,fd:new Uint8Array(an.frequencyBinCount),pv:new Uint8Array(an.frequencyBinCount),pk:[.05,.05,.05],fl:[-1,-1,-1],ons:[],bpm:0});audWire();
+  Object.assign(AE,{ac,an,sink:an,src:null,from:null,on:1,fd:new Uint8Array(an.frequencyBinCount),pv:new Uint8Array(an.frequencyBinCount),pk:[.05,.05,.05],fl:[-1,-1,-1],ons:[],bpm:0});LV.sig=performance.now();audWire();
   aeB.classList.add('on');msg('Audio-Reaktion an: '+((st.getAudioTracks()[0]||{}).label||'Eingang'))}
  catch(er){try{ac&&ac.close()}catch(x){}msg('Audio: '+(er.message||er.name))}}
 function aeBpm(t){const o=AE.ons;o.push(t);while(o.length&&t-o[0]>12000)o.shift();if(o.length<5)return;
@@ -1027,7 +1027,7 @@ function audTick(dt,t){AE.k*=Math.exp(-dt*7);AE.sn*=Math.exp(-dt*9);
  if(!AE.on||!AE.an){for(let j=0;j<3;j++)AE.o[j]*=Math.exp(-dt*4)}
  else{const an=AE.an,fd=AE.fd,pv=AE.pv,hz=AE.ac.sampleRate/an.fftSize,N=fd.length;pv.set(fd);an.getByteFrequencyData(fd);
   const gn=.6+.9*AE.sens,ex=1.5-AE.sens;
-  for(let j=0;j<3;j++){const i0=Math.max(1,Math.round(AE.B[j][0]/hz)),i1=Math.min(N-1,Math.max(i0,Math.round(AE.B[j][1]/hz)));let v=0;for(let i=i0;i<=i1;i++)v+=fd[i];v/=(i1-i0+1)*255;
+  for(let j=0;j<3;j++){const i0=Math.max(1,Math.round(AE.B[j][0]/hz)),i1=Math.min(N-1,Math.max(i0,Math.round(AE.B[j][1]/hz)));let v=0;for(let i=i0;i<=i1;i++)v+=fd[i];v/=(i1-i0+1)*255;if(v>0)LV.sig=t;
    if(AE.fl[j]<0)AE.fl[j]=v;AE.fl[j]=v<AE.fl[j]?AE.fl[j]+(v-AE.fl[j])*(1-Math.exp(-dt*2)):AE.fl[j]+dt*.01;AE.pk[j]=Math.max(v,AE.pk[j]-dt*.02,AE.fl[j]+.08);
    const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=Math.pow(n,ex);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?6:9)))}
   for(let f=0;f<2;f++){const i0=Math.max(1,Math.round(AE.F[f][0]/hz)),i1=Math.min(N-1,Math.round(AE.F[f][1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;
@@ -1035,7 +1035,7 @@ function audTick(dt,t){AE.k*=Math.exp(-dt*7);AE.sn*=Math.exp(-dt*9);
    if(fx>thr){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;AE.k=1;aeBpm(t);sAct(AE.kick,Math.min(1,.4+AE.o[0]*.6))}
     else if(f==1&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;AE.sn=1;sAct(AE.snare,.7)}}
    const dm=Math.min(fx,thr)-AE.fm[f];AE.fm[f]+=dm*a;AE.fv[f]=Math.max(1e-6,AE.fv[f]+(dm*dm-AE.fv[f])*a)}
-  const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*.8})}
+  const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*1.6*AE.amt})}
  if(aeT.parentNode.open)aeDraw()}
 // VIDEO BENDING ENGINE: eigene Clips als Textur, von der Wellensimulation gebogen
 const vidT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,vidT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
@@ -1249,7 +1249,7 @@ document.body.appendChild(rcP);
 const rcS=(t,err)=>{const e=rcP.querySelector('#rcs');e.textContent=t;e.classList.toggle('err',!!err)};
 const rcShow=o=>{rcP.style.display=o?'flex':'none';if(!o)rcCam(0)};
 function rcSend(o){const d=RC.dc;if(d&&d.readyState=='open'&&(o.t!='st'||d.bufferedAmount<65536))try{d.send(JSON.stringify(o))}catch(x){}}
-function rcState(){return{t:'st',m:mode,v:v.map(x=>Math.round(x*1000)),pz:paused?1:0,evo:evo?1:0,ar:W/H,pr:Object.keys(P_).map(Number).filter(n=>P_[n])}}
+function rcState(){return{t:'st',m:mode,v:v.map(x=>Math.round(x*1000)),pz:paused?1:0,evo:evo?1:0,cam:camUp()?1:0,aud:AE.on?1:0,ce:CAM.lost,ae:!AE.on?0:!(AUD.st&&AUD.st.active)?1:LV.sil>8?2:0,cd:CAM.dm,bk:LV.bk,rec:REC.on?1:0,lv:LV.live?1:0,am:Math.round(AE.amt*1000),ar:W/H,pr:Object.keys(P_).map(Number).filter(n=>P_[n])}}
 function rcBase(){if(location.protocol=='file:')return 'https://fifthentity.github.io/ripple-live/';let p=location.pathname;if(!p.endsWith('/'))p=/\.[a-z]+$/i.test(p)?p.replace(/[^/]*$/,''):p+'/';return location.origin+p}
 async function rcCamOn(){const vd=rcP.querySelector('#rcv'),hint=rcP.querySelector('#rcvh');
  if(RC.cam)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Keine Kamera verfügbar – unten „Ohne Kamera koppeln“';return false}
@@ -1313,6 +1313,7 @@ function rcMsg(m){switch(m.t){
  case'tb':{if(LV.lock&&m.k!='pause'){lockMsg();rcSend({t:'msg',s:'🔒 Live-Sperre ist an'});break}const b=ui.querySelector('#tb [data-t='+(m.k=='pause'||m.k=='cw'||m.k=='cm'?m.k:'x')+']');b&&b.click();break}
  case'bw':{const r=ui.querySelector('#bwr input');if(r){r.value=Math.max(2,Math.min(40,+m.v));r.oninput()}break}
  case'pt':rPtr(m);break;
+ case'mod':if(m.k=='cam')modCam(!!m.v);else if(m.k=='aud')modAud(!!m.v);else if(m.k=='dm'&&[0,1,3].includes(m.v)){camDm.value=m.v;camDm.onchange()}else if(m.k=='amt'&&isFinite(m.v)){AE.amt=Math.max(0,Math.min(1,+m.v));saveAE()}else if(m.k=='rec'){m.v?recStart():recStop()}break;
  case's':{RC.sT=performance.now();const a=m.a||[];for(let i=0;i<3;i++)SE.raw[i]=+a[i]||0;const rm=!!m.mo,ri=m.l>=0;if(ri)SE.raw[3]=+m.l;
   if(rm!=!!SE.rm||ri!=!!SE.rmi){SE.rm=rm;SE.rmi=ri;markMods()}break}
  case'ev':sAct(m.k=='sh'?SE.shake:SE.onset,+m.a||.5);break}}
@@ -1351,7 +1352,7 @@ async function openWin(pipWanted){
  const st=pw.document.createElement('style');st.textContent=document.querySelector('style').textContent;pw.document.head.appendChild(st);
  pw.document.body.appendChild(ui);ui.classList.remove('h');ui.classList.add('win');ui.querySelectorAll('details').forEach(d=>d.open=true);
  pctx=pv.getContext('2d');pw.onkeydown=onkeydown;pw.onkeyup=onkeyup;fit();pw.onresize=fit;
- pw.addEventListener('pagehide',()=>{document.body.appendChild(ui);ui.classList.remove('win');ui.style.zoom=ui.style.width=ui.style.height='';pw=null})}
+ pw.addEventListener('pagehide',()=>{document.body.appendChild(ui);ui.classList.remove('win');ui.style.zoom=ui.style.width=ui.style.height='';pw=null;lvPlace()});lvPlace()}
 addEventListener('pagehide',()=>{pw&&pw.close()});
 cv.ondblclick=()=>{if(lastPT=='mouse')toggleFS()};
 cv.onpointerdown=e=>{lastPT=e.pointerType;cv.setPointerCapture(e.pointerId);
@@ -1359,10 +1360,10 @@ cv.onpointerdown=e=>{lastPT=e.pointerType;cv.setPointerCapture(e.pointerId);
  mouse.id=e.pointerId;if(e.pointerType=='mouse')mouse.b=e.button;else{mouse.b=tTool>=2?2:0;mouse.s=tTool==1||tTool==3}pm(e)};
 cv.onpointermove=pm;cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===mouse.id){mouse.b=-1;mouse.id=null}xp.delete(e.pointerId)};
 cv.onwheel=e=>{bw=Math.max(2,Math.min(40,bw+(e.deltaY<0?2:-2)))};
-let nt;onmousemove=()=>{document.body.classList.remove('nc');clearTimeout(nt);nt=setTimeout(()=>document.body.classList.add('nc'),TOUCH?3000:1500)};addEventListener('pointerdown',()=>onmousemove());
+let nt;onmousemove=()=>{document.body.classList.remove('nc');clearTimeout(nt);nt=setTimeout(()=>document.body.classList.add('nc'),TOUCH||LV.live?3500:1500)};addEventListener('pointerdown',()=>onmousemove());
 onkeydown=e=>{if(e.target.tagName=='INPUT')e.target.blur();if(edKeys(e))return;if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k==' ')e.preventDefault();if(e.repeat)return;if(LV.lock&&(k=='c'||k=='x'))return lockMsg();
  if(k=='f')toggleFS();
- else if(k=='h'){if(!ui.classList.contains('win'))ui.classList.toggle('h');syncHud()}else if(k=='w')openWin(e.shiftKey);else if(k=='s')stH=1;else if(k=='escape')closeEd();else if(k=='c')clearW();else if(k=='x'){med.fill(255);dirty=1}
+ else if(k=='l'){if(!LV.live)setLive(1)}else if(k=='h'&&LV.live)lvp.classList.toggle('off');else if(k=='h'){if(!ui.classList.contains('win'))ui.classList.toggle('h');syncHud()}else if(k=='w')openWin(e.shiftKey);else if(k=='s')stH=1;else if(k=='escape')closeEd();else if(k=='c')clearW();else if(k=='x'){med.fill(255);dirty=1}
  else if(k==' ')paused=!paused;else if(k=='p')fire('panic');else if(k=='t')fire('tap');else if(k=='m')fire('mode');else if(/^[1-7]$/.test(k))setMode(MODES[+k-1]);else if(k=='d')fire('drop');else if(k=='b')fire('mask');else if(k=='v')fire('vnext');else if(k=='k')fire('vcam');else if(k=='u')fire('aud');else if(k=='o')fire('orb');else if(k=='0')fire('black');else if(k=='9')fire('safe')};
 onkeyup=e=>{if(e.key.toLowerCase()=='s')stH=0;if(e.key==' ')e.preventDefault()};addEventListener('blur',()=>{stH=0});
 let rt;onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(aspect()/simAr-1)>.02)init();else sizeCv()},150)};
@@ -1544,25 +1545,27 @@ addEventListener('error',ev=>lvLog('Fehler: '+ev.message+' @'+ev.lineno));
 addEventListener('unhandledrejection',ev=>lvLog('Fehler: '+String(ev.reason&&ev.reason.message||ev.reason)));
 
 // ---- Zustand sichern / wiederherstellen ----
-function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,bk:LV.bk,cam:CAM.on,camS:CAM.show,aud:AE.on,mic:SE.mic,rec:REC.want,
+function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,live:LV.live?1:0,bk:LV.bk,cam:CAM.on,camS:CAM.show,aud:AE.on,mic:SE.mic,rec:REC.want,
  fs:fsEl()?1:0,hud:ui.classList.contains('h')?1:0,cp:curP,lfo:lfoUI.map((u,k)=>{const c=u.b.parentNode.children;return[LFOS[k].d,+c[2].value,+c[4].value,+c[7].value]})}}
-function saveLive(clean){if(LV.bye||LV.noSave||LV.gone)return;const j=JSON.stringify(liveState()),n=Date.now();if(!clean&&j==LV.json&&n-LV.tS<10000)return;LV.json=j;LV.tS=n;try{localStorage[LVK]='{"t":'+n+',"clean":'+(clean?1:0)+',"o":'+j+'}'}catch(x){}}
+function saveLive(clean){if(LV.bye||LV.noSave||LV.gone||!LV.ready)return;const j=JSON.stringify(liveState()),n=Date.now();if(!clean&&j==LV.json&&n-LV.tS<10000)return;LV.json=j;LV.tS=n;try{localStorage[LVK]='{"t":'+n+',"clean":'+(clean?1:0)+',"o":'+j+'}'}catch(x){}}
 function applyLive(o,careful){if(MODES.includes(o.m)&&o.m!==mode)setMode(o.m,1);o.v.forEach((x,i)=>{if(i<PR.length&&isFinite(x)){setP(i,x);s[i]=x}});fast=o.f;evo=o.evo;editM=o.ed;noteSrc=o.ns;paused=o.pz;pT=o.pT;p=pT?1:0;if(o.bpm)bpm=o.bpm;zs=v[31];zvel=0;xf=1;
- LV.bk=o.bk;LV.b=o.bk;if(o.hud)ui.classList.add('h');syncHud();setLock(o.lock);curP=o.cp;markP();
+ LV.bk=o.bk;LV.b=o.bk;if(o.hud)ui.classList.add('h');syncHud();setLock(o.lock);if(o.live)setLive(1,1);curP=o.cp;markP();
  (o.lfo||[]).forEach((l,k)=>{const c=lfoUI[k].b.parentNode.children;c[2].value=l[1];c[2].onchange();c[4].value=l[2];c[7].value=l[3];c[4].oninput();if(l[0]>=0)setLd(k,l[0])});
  if(careful)return;
  if(o.aud&&!AE.on)audToggle();if(o.mic&&!SE.mic)miB.onclick();
  if(o.cam)camStart().then(()=>{CAM.show=o.camS;setP(56,o.v[56])});
  if(o.fs&&!fsEl()){const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!fsEl())toggleFS()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}}
-async function liveBoot(){let st=null;try{st=JSON.parse(localStorage[LVK])}catch(x){}
+async function liveBoot(){let st=null,nat=null;// immer fragen: der native Teil zählt damit die Ladevorgänge
+ if(window.RLT&&RLT.crashed)nat=await RLT.crashed().catch(()=>null);
+ try{st=JSON.parse(localStorage[LVK])}catch(x){}
  let back=false;if(st&&st.o&&Array.isArray(st.o.v)&&Date.now()-st.t<432e5){
-  if(window.RLT&&RLT.crashed)back=await RLT.crashed().catch(()=>!st.clean);
-  else{const nv=performance.getEntriesByType('navigation')[0];back=!st.clean||!!nv&&nv.type=='reload'}}
+  if(nat!==null)back=nat;else{const nv=performance.getEntriesByType('navigation')[0];back=!st.clean||!!nv&&nv.type=='reload'}}
  if(back){const n=Date.now();let rs=[];try{rs=(JSON.parse(localStorage['live-rs'])||[]).filter(t=>n-t<9e4)}catch(x){}if(!st.clean)rs.push(n);try{localStorage['live-rs']=JSON.stringify(rs)}catch(x){}
   const careful=rs.length>3;applyLive(st.o,careful);if(careful){safeLook('mehrere Neustarts');LV.q=3;aqS=LVQ[3];sizeCv()}
   liveWarn(careful?'🛡 Mehrere Neustarts – sicherer Look, Kamera/Audio bitte von Hand einschalten':'🛡 Wiederhergestellt: weiter mit '+MN[mode]);
   if(st.o.rec&&!careful&&n-st.t<6e4)setTimeout(()=>{if(!REC.on)recStart()},2500)}
- setInterval(liveTick,1000);saveLive()}
+ if(!back){let a=0;try{a=+localStorage['live-auto']}catch(x){}if(a)setLive(1,1)}
+ LV.ready=1;setInterval(liveTick,1000);saveLive()}
 addEventListener('pagehide',()=>{saveLive(1);LV.gone=1});addEventListener('pageshow',()=>{LV.gone=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(TOUCH)saveLive(1)}else{LV.json='';saveLive()}});
 async function liveRestart(why){if(LV.bye)return;LV.json='';saveLive();LV.bye=1;lvLog('Neustart: '+why);msg('🛡 '+why+' – starte neu …');
@@ -1605,6 +1608,7 @@ function liveTick(){if(LV.bye)return;const n=performance.now();LV.tk++;
   for(const k of['p','tv','sx','sxv','ba','bpm','th','tcl','rain','zs','zvel','tm'])if(!isFinite(LVN[k]()))LVN[k](k=='zs'?.5:0);
   if(LV.tk%2&&mode!=4&&mode!=6)waveChk();
   if(!document.hidden&&n-LV.frT>4000){lvLog('Bildschleife stand – neu angestoßen');cancelAnimationFrame(LV.raf);LV.frT=n;LV.raf=requestAnimationFrame(frame)}
+  LV.sil=AE.on?Math.max(0,LV.frT-(LV.sig||0))/1000:0;
   wake();
   if(LV.tk%10==1)diskFree().then(b=>{LV.free=b;if(REC.on&&b!=null){if(b<3e8){liveWarn('⚠ Speicher voll – Aufnahme wird sauber beendet');recStop()}else if(b<3e9)liveWarn('⚠ Speicher wird knapp: noch '+fmtT(b*8/REC.bps)+' Aufnahme')}});
   if(REC.on&&REC.pend>12&&LV.tk%5==0)liveWarn('⚠ Festplatte kommt nicht nach ('+REC.pend+' s Rückstand)');
@@ -1642,5 +1646,73 @@ function liveUI(n){if(!lvC.parentNode.open)return;const tg=Math.min(60,fmax||60)
  if(lvR.Offline.parentNode)lvS('Offline',lvOff?'ok':'wa',lvOff?'startklar':'noch nicht gespeichert')}
 // Ein angeklickter Knopf behält sonst den Fokus: Leertaste/Enter würde ihn erneut auslösen, Buchstaben würden Auswahllisten verstellen.
 ui.addEventListener('click',ev=>{const q=ev.target.closest('button');if(q)q.blur()});ui.addEventListener('change',ev=>{if(ev.target.tagName=='SELECT')ev.target.blur()});
+// LIVE-MODUS: ein Knopf, eine kleine Leiste. Look wählen, drei Regler, Aktionen – Kamera und Audio-Reaktion sind
+// Module, die man bei Bedarf zuschaltet. Alles andere ist ausgeblendet und gesperrt.
+const lvp=document.createElement('div');lvp.id='lvp';
+lvp.innerHTML=`<div class=lpv></div><div class=lms>
+<div class=lm data-m=cam><button class=lmb><b>📷</b><span>Kamera<em>aus</em></span></button><div class=lmx><div class=lsg><button data-d=0>⚫ Kugel</button><button data-d=1>🖼 Bild</button><button data-d=3>⚡ Analog</button></div><label><span>Größe</span><input type=range min=0 max=1 step=.001></label><select></select></div></div>
+<div class=lm data-m=aud><button class=lmb><b>🔊</b><span>Audio-Reaktion<em>aus</em></span></button><div class=lmx><div class=lvu><i></i><i></i><i></i></div><label><span>Wirkung</span><input type=range min=0 max=1 step=.001></label><select></select></div></div></div>
+<div class=lk><div class=lmo></div><div class=lpr></div></div>
+<div class=lf>${[['Tempo',5],['Energie',7],['Licht',8]].map(([n,i])=>`<label><span>${n}</span><input type=range min=0 max=1 step=.001 data-i=${i} data-n=${n}></label>`).join('')}</div>
+<div class=la><button data-a=drop>💧 Tropfen</button><button data-a=tap>👆 Tap</button><button data-a=rec>⏺ Aufnahme</button><button data-a=black>⬛ Blackout</button><button data-a=safe>🆘 Sicher</button><button data-a=end>✕ Ende (halten)</button></div><div class=lst></div>`;
+document.querySelector('style').textContent+=`
+#lvp{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(1120px,calc(100vw - 24px));box-sizing:border-box;z-index:20;padding:12px 14px;gap:10px 16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:#0a0c12e6;border:1px solid #232a3a;border-radius:16px;font:13px/1.35 -apple-system,system-ui,sans-serif;color:#c9d1e3;transition:opacity .35s;--a:#c98bff}
+body.live #lvp{display:grid}body.live #ui,body.live #ho{display:none!important}
+body.live.nc:not(.pop) #lvp:not(:hover),#lvp.off{opacity:0;pointer-events:none}
+#lvp button,#lvp select{font:inherit;color:inherit;background:#171d2b;border:1px solid #2b3345;border-radius:9px;padding:9px 8px;cursor:pointer;min-width:0;white-space:nowrap}#lvp button.on{background:var(--a);border-color:var(--a);color:#001018}
+#lvp .lms{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lvp .lm{display:flex;gap:10px;align-items:stretch;background:#10141f;border:1px solid #232a3a;border-radius:13px;padding:7px;min-width:0}#lvp .lm.on{border-color:var(--a)}
+#lvp .lmb{flex:1;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;padding:10px 12px;min-height:54px}#lvp .lmb b{font-size:20px;font-weight:400}#lvp .lmb span{overflow:hidden;text-overflow:ellipsis}#lvp .lmb em{display:block;font:400 11px/1.3 system-ui;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+#lvp .lm.er{border-color:#ff4b5c}#lvp .lm.er .lmb{background:#4a141c;border-color:#ff4b5c;color:#ffd7db}
+#lvp .lmx{display:none;flex:1.3;flex-direction:column;gap:6px;justify-content:center;min-width:0}#lvp .lm.on .lmx{display:flex}#lvp .lm.on .lmb{flex:1}
+#lvp .lsg{display:flex;gap:4px}#lvp .lsg button{flex:1;padding:5px 2px;font-size:11px}#lvp .lmx select{padding:4px 6px;font-size:11px;width:100%}
+#lvp label{display:flex;align-items:center;gap:8px;min-width:0}#lvp label span{width:62px;overflow:hidden;text-overflow:ellipsis;flex:none;font-size:12px;color:#8b96b3}#lvp input[type=range]{flex:1;min-width:0;height:8px;margin:7px 0}
+#lvp input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+#lvp .lvu{display:flex;gap:4px;height:12px}#lvp .lvu i{flex:1;border-radius:4px;background:linear-gradient(90deg,var(--a) var(--p,0%),#1a2030 var(--p,0%))}
+#lvp .lk{display:flex;flex-direction:column;gap:6px;min-width:0}#lvp .lmo,#lvp .lpr,#lvp .la{display:flex;gap:6px}#lvp .lmo button,#lvp .lpr button,#lvp .la button{flex:1;overflow:hidden;text-overflow:ellipsis}#lvp .lmo button{font-size:12px;padding:9px 3px}
+#lvp .lf{display:flex;flex-direction:column;justify-content:center;min-width:0}#lvp .la,#lvp .lst{grid-column:1/-1}#lvp .lst{font-size:11px;color:#8b96b3;min-height:1.35em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#lvp .lst.w{color:#ffb020}
+#lvp [data-a=rec].on{background:#d92b3f;border-color:#d92b3f;color:#fff}#lvp [data-a=black].on{background:#fff;border-color:#fff;color:#000}#lvp [data-a=end]{flex:.9;color:#8b96b3}
+#lvp .lpv{display:none}body.pop #lvp{position:static;transform:none;width:100%;height:100vh;border:0;border-radius:0;align-content:start;background:#0a0c10;font-size:15px}body.pop #lvp .lpv{display:block;grid-column:1/-1;text-align:center}body.pop #lvp #pv{display:inline-block;width:auto;height:min(44vh,480px);max-width:100%;border-radius:10px;border:1px solid #1d2331;background:#000}
+@media(max-width:760px){#lvp{grid-template-columns:minmax(0,1fr)}#lvp .lms{grid-template-columns:1fr}#lvp .lmo,#lvp .la{flex-wrap:wrap}#lvp .lmo button{flex:1 0 22%}#lvp .la button{flex:1 0 30%}}
+#liveGo{display:block;width:100%;margin:8px 0;padding:11px;border-radius:10px;border:0;background:var(--a);color:#001018;font:700 14px system-ui;cursor:pointer}#ui.win #liveGo{width:320px}`;
+const lq=x=>lvp.querySelector(x),lqa=x=>[...lvp.querySelectorAll(x)],pvHome=pv.parentNode,camDm=camT.nextSibling.querySelector('select');
+const liveGo=document.createElement('button');liveGo.id='liveGo';liveGo.textContent='▶ Live-Modus (L)';liveGo.onclick=()=>setLive(1);ui.querySelector('#md').after(liveGo);
+{const l=document.createElement('label');l.className='hsT';l.style.cssText='display:block;margin-top:6px';l.innerHTML='<input type=checkbox> beim Öffnen direkt im Live-Modus starten';const q=l.firstChild;try{q.checked=!!+localStorage['live-auto']}catch(x){}q.onchange=()=>{try{localStorage['live-auto']=q.checked?1:0}catch(x){}};lvC.after(l)}
+// ---- Module ----
+function modCam(on){clearTimeout(LV.ct);if(on){if(!CAM.on){if(LV.cb)return;LV.cb=1;camStart().finally(()=>LV.cb=0)}else CAM.show=1}else{CAM.show=0;LV.ct=setTimeout(()=>{if(CAM.on&&!CAM.show)camStop()},4000)}camHB.classList.toggle('on',!!CAM.show)}
+function modAud(on){if(LV.ab||!!AE.on==!!on)return;LV.ab=1;audToggle().finally(()=>LV.ab=0)}
+const camUp=()=>!!(CAM.on&&CAM.show);
+lq('[data-m=cam] .lmb').onclick=()=>modCam(!camUp());lq('[data-m=aud] .lmb').onclick=()=>modAud(!AE.on);
+lqa('.lsg button').forEach(b=>b.onclick=()=>{camDm.value=b.dataset.d;camDm.onchange()});
+const lcS=lq('[data-m=cam] select'),laS=lq('[data-m=aud] select'),lcR=lq('[data-m=cam] input'),laR=lq('[data-m=aud] input');
+lcS.onchange=()=>{camSel.value=lcS.value;camSel.onchange()};laS.onchange=()=>{const q=audSel.children[1];q.value=laS.value;q.onchange({target:q})};
+const lvSet=(i,x)=>{v[i]=x;pk[i]=0;tc[i]=1;sl[i].value=x;fill(sl[i])},lcI=()=>CAM.dm==1?56:61;
+lcR.oninput=()=>{lvSet(lcI(),+lcR.value);fill(lcR)};laR.oninput=()=>{AE.amt=+laR.value;fill(laR);saveAE()};
+// ---- Look, Regler, Aktionen ----
+[[5,'🔷 Legacy'],[0,'🌊 Welle'],[3,'🐠 Tiefe'],[4,'☁ Wolken'],[6,'🐦 Schwarm'],[7,'🫧 Prisma'],[8,'📺 Retro']].forEach(([m,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.mo=m;b.onclick=()=>setMode(m);lq('.lmo').appendChild(b)});
+for(let i=0;i<8;i++){const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>loadPreset(i);lq('.lpr').appendChild(b)}
+const lvF=lqa('.lf input');lvF.forEach(r=>{r.oninput=()=>{lvSet(+r.dataset.i,+r.value);fill(r)}});
+let lvRq=0;lq('.la').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;if(a=='end')return;if(a!='rec')return fire(a);
+ if(!REC.on)return recStart().then(()=>{if(!REC.on)msg(rq('rcSt').textContent)});const n=performance.now();if(n-lvRq<2500){lvRq=0;recStop()}else{lvRq=n;msg('⏺ Nochmal tippen beendet die Aufnahme')}};
+// Halten statt Tippen: die Dauer zählt am Ereignis, damit es auch bei hoher Last klappt
+function holdBtn(b,fn){let t=0,t0=0,d=0;const go=()=>{clearTimeout(t);if(!d){d=1;fn()}};b.addEventListener('pointerdown',ev=>{d=0;t0=ev.timeStamp;try{b.setPointerCapture(ev.pointerId)}catch(x){}t=setTimeout(go,900)});b.addEventListener('pointercancel',()=>clearTimeout(t));b.addEventListener('pointerup',ev=>{clearTimeout(t);if(ev.timeStamp-t0>850)go();else if(!d)msg('Zum Beenden 1 s halten')})}
+holdBtn(lq('[data-a=end]'),()=>setLive(0));
+lvp.addEventListener('click',ev=>{const q=ev.target.closest('button');if(q)q.blur()});lvp.addEventListener('change',ev=>ev.target.blur());lvp.addEventListener('pointermove',()=>onmousemove());
+// ---- An / aus, im Hauptfenster oder im Interface-Fenster ----
+function lvPlace(){const w=pw&&!pw.closed?pw:null;(w?w.document:document).body.appendChild(lvp);document.body.classList.toggle('live',!!LV.live&&!w);if(w)w.document.body.classList.toggle('live',!!LV.live);
+ if(LV.live&&w)lq('.lpv').appendChild(pv);else pvHome.appendChild(pv)}
+function setLive(on,quiet){LV.live=on?1:0;setLock(on);lvp.classList.remove('off');if(on)closeEd();else ui.classList.remove('h');lvPlace();lvTick();if(on){devFill().catch(()=>{});onmousemove();if(!quiet&&!pw&&!fsEl())toggleFS()}
+ if(!quiet)msg(on?'Live-Modus':'Live-Modus beendet');saveLive()}
+let lvM='',lvMt=0;const lvR2=(r,x)=>{if(r.matches(':active'))return;if(Math.abs(r.value-x)>.002){r.value=x}fill(r)};
+function lvTick(){if(!LV.live)return;const n=performance.now(),cu=camUp(),st=stEl.textContent;lvp.style.setProperty('--a',ACC[mode]);
+ const C=lq('[data-m=cam]'),A=lq('[data-m=aud]'),cs=LV.cb?'startet …':CAM.lost?'weg – kommt von selbst zurück':cu?(CAM.cur||'an'):'aus',al=AUD.st&&AUD.st.active,au=LV.ab?'startet …':!AE.on?'aus':!al?'weg – verbinde neu …':LV.sil>8?'kein Signal – Pegel am Interface prüfen':(AE.bpm?Math.round(AE.bpm)+' BPM · ':'')+((AUD.st.getAudioTracks()[0]||{}).label||'an');
+ C.classList.toggle('on',cu);C.classList.toggle('er',!!(cu&&CAM.lost));C.querySelector('.lmb').classList.toggle('on',cu);A.classList.toggle('on',!!AE.on);A.classList.toggle('er',!!(AE.on&&!al&&!LV.ab));A.querySelector('.lmb').classList.toggle('on',!!AE.on);
+ const set=(q,t)=>{if(q.textContent!==t)q.textContent=t};set(C.querySelector('em'),cs);set(A.querySelector('em'),au);set(C.querySelector('label span'),CAM.dm==1?'Stärke':'Größe');
+ lqa('.lsg button').forEach(b=>b.classList.toggle('on',CAM.dm==+b.dataset.d||(CAM.dm==2&&b.dataset.d=='1')));lvR2(lcR,v[lcI()]);lvR2(laR,AE.amt);lvF.forEach(r=>{const i=+r.dataset.i;lvR2(r,v[i]);set(r.previousSibling,(ALTM[mode]&&ALTM[mode][i])||r.dataset.n)});
+ lqa('.lvu i').forEach((q,i)=>q.style.setProperty('--p',Math.round(AE.o[i]*100)+'%'));
+ lqa('.lmo button').forEach(b=>b.classList.toggle('on',+b.dataset.mo==mode));lqa('.lpr button').forEach((b,i)=>{b.classList.toggle('on',i==curP);b.disabled=!P_[i];b.title=(P_[i]&&P_[i].n)||'leer'});
+ lq('[data-a=black]').classList.toggle('on',!!LV.bk);const r=lq('[data-a=rec]');r.classList.toggle('on',!!REC.on);set(r,REC.on?'⏺ '+fmtT((n-REC.t0)/1000):'⏺ Aufnahme');
+ if(st!==lvM){lvM=st;lvMt=n}const w=n-lvMt<5000,L=lq('.lst');set(L,w?st:Math.round(LV.rate)+' fps · '+MN[mode]+(LV.free!=null?' · '+(LV.free/1e9).toFixed(0)+' GB frei':'')+(RC.dc?' · iPad verbunden':'')+(LV.midi.length?' · MIDI':'')+' · Maus ruhig = Leiste verschwindet');L.classList.toggle('w',w&&/⚠|weg|fehlt|🛡/.test(st))}
+setInterval(lvTick,150);
 if(mode!==5)setMode(5);liveBoot();LV.raf=requestAnimationFrame(frame);onmousemove();applyRel();
 </script><script>if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
