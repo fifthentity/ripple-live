@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v47.1</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v48</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -645,7 +645,7 @@ gl.useProgram(ps);gl.uniform1i(Lc(ps,'uS'),0);gl.uniform1i(Lc(ps,'uM'),1);
 gl.useProgram(pd);gl.uniform1i(Lc(pd,'uS'),0);gl.useProgram(pdT);gl.uniform1i(Lc(pdT,'uS'),0);gl.useProgram(pdR);gl.uniform1i(Lc(pdR,'uS'),0);gl.useProgram(pdS);gl.uniform1i(Lc(pdS,'uBd'),0);gl.useProgram(pdP);gl.uniform1i(Lc(pdP,'uS'),0);gl.useProgram(pb);gl.uniform1i(Lc(pb,'uA1'),0);gl.uniform1i(Lc(pb,'uB1'),1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
 
 // Zustand der Live-Sicherheit (Logik weiter unten: „LIVE-SICHERHEIT“)
-const LV={pe:{},lock:0,bk:0,b:0,bye:0,n:0,t0:0,low:0,aq:1,tMode:0,frT:performance.now(),raf:0,els:[]};let aqS=1;
+const LV={pe:{},cutMs:36e5,hb:1,lock:0,bk:0,b:0,bye:0,n:0,t0:0,low:0,aq:1,tMode:0,frT:performance.now(),raf:0,els:[]};let aqS=1;
 let aaM=1,Q=0,mode=0,drops=[],surf=[],selS=-1,evo=0,evT=0,actI=-1,zs=.5,zvel=0,plM=0,plN=-1,noteSrc=0,rain=0,editM=1,xf=1,xd=1,scT=null,scF=null,snT=null,bdT=null,bdF=null,W,H,tex=[],fb=[],cur=0,medT,med,th=0,dirty=0,paused=0,bw=8,fast=0,p=0,pT=0,cleared=0,bpm=0,ba=0,clockT=-1e9,tick=0,lastB=0,taps=[];
 const S=Array.from({length:8},()=>({mul:1,ph:0,env:0,on:0,att:0}));
 const mouse={x:0,y:0,b:-1,s:0,id:null},U=new Float32Array(36);
@@ -762,7 +762,10 @@ const ALTM={8:{12:'Neonlinien',39:'Studiolicht',40:'Farbwelt',44:'Röhre / VHS'}
 for(const k in DEF[0])setP(+k,DEF[0][k]);
 const ACC=['#4cc3ff','#5be3a0','#ff8a3d','#5aa0ff','#a8cfff','#c98bff','#ffb38a','#e7b8ff','#ff4fa0'],MN=['WELLE','','','TIEFE','WOLKEN','PRISMA LEGACY','MURMURATION','PRISMA','RETRO 80'],COL=[[.35,.65,1],[.2,.9,.6],[1,.4,.12],[.1,.55,.9],[.3,.5,.95],[.35,.3,.6],[.35,.5,.8],[.55,.6,.9],[.62,.6,1]];
 function startFade(sec){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,snT);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,cv.width,cv.height,0);xf=0;xd=sec}
-function setMode(m,keep){if(m==mode)return;LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));mode=m;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(MN[m]);mb.forEach((b,i)=>b.className=i==m?'on':'');ui.style.setProperty('--a',ACC[m]);applyRel()}
+// Die Shader rechnen mit 32 Bit: Nach vielen Stunden würden die Uhren zu grob und die Bewegung ruckeln.
+// Deshalb regelmäßig zurücksetzen – versteckt in einer Überblendung (Moduswechsel, sonst einmal pro Stunde) oder im Blackout.
+function clkZero(){tv=Math.random()*20;tcl=Math.random()*20;wo[0]=wo[1]=0}
+function setMode(m,keep){if(m==mode)return;LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));if(tv>300)clkZero();mode=m;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(MN[m]);mb.forEach((b,i)=>b.className=i==m?'on':'');ui.style.setProperty('--a',ACC[m]);applyRel()}
 function fire(k,vel){flash(k);if(k=='undo')pT=0;else if(k=='random'){rollDice();rnd()}else if(k=='evo'){evo=!evo;msg(evo?'Evolve an':'Evolve aus')}else if(k=='panic')pT=pT?0:1;else if(k=='mode')fast=!fast;else if(k=='scene')setMode(MODES[(MODES.indexOf(mode)+1)%MODES.length]);else if(k=='drop')drops.push({x:W*(.1+.8*Math.random()),y:H*(.1+.8*Math.random()),a:vel??.8}),drops.length>8&&drops.shift();else if(k=='mask')toggleEdit();else if(k=='vcam'){camToggle()}else if(k=='aud'){audToggle()}else if(k=='orb'){kgToggle()}else if(k=='round'){kgRound()}else if(k=='black'){LV.bk=LV.bk?0:1;msg(LV.bk?'Blackout – nochmal drücken holt das Bild zurück':'Bild wieder da')}else if(k=='safe'){safeLook()}else if(k=='vnext'){if(VID.list.length)playVid(VID.idx+1);else msg('Keine Videos geladen')}else if(k=='notes'){noteSrc=!noteSrc;msg(noteSrc?'Noten → Quellen':'Noten → Tropfen')}else{
  const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);
  if(taps.length>1)bpm=60000/((taps[taps.length-1]-taps[0])/(taps.length-1));ba=0;beat()}}
@@ -1011,14 +1014,17 @@ async function audToggle(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Audio braucht HTTPS');
  let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const st=await audGet();await acGo(ac);
   const an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;an.minDecibels=-95;an.maxDecibels=-12;
-  Object.assign(AE,{ac,an,sink:an,src:null,from:null,on:1,fd:new Uint8Array(an.frequencyBinCount),pv:new Uint8Array(an.frequencyBinCount),pk:[.05,.05,.05],fl:[-1,-1,-1],ons:[],bpm:0});LV.sig=performance.now();audWire();
+  Object.assign(AE,{ac,an,sink:an,src:null,from:null,on:1,fd:new Uint8Array(an.frequencyBinCount),pv:new Uint8Array(an.frequencyBinCount),pk:[.05,.05,.05],fl:[-1,-1,-1],fp:[0,0],bq:0,bpm:0});aetT=0;LV.sig=performance.now();audWire();
   aeB.classList.add('on');msg('Audio-Reaktion an: '+((st.getAudioTracks()[0]||{}).label||'Eingang'))}
  catch(er){try{ac&&ac.close()}catch(x){}msg('Audio: '+(er.message||er.name))}}
-function aeBpm(t){const o=AE.ons;o.push(t);while(o.length&&t-o[0]>12000)o.shift();if(o.length<5)return;
- const h=new Float32Array(200);for(let i=0;i<o.length;i++)for(let j=i+1;j<Math.min(o.length,i+5);j++){const d=(o[j]-o[i])/1e3;
-  for(let m=1;m<=4;m++){const x=d/m;if(x<.333||x>.857)continue;const b=60/x;for(let q=-2;q<=2;q++){const n=Math.round(b)+q;if(n>=0&&n<200)h[n]+=Math.exp(-((n-b)**2)/2)/m}}}
- let bi=0;for(let n=70;n<181;n++)if(h[n]>h[bi])bi=n;if(!bi||h[bi]<1.5)return;let sw=0,sb=0;for(let n=bi-2;n<=bi+2;n++){sw+=h[n];sb+=h[n]*n}
- const b=sb/sw;AE.bpm=AE.bpm&&Math.abs(AE.bpm-b)<4?AE.bpm+(b-AE.bpm)*.2:b}
+// Tempo: Autokorrelation der Bass-Anschläge über 10 s. Bleibt auch bei rollendem Bass stabil, weil nicht einzelne Schläge gezählt werden,
+// sondern das wiederkehrende Muster. Mehrere Takte zusammen ergeben die Genauigkeit, Tempi um 128 werden leicht bevorzugt.
+const aetH=50,aetN=500,aetF=new Float32Array(aetN),aetA=new Float32Array(aetN);let aetI=0,aetT=0,aetV=0,aetC=0;
+function aeBpm(t,fx){if(!aetT||t-aetT>1000){aetT=t;aetF.fill(0);aetI=0;aetC=0;aetV=0}aetV=Math.max(aetV,fx);const st=1000/aetH;if(t-aetT<st)return;let k=0;while(t-aetT>=st){aetF[aetI%aetN]=k++?0:aetV;aetI++;aetT+=st}aetV=0;if(aetI<aetH*4||aetI-aetC<aetH/2)return;aetC=aetI;
+ const n=Math.min(aetI,aetN),a=aetA;let mu=0;for(let i=0;i<n;i++)mu+=a[i]=aetF[(aetI-n+i)%aetN];mu/=n;let e0=0;for(let i=0;i<n;i++){a[i]-=mu;e0+=a[i]*a[i]}if(e0<1e-5)return;
+ const L=Math.min(n-aetH,aetH*5),ac=aeBpm.ac||(aeBpm.ac=new Float32Array(aetH*5+2));for(let l=10;l<=L;l++){let x=0;for(let i=l;i<n;i++)x+=a[i]*a[i-l];ac[l]=x/(n-l)*n/e0}
+ let bb=0,bs=0;for(let b=70;b<=180;b+=.25){const P=60*aetH/b;let x=0,w=0;for(let m=1;m<=8&&m*P<L-1;m++){const q=m*P,f=q|0;x+=ac[f]+(ac[f+1]-ac[f])*(q-f);w++}x=x/w*Math.exp(-((Math.log2(b/128)/.55)**2)/2);if(x>bs){bs=x;bb=b}}
+ if(bs<.12)return;if(!AE.bpm||Math.abs(AE.bpm-bb)<3){AE.bpm=AE.bpm?AE.bpm+(bb-AE.bpm)*.3:bb;AE.bq=0}else if(++AE.bq>4){AE.bpm=bb;AE.bq=0}}
 function aeDraw(){const c=aeC,x=c.getContext('2d'),w=c.width,h=c.height,L=['Bass','Mitte','Höhen'],C=['#ff4fa0','#ffd24f','#4fd8ff'],bw=(w-70)/3-6;x.clearRect(0,0,w,h);
  for(let j=0;j<3;j++){const X=j*(bw+6)+4,v=AE.o[j];x.fillStyle='#ffffff12';x.fillRect(X,4,bw,h-8);x.fillStyle=C[j];x.fillRect(X,h-4-(h-8)*v,bw,(h-8)*v);x.fillStyle='#fffa';x.font='10px sans-serif';x.fillText(L[j],X+4,15)}
  x.fillStyle=`rgba(255,255,255,${.12+.88*AE.k})`;x.beginPath();x.arc(w-48,16,8,0,7);x.fill();x.fillStyle=`rgba(79,216,255,${.12+.88*AE.sn})`;x.beginPath();x.arc(w-22,16,8,0,7);x.fill();
@@ -1028,11 +1034,11 @@ function audTick(dt,t){AE.k*=Math.exp(-dt*7);AE.sn*=Math.exp(-dt*9);
  else{const an=AE.an,fd=AE.fd,pv=AE.pv,hz=AE.ac.sampleRate/an.fftSize,N=fd.length;pv.set(fd);an.getByteFrequencyData(fd);
   const gn=.6+.9*AE.sens,ex=1.5-AE.sens;
   for(let j=0;j<3;j++){const i0=Math.max(1,Math.round(AE.B[j][0]/hz)),i1=Math.min(N-1,Math.max(i0,Math.round(AE.B[j][1]/hz)));let v=0;for(let i=i0;i<=i1;i++)v+=fd[i];v/=(i1-i0+1)*255;if(v>0)LV.sig=t;
-   if(AE.fl[j]<0)AE.fl[j]=v;AE.fl[j]=v<AE.fl[j]?AE.fl[j]+(v-AE.fl[j])*(1-Math.exp(-dt*2)):AE.fl[j]+dt*.01;AE.pk[j]=Math.max(v,AE.pk[j]-dt*.02,AE.fl[j]+.08);
-   const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=Math.pow(n,ex);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?6:9)))}
-  for(let f=0;f<2;f++){const i0=Math.max(1,Math.round(AE.F[f][0]/hz)),i1=Math.min(N-1,Math.round(AE.F[f][1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;
+   if(AE.fl[j]<0)AE.fl[j]=v;AE.fl[j]=v<AE.fl[j]?AE.fl[j]+(v-AE.fl[j])*(1-Math.exp(-dt*14)):AE.fl[j]+dt*.02;AE.pk[j]=Math.max(v,AE.pk[j]-dt*.02,AE.fl[j]+.08);
+   const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=Math.pow(n,j?ex:ex*1.9);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?10:11)))}
+  for(let f=0;f<2;f++){const i0=Math.max(1,Math.round(AE.F[f][0]/hz)),i1=Math.min(N-1,Math.round(AE.F[f][1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;if(!f)aeBpm(t,fx);AE.fp[f]=Math.max(fx,AE.fp[f]*Math.exp(-dt/4));
    const thr=AE.fm[f]+(1.2+1.6*(1-AE.sens))*Math.sqrt(AE.fv[f])+.012,a=1-Math.exp(-dt/.6);
-   if(fx>thr){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;AE.k=1;aeBpm(t);sAct(AE.kick,Math.min(1,.4+AE.o[0]*.6))}
+   if(fx>thr&&fx>AE.fp[f]*.42){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;AE.k=1;sAct(AE.kick,Math.min(1,.4+AE.o[0]*.6))}
     else if(f==1&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;AE.sn=1;sAct(AE.snare,.7)}}
    const dm=Math.min(fx,thr)-AE.fm[f];AE.fm[f]+=dm*a;AE.fv[f]=Math.max(1e-6,AE.fv[f]+(dm*dm-AE.fv[f])*a)}
   const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*1.6*AE.amt})}
@@ -1203,11 +1209,12 @@ async function recStart_(){
  Object.assign(REC,{on:1,want:1,pend:0,bad:0,fps,bps,mr,name,t0:performance.now(),bytes:0,q:Promise.resolve(),mime});
  mr.ondataavailable=ev=>{if(!ev.data||!ev.data.size)return;REC.bytes+=ev.data.size;const b=ev.data;REC.pend++;REC.q=REC.q.then(()=>b.arrayBuffer()).then(ab=>recCall({t:'w',n:name,b:ab},[ab])).then(()=>{REC.bad=0},er=>{REC.bad++;liveWarn('⚠ Aufnahme: Schreibfehler ('+er.message+') – Speicher voll?');if(REC.bad>=3)recStop()}).then(()=>{REC.pend--})};
  mr.onerror=ev=>recSt('⚠ Aufnahme-Fehler: '+((ev.error&&ev.error.message)||'unbekannt'));
- mr.onstop=async()=>{clearInterval(REC.iv);await REC.q;try{await recCall({t:'close',n:name})}catch(x){}REC.on=0;const again=REC.want;REC.want=0;tr.forEach(t=>{if(t.kind=='video')t.stop()});window.recL=0;window.recAr=0;sizeCv();recAFree();
+ mr.onstop=async()=>{clearInterval(REC.iv);await REC.q;try{await recCall({t:'close',n:name})}catch(x){}REC.on=0;const again=REC.want,cut=REC.cut;REC.want=0;REC.cut=0;tr.forEach(t=>{if(t.kind=='video')t.stop()});window.recL=0;window.recAr=0;sizeCv();recAFree();
   rq('rcGo').innerHTML='<i class=ic>⏺</i> Aufnahme starten';rq('rcGo').classList.remove('on');ui.querySelector('.ttl').classList.remove('rec');
   recSt('✓ Aufnahme beendet: '+fmtT((performance.now()-REC.t0)/1000)+' · '+fmtMB(REC.bytes)+'. Unten mit „💾 Sichern“ auf die Festplatte holen.');recList();
   // Vom System abgebrochen statt von dir gestoppt: sofort in einer neuen Datei weiter (höchstens 3× pro Minute).
-  if(again&&!LV.bye){const n=performance.now();REC.re=REC.re.filter(x=>n-x<6e4);if(REC.re.length<3){REC.re.push(n);liveWarn('⏺ Aufnahme wurde unterbrochen – läuft in neuer Datei weiter');recStart()}else liveWarn('⚠ Aufnahme gestoppt: bricht immer wieder ab')}};
+  if(again&&cut&&!LV.bye){lvLog('Aufnahme: neue Datei nach '+fmtT((performance.now()-REC.t0)/1000));recStart()}
+  else if(again&&!LV.bye){const n=performance.now();REC.re=REC.re.filter(x=>n-x<6e4);if(REC.re.length<3){REC.re.push(n);liveWarn('⏺ Aufnahme wurde unterbrochen – läuft in neuer Datei weiter');recStart()}else liveWarn('⚠ Aufnahme gestoppt: bricht immer wieder ab')}};
  mr.start(1000);
  rq('rcGo').innerHTML='<i class=ic>⏹</i> Aufnahme stoppen';rq('rcGo').classList.add('on');ui.querySelector('.ttl').classList.add('rec');
  const info=cv.width+'×'+cv.height+' · '+fps+' fps · '+ext.toUpperCase()+' · '+Math.round(bps/1e6)+' Mbit/s · Ton: '+aLbl;msg('⏺ Aufnahme läuft');
@@ -1458,7 +1465,7 @@ const lbS=[];let inS_='',lt=performance.now(),uiT=0,fp=60,wv=[0,0],wdS=1,tcl=0,w
 function frame(t){
  LV.raf=requestAnimationFrame(frame);LV.frT=performance.now();if(fmax&&t-lt<1000/fmax-1.5)return;
  try{
- const dt=Math.min(.05,(t-lt)/1e3);lt=t;tm+=dt;perfTick(t);fp+=(1/Math.max(dt,1e-3)-fp)*.05;
+ const dt=Math.min(.05,(t-lt)/1e3);lt=t;tm+=dt;perfTick(t);if(tv>3600||tcl>3600||Math.abs(wo[0])+Math.abs(wo[1])>60){startFade(8);clkZero()}fp+=(1/Math.max(dt,1e-3)-fp)*.05;
  if(tm>grT)gr=6;const al=1-Math.exp(-dt*gr);v.forEach((x,i)=>s[i]+=(x-s[i])*al);
  const ui_=(uiT+=dt)>.05;if(ui_)uiT=0;const ft=.5*120**s[37];{const stz=gr<5.9?Math.max(.6,1.2/gr):.6,om=2/stz,x=om*dt,ex=1/(1+x+.48*x*x+.235*x*x*x),ch=zs-v[31],tp=(zvel+om*ch)*dt;zvel=(zvel-om*tp)*ex;zs=v[31]+(ch+tp)*ex}
  if(evo){evT-=dt;if(evT<=0){evT=3+25*(1-s[38]);for(let n=0;n<4;n++){const q=(Math.random()*37)|0;if(!lock[q]&&q!=18&&q!=23&&REL[mode].has(q))evN[q]=(Math.random()-.5)*(.2+.8*s[38])}}}
@@ -1518,7 +1525,7 @@ function frame(t){
  if(mode==3){gl.uniform2f(Lc(D,'uE'),e[0],e[1]);U1('uVe',Math.max(e[13],S.reduce((a,o)=>Math.max(a,o.env),0))*(1-p))}
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(fd){if(xf<1)xf=Math.min(1,xf+dt/xd);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,snT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,scT);gl.uniform1f(Lc(pb,'uX'),xf);gl.uniform1f(Lc(pb,'uAA'),ua?1:0);gl.uniform2f(Lc(pb,'uPx'),1/cv.width,1/cv.height);gl.drawArrays(gl.TRIANGLES,0,3)}
- LV.b+=((LV.bk?1:0)-LV.b)*(1-Math.exp(-dt*7));if(LV.b>.002){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pb);gl.enable(gl.BLEND);gl.blendColor(0,0,0,LV.b>.99?0:1-LV.b);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
+ LV.b+=((LV.bk?1:0)-LV.b)*(1-Math.exp(-dt*7));if(LV.b>.995&&tv>300)clkZero();if(LV.b>.002){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pb);gl.enable(gl.BLEND);gl.blendColor(0,0,0,LV.b>.99?0:1-LV.b);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
  if(pw&&!pw.closed&&fc++%4==0)pctx.drawImage(cv,0,0,pv.width,pv.height);
  if(edx&&ui.classList.contains('edit')){const hh=Math.round(edc.width*cv.height/cv.width);if(edc.height!=hh){edc.height=hh;ed.querySelector('#edm').style.maxWidth=`calc(82vh * ${cv.width/cv.height})`;draw()}edx.drawImage(cv,0,0,edc.width,edc.height)}
  const hz=f*T0*60;if(ui_){upA();const inT=`${Math.round(fp)} fps · ${hz.toFixed(hz<1?3:1)+' Hz · '}${MN[mode]} · ${bpm?bpm.toFixed(0)+' BPM':'– BPM'} · ${fast?'Fast':'Slow'}${p>0?' · PANIC '+(p*100|0)+'%':''}${LV.bk?' · BLACKOUT':''}${LV.lock?' · 🔒':''}`;if(inS_!==inT){inS_=inT;inEl.textContent=inT}}
@@ -1595,7 +1602,7 @@ function perfTick(t){LV.wN++;const el=t-LV.w0;if(el<2000)return;const r=LV.wN*10
  const tg=Math.min(60,fmax||60);
  if(r<tg*.8){if(++LV.low<2)return;LV.low=0;
   if(LV.q&&t-LV.tQ<15000)LV.nb=r<LV.rB*1.05?LV.nb+1:0;else LV.nb=0;
-  if(LV.nb>=2){LV.nb=0;LV.hold=t+3e5;lvLog('Auto-Leistung: weniger Auflösung hilft nicht ('+Math.round(r)+' fps)');return setQ(0,t)}
+  if(LV.nb>=2){LV.nb=0;LV.hold=t+3e5*LV.hb;LV.hb=Math.min(48,LV.hb*3);lvLog('Auto-Leistung: weniger Auflösung hilft nicht ('+Math.round(r)+' fps)');return setQ(0,t)}
   if(LV.q>=LVQ.length-1)return;if(LV.up&&t-LV.up<20000)LV.bo=Math.min(16,LV.bo*2);LV.rB=r;setQ(LV.q+1,t);lvLog('Auto-Leistung: '+Math.round(r)+' fps → Auflösung '+Math.round(aqS*100)+' %')}
  else{LV.low=0;if(LV.q&&r>tg*.95&&t-LV.tQ>6e4*LV.bo){LV.up=t;setQ(LV.q-1,t)}}}
 
@@ -1614,6 +1621,8 @@ function liveTick(){if(LV.bye)return;const n=performance.now();LV.tk++;
   LV.sil=AE.on?Math.max(0,LV.frT-(LV.sig||0))/1000:0;
   wake();
   if(LV.tk%10==1)diskFree().then(b=>{LV.free=b;if(REC.on&&b!=null){if(b<3e8){liveWarn('⚠ Speicher voll – Aufnahme wird sauber beendet');recStop()}else if(b<3e9)liveWarn('⚠ Speicher wird knapp: noch '+fmtT(b*8/REC.bps)+' Aufnahme')}});
+  // Lange Nächte: jede Stunde eine neue Datei, damit nie eine Riesendatei verloren gehen kann.
+  if(REC.on&&REC.want&&!REC.cut&&n-REC.t0>LV.cutMs&&REC.mr.state=='recording'){REC.cut=1;REC.mr.stop()}
   if(REC.on&&REC.pend>12&&LV.tk%5==0)liveWarn('⚠ Festplatte kommt nicht nach ('+REC.pend+' s Rückstand)');
   if(REC.on&&LV.tk%15==0&&LV.rate<REC.fps*.8)liveWarn('⚠ Aufnahme ruckelt ('+Math.round(LV.rate)+' statt '+REC.fps+' fps) – kleinere Auflösung wählen');
   liveUI(n)}catch(x){if(!LV.tErr){LV.tErr=1;lvLog('Wächter: '+x.message)}}}
