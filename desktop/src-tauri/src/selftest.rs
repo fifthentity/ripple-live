@@ -63,3 +63,9 @@ pub fn selftest_close_main(app: AppHandle) {
         let _ = w.close();
     }
 }
+
+/// Den Web-Prozess hart beenden – so sieht ein Absturz mitten in der Show aus.
+#[tauri::command(async)]
+pub fn selftest_kill_web() {
+    let _ = std::process::Command::new("pkill").args(["-9", "-f", "com.apple.WebKit.WebContent"]).status();
+}

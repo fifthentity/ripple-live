@@ -36,7 +36,7 @@ jobs:
           "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
           P=$!
           (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
-          for i in $(seq 1 150); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 210); do kill -0 $P 2>/dev/null || break; sleep 1; done
           if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
           cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
           cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
@@ -50,8 +50,8 @@ jobs:
           done
           ls -la
           # Kleine Übersicht direkt ins Log (Base64), damit das Ergebnis ohne Download prüfbar ist.
-          i=0; for f in modus-5 modus-0 modus-4 modus-7 kamera-0 kamera-3 vollbild bildschirm absturz.mp4; do
-            [ -f $f.png ] && ffmpeg -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2" s$i.png && i=$((i+1)); done
+          i=0; for f in modus-5 modus-0 modus-4 modus-7 kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
+            [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
           grep -q '"fertig": true' report.json

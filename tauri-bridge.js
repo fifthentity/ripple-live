@@ -6,7 +6,8 @@
   const T = window.__TAURI__;
   if (!T || !T.core || !T.event) return;
   const inv = T.core.invoke, listen = T.event.listen;
-  window.RLT = { desktop: true };
+  // crashed(): Wurde die App zuletzt nicht sauber beendet (oder die Seite im Betrieb neu geladen)? Dann stellt die Web-App alles wieder her.
+  window.RLT = { desktop: true, crashed: () => inv('was_crash') };
   document.documentElement.classList.add('tauri');
 
   // ---------- 1) Web-MIDI-Ersatz ----------
@@ -109,7 +110,7 @@
   try {
     Object.defineProperty(navigator, 'storage', {
       configurable: true,
-      value: { getDirectory: async () => recDir, persist: async () => true, persisted: async () => true, estimate: async () => ({ usage: 0, quota: 0 }) },
+      value: { getDirectory: async () => recDir, persist: async () => true, persisted: async () => true, estimate: async () => ({ usage: 0, quota: await inv('disk_free').catch(() => 0) }) },
     });
   } catch (x) {}
 
@@ -144,14 +145,18 @@
       }
     } catch (x) {}
 
+    // Der native Teil muss wissen, ob gerade eine Show läuft: dann fragt Beenden (⌘Q, roter Knopf) nach.
+    let live = null;
+    setInterval(() => { try { if (LV.lock !== live) { live = LV.lock; inv('set_live', { on: !!live }).catch(() => { live = null; }); } } catch (x) {} }, 500);
+
     // iPad-Kopplung: der QR-Code muss auf die Online-Version zeigen, nicht auf die App-interne Adresse.
     window.rcBase = () => 'https://fifthentity.github.io/ripple-live/';
 
     // Vollbild über das App-Fenster (Doppelklick, Button, Esc beendet).
     const win = T.window && T.window.getCurrentWindow ? T.window.getCurrentWindow() : null;
     if (win) {
-      window.toggleFS = async () => { try { await win.setFullscreen(!(await win.isFullscreen())); } catch (er) { say('Vollbild: ' + er); } };
-      addEventListener('keydown', async e => { if (e.key === 'Escape') { try { if (await win.isFullscreen()) win.setFullscreen(false); } catch (x) {} } });
+      window.toggleFS = async () => { try { const on = await win.isFullscreen(); if (on && LV.lock) return lockMsg(); await win.setFullscreen(!on); } catch (er) { say('Vollbild: ' + er); } };
+      addEventListener('keydown', async e => { if (e.key === 'Escape') { try { if (!LV.lock && await win.isFullscreen()) win.setFullscreen(false); } catch (x) {} } });
     }
 
     // Fenster wird während einer Aufnahme geschlossen: erst sauber beenden, dann die App verlassen.

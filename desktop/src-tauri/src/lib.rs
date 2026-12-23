@@ -22,8 +22,10 @@ use tauri::{
     ipc::{InvokeBody, Request},
     utils::config::BackgroundThrottlingPolicy,
     webview::NewWindowResponse,
-    AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
+
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
 // ---------- MIDI ----------
 
@@ -97,8 +99,7 @@ fn connect_input(app: &AppHandle, name: &str) -> Option<MidiInputConnection<()>>
 /// Hält alle MIDI-Eingänge verbunden und meldet neue/entfernte Geräte (Hot-Plug).
 fn midi_watch(app: AppHandle) {
     let (Ok(scan_in), Ok(scan_out)) = (MidiInput::new("Ripple Live Scan"), MidiOutput::new("Ripple Live Scan")) else {
-        eprintln!("MIDI nicht verfügbar");
-        return;
+        return; // der Aufrufer versucht es in ein paar Sekunden erneut
     };
     let mut conns: HashMap<String, MidiInputConnection<()>> = HashMap::new();
     loop {
@@ -118,7 +119,7 @@ fn midi_watch(app: AppHandle) {
         };
         let changed = {
             let st = app.state::<MidiState>();
-            let mut p = st.ports.lock().unwrap();
+            let mut p = st.ports.lock().unwrap_or_else(|e| e.into_inner());
             if *p != now {
                 *p = now.clone();
                 true
@@ -157,12 +158,12 @@ fn midi_out(rx: mpsc::Receiver<(String, Vec<u8>)>) {
 
 #[tauri::command]
 fn midi_ports(st: State<MidiState>) -> Ports {
-    st.ports.lock().unwrap().clone()
+    st.ports.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 #[tauri::command]
 fn midi_send(st: State<MidiState>, port: String, data: Vec<u8>) {
-    let _ = st.out.lock().unwrap().send((port, data));
+    let _ = st.out.lock().unwrap_or_else(|e| e.into_inner()).send((port, data));
 }
 
 // ---------- Aufnahme: direkt in ~/Movies/Ripple Live, jede Sekunde gesichert ----------
@@ -273,6 +274,28 @@ fn rec_reveal(app: AppHandle) -> Result<(), String> {
     std::process::Command::new(cmd).arg(d).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Freier Speicher (Bytes) auf dem Laufwerk der Aufnahmen.
+#[tauri::command(async)]
+fn disk_free(app: AppHandle) -> Result<u64, String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let c = std::ffi::CString::new(rec_dir(&app)?.as_os_str().as_bytes()).map_err(|e| e.to_string())?;
+        // SAFETY: gültiger C-String, die Struktur gehört uns und wird nur bei Erfolg gelesen.
+        let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+        if unsafe { libc::statvfs(c.as_ptr(), &mut st) } != 0 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        #[allow(clippy::unnecessary_cast)]
+        Ok(st.f_bavail as u64 * st.f_frsize as u64)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = app;
+        Err("unbekannt".into())
+    }
+}
+
 fn pct_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -332,6 +355,78 @@ fn ui_destroy(app: AppHandle) {
     }
 }
 
+// ---------- Live-Sicherheit ----------
+
+/// Live-Sperre der Web-App an? Dann fragt Beenden nach.
+static LIVE: AtomicBool = AtomicBool::new(false);
+static ASKING: AtomicBool = AtomicBool::new(false);
+/// Beim letzten Mal abgestürzt (Merker-Datei war noch da)?
+static CRASHED: AtomicBool = AtomicBool::new(false);
+static LOADS: AtomicU32 = AtomicU32::new(0);
+
+fn marker(app: &AppHandle) -> Option<PathBuf> {
+    let d = app.path().app_data_dir().ok()?;
+    fs::create_dir_all(&d).ok()?;
+    Some(d.join("laeuft"))
+}
+
+/// true nach einem Absturz – oder wenn die Seite im laufenden Betrieb neu geladen wurde.
+#[tauri::command]
+fn was_crash() -> bool {
+    LOADS.fetch_add(1, Ordering::SeqCst) > 0 || CRASHED.load(Ordering::SeqCst)
+}
+
+#[tauri::command]
+fn set_live(on: bool) {
+    LIVE.store(on, Ordering::SeqCst);
+}
+
+/// Einziger Weg zum Beenden (⌘Q und roter Knopf): bei aktiver Live-Sperre erst nachfragen.
+fn request_quit(app: &AppHandle) {
+    if !LIVE.load(Ordering::SeqCst) {
+        return finish_quit(app);
+    }
+    if ASKING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let a = app.clone();
+    app.dialog()
+        .message("Die Live-Sperre ist an. Ripple Live wirklich beenden?")
+        .title("Ripple Live")
+        .buttons(MessageDialogButtons::OkCancelCustom("Beenden".into(), "Weiterspielen".into()))
+        .show(move |yes| {
+            ASKING.store(false, Ordering::SeqCst);
+            if yes {
+                finish_quit(&a);
+            }
+        });
+}
+
+fn finish_quit(app: &AppHandle) {
+    if !RECORDING.swap(false, Ordering::SeqCst) {
+        return app.exit(0);
+    }
+    // Erst die Aufnahme sauber beenden (die Web-App ruft danach app_quit), spätestens nach 6 s schließen.
+    let _ = app.emit_to("main", "app-close-req", ());
+    let app = app.clone();
+    thread::spawn(move || {
+        thread::sleep(Duration::from_secs(6));
+        app.exit(0);
+    });
+}
+
+/// Eigenes Menü: kein ⌘W (schloss das Bild mitten in der Show), ⌘Q läuft über request_quit.
+#[cfg(target_os = "macos")]
+fn build_menu(app: &AppHandle) -> tauri::Result<()> {
+    use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+    let quit = MenuItemBuilder::with_id("quit", "Ripple Live beenden").accelerator("CmdOrCtrl+Q").build(app)?;
+    let main = SubmenuBuilder::new(app, "Ripple Live").about(None).separator().hide().hide_others().separator().item(&quit).build()?;
+    let edit = SubmenuBuilder::new(app, "Bearbeiten").undo().redo().separator().cut().copy().paste().select_all().build()?;
+    let window = SubmenuBuilder::new(app, "Fenster").minimize().fullscreen().build()?;
+    app.set_menu(MenuBuilder::new(app).items(&[&main, &edit, &window]).build()?)?;
+    Ok(())
+}
+
 /// Beendet die App, nachdem die Web-App eine laufende Aufnahme sauber abgeschlossen hat.
 #[tauri::command]
 fn app_quit(app: AppHandle) {
@@ -350,7 +445,18 @@ pub fn run() {
     let (tx, rx) = mpsc::channel();
     thread::spawn(move || midi_out(rx));
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Stürzt der Web-Teil ab (macOS beendet z. B. den Grafikprozess), sofort neu laden statt weiß zu bleiben.
+    // Die Web-App stellt danach Modus, Regler, Kamera, Audio und Aufnahme selbst wieder her.
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(|w| {
+        if w.label() == "main" {
+            RECORDING.store(false, Ordering::SeqCst);
+            ui_destroy(w.app_handle().clone());
+            let _ = w.reload();
+        }
+    });
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(MidiState {
@@ -371,6 +477,9 @@ pub fn run() {
             ui_window_mode,
             ui_destroy,
             app_quit,
+            disk_free,
+            was_crash,
+            set_live,
             #[cfg(feature = "selftest")]
             selftest::selftest_save,
             #[cfg(feature = "selftest")]
@@ -382,9 +491,22 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             selftest::selftest_close_ui,
             #[cfg(feature = "selftest")]
-            selftest::selftest_close_main
+            selftest::selftest_close_main,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_kill_web
         ])
+        .on_menu_event(|app, ev| {
+            if ev.id().as_ref() == "quit" {
+                request_quit(app);
+            }
+        })
         .setup(|app| {
+            if let Some(m) = marker(app.handle()) {
+                CRASHED.store(m.exists(), Ordering::SeqCst);
+                let _ = fs::write(m, b"1");
+            }
+            #[cfg(target_os = "macos")]
+            build_menu(app.handle())?;
             let handle = app.handle().clone();
             let opener = app.handle().clone();
             let main = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -393,6 +515,10 @@ pub fn run() {
                 .disable_drag_drop_handler()
                 // Bild und Aufnahme laufen weiter, auch wenn das Fenster verdeckt ist (macOS 14+).
                 .background_throttling(BackgroundThrottlingPolicy::Disabled)
+                // Die Seite darf nie wegnavigieren (z. B. durch eine danebengefallene Datei).
+                .on_navigation(|u| {
+                    matches!(u.scheme(), "tauri" | "about" | "blob" | "data") || u.host_str().is_some_and(|h| h.ends_with("localhost"))
+                })
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(720.0, 480.0)
                 .on_new_window(move |url, features| {
@@ -416,11 +542,20 @@ pub fn run() {
             let main = main.initialization_script(include_str!("../selftest.js"));
             main.build()?;
 
-            thread::spawn(move || midi_watch(handle));
+            // MIDI darf nie dauerhaft ausfallen: endet die Überwachung (Fehler im Treiber), startet sie neu.
+            thread::spawn(move || loop {
+                let h = handle.clone();
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || midi_watch(h)));
+                thread::sleep(Duration::from_secs(3));
+            });
 
             // Bildschirm während des Auftritts wach halten (macOS).
             #[cfg(target_os = "macos")]
             {
+                // Kein „App Nap“, wenn das Fenster verdeckt ist (wirkt ab dem nächsten Start).
+                let _ = std::process::Command::new("defaults")
+                    .args(["write", "io.github.fifthentity.ripplelive", "NSAppSleepDisabled", "-bool", "YES"])
+                    .spawn();
                 let _ = std::process::Command::new("caffeinate")
                     .args(["-d", "-i", "-w", &std::process::id().to_string()])
                     .spawn();
@@ -435,21 +570,18 @@ pub fn run() {
                     api.prevent_close();
                     let _ = window.app_handle().emit_to("main", "ui-close-req", label);
                 } else if label == "main" {
-                    let app = window.app_handle().clone();
-                    if RECORDING.swap(false, Ordering::SeqCst) {
-                        // Erst die Aufnahme sauber beenden (die Web-App ruft danach app_quit), spätestens nach 6 s schließen.
-                        api.prevent_close();
-                        let _ = app.emit_to("main", "app-close-req", ());
-                        thread::spawn(move || {
-                            thread::sleep(Duration::from_secs(6));
-                            app.exit(0);
-                        });
-                    } else {
-                        app.exit(0);
-                    }
+                    api.prevent_close();
+                    request_quit(window.app_handle());
                 }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("Ripple Live konnte nicht gestartet werden");
+        .build(tauri::generate_context!())
+        .expect("Ripple Live konnte nicht gestartet werden")
+        .run(|app, ev| {
+            if let RunEvent::Exit = ev {
+                if let Some(m) = marker(app) {
+                    let _ = fs::remove_file(m);
+                }
+            }
+        });
 }

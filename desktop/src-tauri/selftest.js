@@ -15,8 +15,18 @@
     const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
     c.toBlob(async b => { try { await save(name, new Uint8Array(await b.arrayBuffer())); ok(+(s / d.length * 4 / 3).toFixed(2)); } catch (e) { no(e); } }, 'image/png');
   }));
+  // Teil 2 (nach dem absichtlich herbeigeführten Absturz): Kommt alles von selbst zurück?
+  const nachAbsturz = async () => {
+    const alt = JSON.parse(localStorage['st-alt']); Object.assign(R, alt.R); const n = R.errors; R.errors = []; localStorage.removeItem('st-alt');
+    await step('nachAbsturz', async () => { for (let i = 0; i < 60 && !REC.on; i++) await wait(200); await wait(3000);
+      return { sekundenBisHier: +((Date.now() - alt.t) / 1000).toFixed(1), modus: MN[mode], speed: v[5], sperre: LV.lock, aufnahmeLaeuft: !!REC.on, neueDatei: REC.name !== alt.rec, frei: LV.free, bild: await shot('nach-absturz.png') }; });
+    R.fehlerVorher = n; setLock(0); await wait(1200); R.protokoll = LV.log.slice(-25); R.fertig = true; R.schliessenDatei = REC.name; await flush();
+    await inv('selftest_close_main'); // Fenster während laufender Aufnahme schließen
+  };
   addEventListener('load', async () => {
     await wait(2500);
+    if (localStorage['st-alt']) return nachAbsturz();
+    LV.aq = 0; // Messungen mit fester Auflösung
     await step('umgebung', async () => { const d = document.createElement('canvas').getContext('webgl2'), i = d && d.getExtension('WEBGL_debug_renderer_info');
       return { ua: navigator.userAgent, secure: isSecureContext, origin: location.origin, media: !!navigator.mediaDevices, getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), rtc: !!window.RTCPeerConnection,
         clipboard: !!navigator.clipboard, rvfc: 'requestVideoFrameCallback' in HTMLVideoElement.prototype, captureStream: !!HTMLCanvasElement.prototype.captureStream, gpu: i ? d.getParameter(i.UNMASKED_RENDERER_WEBGL) : '?',
@@ -49,8 +59,12 @@
       await openWin(true); await wait(1500); o.nochmal = !!pw && ui.ownerDocument === pw.document; if (pw) { pw.close(); await wait(1500); } o.nachClose = await inv('selftest_windows'); await inv('ui_destroy'); await wait(500); return o; });
     await step('vollbild', async () => { const w = window.__TAURI__.window.getCurrentWindow(), o = { vorher: [innerWidth, innerHeight] }; await toggleFS(); await wait(3000); o.an = await w.isFullscreen(); o.gross = [innerWidth, innerHeight]; o.bild = await shot('vollbild.png'); await toggleFS(); await wait(3000); o.aus = !(await w.isFullscreen()); return o; });
     await step('koppeln', async () => rcBase());
-    R.fertig = true; await flush();
-    // Zum Schluss: Fenster während einer laufenden Aufnahme schließen – die Datei muss trotzdem heil sein.
-    await recStart(); await wait(4500); R.schliessenDatei = REC.name; await flush(); await inv('selftest_close_main');
+    await step('dauerlauf', async () => { const o = { fps: [] }, ende = Date.now() + 40000; let i = 0; while (Date.now() < ende) { i++; if (i % 8 == 0) setMode(MODES[(i / 8 | 0) % 7]); if (i % 5 == 0) loadPreset(i % 8); if (i % 7 == 0) CAM.dm = (CAM.dm + 1) % 4; if (i % 11 == 0) fire('random'); if (i % 13 == 0) { aqS = [1, .7, .5][i % 3]; sizeCv(); }
+        for (let k = 0; k < 20; k++) onMidi({ data: [176, 70 + (i * 3 + k) % 60, (i * 7) % 128] }); await wait(250); if (i % 16 == 0) o.fps.push(Math.round(LV.rate)); }
+      aqS = 1; sizeCv(); fire('safe'); await wait(2500); o.glFehler = gl.getError(); o.gesund = [v, s, e].every(a => [...a].every(isFinite)); o.bild = await shot('nach-dauerlauf.png'); return o; }, 60000);
+    await step('blackout', async () => { fire('black'); await wait(1500); const a = await shot('blackout.png'); fire('black'); await wait(1500); return { dunkel: a, wiederDa: await shot('blackout-ende.png') }; });
+    // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
+    await flush(); setMode(3); setP(5, .22); setLock(1); await recStart(); await wait(4500); R.absturzDatei = REC.name;
+    localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');
   });
 })();
