@@ -37,13 +37,25 @@ jobs:
           npm ci
           npx tauri build --debug --features selftest --bundles app
       - name: Selbsttest
+        id: test
         run: |
           export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
           "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
           P=$!
           (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
-          for i in $(seq 1 480); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 480); do kill -0 $P 2>/dev/null || break; sleep 1
+            # Nach zwei Minuten noch kein einziger Schritt fertig: nicht weiter warten
+            [ $i -eq 120 ] && [ ! -f "$RIPPLE_SELFTEST_DIR/report.json" ] && break; done
           if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
+          cat "$RIPPLE_SELFTEST_DIR/start.json" || true; echo
+          if [ ! -f "$RIPPLE_SELFTEST_DIR/report.json" ]; then
+            system_profiler SPDisplaysDataType || true
+            log show --last 4m --style compact --predicate 'process == "ripple-live" AND messageType >= 16' 2>/dev/null | tail -25 || true
+            sips -s format jpeg -Z 900 "$RIPPLE_SELFTEST_DIR/bildschirm.png" --out /tmp/b.jpg > /dev/null || true
+            echo SCHIRM_ANFANG; base64 -i /tmp/b.jpg | fold -w 1000; echo SCHIRM_ENDE
+            # Ein Rechner ohne Grafik kann nichts prüfen: weder bestanden noch durchgefallen. Zum Veröffentlichen muss ein anderer bestehen.
+            if grep -q '"webgl2":false' "$RIPPLE_SELFTEST_DIR/start.json"; then echo "::warning::Dieser Rechner hat kein WebGL2 – nichts geprüft"; echo "ohne=1" >> "$GITHUB_OUTPUT"; exit 1; fi
+          fi
           cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
           cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
           for i in $(seq 1 120); do [ -f /tmp/brew.done ] && break; sleep 1; done
@@ -97,14 +109,14 @@ jobs:
       - name: Urteil
         id: urteil
         if: always()
-        run: echo "${{ matrix.mac == 'macos-latest' && 'arm' || 'intel' }}=${{ job.status == 'success' && 'ja' || 'nein' }}" >> "$GITHUB_OUTPUT"
+        run: echo "${{ matrix.mac == 'macos-latest' && 'arm' || 'intel' }}=${{ job.status == 'success' && 'ja' || steps.test.outputs.ohne == '1' && 'ohne' || 'nein' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Selbsttest-${{ matrix.mac }}
           path: selbsttest
     outputs:
-      # Ein Rechner, der nie frei wurde, schreibt nichts; ein echter Fehler schreibt „nein“.
+      # Ein Rechner, der nie frei wurde, schreibt nichts; ein echter Fehler schreibt „nein“, ein Rechner ohne Grafik „ohne“.
       arm: ${{ steps.urteil.outputs.arm }}
       intel: ${{ steps.urteil.outputs.intel }}
   macos:

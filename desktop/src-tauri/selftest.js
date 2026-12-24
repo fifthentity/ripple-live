@@ -45,6 +45,9 @@
   };
   addEventListener('load', async () => {
     await wait(2500);
+    // Zuerst festhalten, womit wir es zu tun haben: Ohne WebGL2 (Rechner ohne Grafik) startet die App nicht, und kein weiterer Schritt käme je zu Wort.
+    { const d = document.createElement('canvas').getContext('webgl2'), i = d && d.getExtension('WEBGL_debug_renderer_info');
+      await save('start.json', new TextEncoder().encode(JSON.stringify({ webgl2: !!d, gpu: i ? d.getParameter(i.UNMASKED_RENDERER_WEBGL) : '', text: (document.body.innerText || '').slice(0, 200), fehler: R.errors, ua: navigator.userAgent }))).catch(() => {}); }
     if (await inv('selftest_mode').catch(() => '') === 'update') return updateProbe();
     if (localStorage['st-alt']) return nachAbsturz();
     LV.aq = 0; // Messungen mit fester Auflösung
