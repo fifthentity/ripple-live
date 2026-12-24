@@ -29,7 +29,7 @@
     }
     return p;
   };
-  const acc = Object.assign(evt(), { inputs: new Map(), outputs: new Map(), sysexEnabled: false, onstatechange: null });
+  const acc = Object.assign(evt(), { inputs: new Map(), outputs: new Map(), sysexEnabled: true, onstatechange: null });
   const sync = (P, quiet) => {
     const changed = [];
     [['input', acc.inputs, P.inputs || []], ['output', acc.outputs, P.outputs || []]].forEach(([type, map, names]) => {

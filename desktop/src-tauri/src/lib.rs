@@ -73,7 +73,7 @@ fn output_names(mo: &MidiOutput) -> Vec<String> {
 
 fn connect_input(app: &AppHandle, name: &str) -> Option<MidiInputConnection<()>> {
     let mut mi = MidiInput::new("Ripple Live").ok()?;
-    mi.ignore(Ignore::SysexAndActiveSense);
+    mi.ignore(Ignore::ActiveSense); // SysEx kommt durch: das APC40 meldet so seine Fader-Stellungen
     let names = input_names(&mi);
     let idx = names.iter().position(|n| n == name)?;
     let port = mi.ports().get(idx)?.clone();
@@ -102,10 +102,16 @@ fn midi_watch(app: AppHandle) {
         return; // der Aufrufer versucht es in ein paar Sekunden erneut
     };
     let mut conns: HashMap<String, MidiInputConnection<()>> = HashMap::new();
+    let mut known_outs: Vec<String> = Vec::new();
     loop {
         let ins = input_names(&scan_in);
         let outs = output_names(&scan_out);
         conns.retain(|n, _| ins.contains(n));
+        // Abgesteckte Ausgänge schließen, damit die LEDs nach dem Wiederanstecken sicher eine frische Verbindung bekommen
+        for n in known_outs.iter().filter(|n| !outs.contains(n)) {
+            let _ = app.state::<MidiState>().out.lock().unwrap_or_else(|e| e.into_inner()).send((n.clone(), Vec::new()));
+        }
+        known_outs = outs.clone();
         for n in &ins {
             if !conns.contains_key(n) {
                 if let Some(c) = connect_input(&app, n) {
@@ -138,6 +144,10 @@ fn midi_watch(app: AppHandle) {
 fn midi_out(rx: mpsc::Receiver<(String, Vec<u8>)>) {
     let mut conns: HashMap<String, MidiOutputConnection> = HashMap::new();
     for (name, data) in rx {
+        if data.is_empty() {
+            conns.remove(&name); // Gerät wurde abgesteckt
+            continue;
+        }
         if !conns.contains_key(&name) {
             if let Ok(mo) = MidiOutput::new("Ripple Live") {
                 let names = output_names(&mo);

@@ -193,7 +193,7 @@ function build(){
 const hit=b=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
 function markModes(){const c=cfg&&(moC>0&&cfg.mds&&cfg.mds[moC][2]||cfg.acc&&cfg.acc[mode]);if(c){document.documentElement.style.setProperty('--a',c);document.documentElement.style.setProperty('--a2',moC==1?'#ff5f8f':moC==2?'#8d99ad':c)}Object.entries(mB).forEach(([i,b])=>b.classList.toggle('on',+i==mode))}
 const relOf=()=>{const r=cfg.rel[mode]||[];return r.length?r:cfg.PR.map((_,i)=>i).filter(i=>!cfg.dead.includes(i))};
-function buildTabs(){if(!cfg)return;if(LVW)return buildFaders(cfg.PR[65]?[65,5,7,8,61]:[5,7,8,61]);const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
+function buildTabs(){if(!cfg)return;if(LVW)return buildFaders(cfg.PR[65]?(cfg.PR[66]?[65,66,5,7,8,61]:[65,5,7,8,61]):[5,7,8,61]);const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
  if(!gs.includes(curG))curG=gs.includes('WELLE & FARBE')?'WELLE & FARBE':gs[0];
  const tb=$('#tabs');tb.innerHTML='';gs.forEach(g=>{const b=document.createElement('button');b.textContent=g.toLowerCase().replace(/(^|[ &])\S/g,x=>x.toUpperCase());b.classList.toggle('on',g==curG);b.onclick=()=>{curG=g;buildTabs()};tb.appendChild(b)});
  buildFaders(rel.filter(i=>cfg.grp[i]==curG).sort((a,b)=>a-b))}

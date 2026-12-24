@@ -1,7 +1,8 @@
-Klangskulptur, neue Oberfläche, Stimmungen, 33 Objektarten, besseres Mapping, Updates aus der App heraus
+Crossfader für Szenen, fließende Übergänge, Controller ohne Einrichtung
 
-- Neu: Klangskulptur. Deine Musik wird zur Form im Raum – als Modus „Klang“, als Objekt auf Flächen und aus den Pupillen der Augen
-- Neu: Der ganze Abend als Skulptur, als Bild in Postergröße oder als 3D-Datei zum Drucken
-- Stimmungen House und Techno, 33 Objektarten, Masken und Farbe je Fläche, Wand-Scan, Schnellsuche
-- Prisma rechnet deutlich weniger, neue Objekte erscheinen ohne langen Hänger
-- Neu im Setup unter „App“: Updates suchen und installieren (nie im Live-Modus oder während einer Aufnahme)
+- Neu: Crossfader. Zwei Szenen laufen gleichzeitig und verschmelzen als Licht, zum Beispiel die Klangskulptur im Prisma Legacy. Ein Klick schaltet ihn aus
+- Neu: Szenen und Modi gehen fließend ineinander über, eine Mischung lässt sich als Szene speichern
+- Neu: Launch Control XL, Launchpad Mini MK3 und APC40 mkII sind sofort belegt und zeigen mit ihren LEDs, was läuft
+- Zitternde Regler am Controller werden beruhigt, auch der Crossfader am APC40 mkII
+- APC40 mkII nach dem Protokoll von Akai abgeglichen: Fader-Stellungen beim Einstecken, Nudge, Fußschalter, LEDs atmen im Takt
+- Klangskulptur als Modus, als Objekt und aus den Pupillen der Augen, der ganze Abend als Poster oder 3D-Datei
