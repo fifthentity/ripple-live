@@ -1,6 +1,6 @@
 [package]
 name = "ripple-live"
-version = "0.56.0"
+version = "0.57.0"
 description = "Ripple Live – Live-Visuals (Desktop)"
 authors = ["fifthentity"]
 edition = "2021"

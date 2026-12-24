@@ -6,7 +6,9 @@ Was der macOS-WebView fehlt, ergänzt `../tauri-bridge.js` (im Browser inaktiv) 
 
 - MIDI über natives CoreMIDI (midir) als Ersatz für Web-MIDI, inkl. Hot-Plug
 - Aufnahmen landen direkt in **Filme/Ripple Live** (jede Sekunde auf die Platte geschrieben)
-- Speichern-Dialoge für Aufnahmen und Preset-Export
+- Projekte (`.ripple`, siehe `../FORMAT.md`): Doppelklick im Finder, Menü „Ablage“, Öffnen- und Speichern-Dialog.
+  Geschrieben wird in eine Zwischendatei, die das Original erst am Ende ersetzt
+- Speichern-Dialog für Aufnahmen
 - Vollbild über das App-Fenster, Interface-Fenster als zweites Fenster („Schwebend“ = immer im Vordergrund)
 - Bildschirm bleibt wach, solange die App läuft
 - Updates aus der App heraus (Setup → App), siehe unten
@@ -36,5 +38,5 @@ Die App ist nicht von Apple notarisiert, macOS blockiert sie beim ersten Start. 
 - Oder im Terminal: `xattr -cr "/Applications/Ripple Live.app"`.
 
 ## Selbsttest
-`cargo build --features selftest` baut eine Variante, die beim Start Rendering, Aufnahme, MIDI-Hot-Plug, Interface-Fenster
+`cargo build --features selftest` baut eine Variante, die beim Start Rendering, Aufnahme, Projektdatei, MIDI-Hot-Plug, Interface-Fenster
 und Vollbild prüft (`src-tauri/selftest.js`). Die CI führt sie auf einem echten Mac aus.

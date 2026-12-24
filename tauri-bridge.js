@@ -51,30 +51,48 @@
     return acc;
   })());
 
-  // ---------- 2) Speichern-Dialog (Preset-Export „Export Presets / alles“) ----------
+  // ---------- 2) Dateien: Öffnen- und Speichern-Dialog, Projekte (.ripple) ----------
   const filters = types => (types || []).map(t => ({
     name: t.description || 'Datei',
     extensions: Object.values(t.accept || {}).flat().map(x => String(x).replace(/^\./, '')),
   }));
   const saveDialog = (name, types) => inv('plugin:dialog|save', { options: { defaultPath: name, filters: filters(types) } });
-  window.showSaveFilePicker = async (o = {}) => {
-    const path = await saveDialog(o.suggestedName, o.types);
-    if (!path) throw new DOMException('Abgebrochen', 'AbortError');
-    const name = String(path).split(/[\\/]/).pop();
+  const STUECK = 8 << 20; // in Stücken übertragen, damit große Clips den Speicher nicht füllen
+  // Datei mit bekanntem Ort: lesen und schreiben ohne neuen Dialog
+  const fileAt = path => {
+    path = String(path);
+    const name = path.split(/[\\/]/).pop();
+    const part = (step, body) => inv('file_part', body || new Uint8Array(0), { headers: { 'x-path': encodeURIComponent(path), 'x-step': step } });
     return {
-      kind: 'file', name,
+      kind: 'file', name, path,
+      async getFile() {
+        const size = await inv('file_size', { path }), parts = [];
+        for (let o = 0; o < size; o += STUECK) parts.push(await inv('file_read', { path, start: o, len: Math.min(STUECK, size - o) }));
+        return new File(parts, name);
+      },
       async createWritable() {
-        const parts = [];
+        await part('neu');
         return {
-          async write(d) { parts.push(d instanceof Blob ? d : new Blob([d])); },
-          async close() {
-            const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
-            await inv('save_bytes', bytes, { headers: { 'x-path': encodeURIComponent(path) } });
-          },
-          async abort() {},
+          async write(d) { const b = d instanceof Blob ? d : new Blob([d]); for (let o = 0; o < b.size; o += STUECK) await part('dazu', new Uint8Array(await b.slice(o, o + STUECK).arrayBuffer())); },
+          async close() { await part('fertig'); },
+          async abort() { await part('weg').catch(() => {}); },
         };
       },
     };
+  };
+  RLT.file = fileAt;
+  RLT.opened = () => inv('opened');
+  RLT.onOpen = f => listen('open-file', f);
+  RLT.onMenu = f => listen('menu', e => f(e.payload));
+  window.showSaveFilePicker = async (o = {}) => {
+    const path = await saveDialog(o.suggestedName, o.types);
+    if (!path) throw new DOMException('Abgebrochen', 'AbortError');
+    return fileAt(path);
+  };
+  window.showOpenFilePicker = async (o = {}) => {
+    const path = await inv('plugin:dialog|open', { options: { multiple: false, directory: false, filters: [{ name: 'Ripple Live', extensions: filters(o.types).flatMap(f => f.extensions) }] } });
+    if (!path) throw new DOMException('Abgebrochen', 'AbortError');
+    return [fileAt(path)];
   };
 
   // ---------- 3) Aufnahme-Speicher: statt Browser-Speicher direkt in „Filme/Ripple Live“ ----------
@@ -121,7 +139,7 @@
     // Show läuft: kein Netz, kein Herunterladen, keine Meldung.
     const busy = () => !!(LV.lock || LV.live || REC.on || REC.busy || STR.on);
     const keep = cg; // Einfügepunkt der Web-App danach wiederherstellen
-    card = grp('App', 1, 'set'); PG.set.prepend(card);
+    card = grp('App', 1, 'set'); PG.set.querySelector('.pj').after(card);
     line = hint(''); bar = el('div', 'upb', '<i></i>', cg);
     go = btn('', 'Nach Updates suchen', () => {
       if (U.state === 'ready') return restart();

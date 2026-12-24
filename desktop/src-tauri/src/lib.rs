@@ -6,8 +6,8 @@
 use std::{
     collections::HashMap,
     fs::{self, OpenOptions},
-    io::Write,
-    path::PathBuf,
+    io::{Read, Seek, SeekFrom, Write},
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, AtomicU32, Ordering},
         mpsc, Mutex,
@@ -19,7 +19,7 @@ use std::{
 use midir::{Ignore, MidiInput, MidiInputConnection, MidiOutput, MidiOutputConnection};
 use serde::Serialize;
 use tauri::{
-    ipc::{InvokeBody, Request},
+    ipc::{InvokeBody, Request, Response},
     utils::config::BackgroundThrottlingPolicy,
     webview::NewWindowResponse,
     AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
@@ -324,19 +324,83 @@ fn pct_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).to_string()
 }
 
-/// Schreibt Bytes an einen Pfad, den der Nutzer im Speichern-Dialog gewählt hat (Preset-Export).
+fn header(request: &Request<'_>, name: &str) -> Result<String, String> {
+    let v = request.headers().get(name).and_then(|v| v.to_str().ok());
+    v.map(pct_decode).ok_or(format!("{name} fehlt"))
+}
+
+/// Zwischendatei neben dem Ziel: „Abend.ripple“ → „.Abend.ripple.teil“.
+fn part_path(path: &Path) -> Result<PathBuf, String> {
+    let name = path.file_name().ok_or("Kein Dateiname")?.to_string_lossy();
+    Ok(path.with_file_name(format!(".{name}.teil")))
+}
+
+/// Schreibt eine Datei, die der Nutzer im Speichern-Dialog gewählt hat, in Stücken: neu → dazu … → fertig (oder weg).
+/// Erst ganz am Ende ersetzt sie das Original. Ein Absturz mitten im Sichern lässt die alte Datei heil.
 #[tauri::command]
-async fn save_bytes(request: Request<'_>) -> Result<(), String> {
-    let path = request
-        .headers()
-        .get("x-path")
-        .and_then(|v| v.to_str().ok())
-        .map(pct_decode)
-        .ok_or("Pfad fehlt")?;
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Keine Daten".into());
+async fn file_part(request: Request<'_>) -> Result<(), String> {
+    let path = PathBuf::from(header(&request, "x-path")?);
+    let part = part_path(&path)?;
+    let step = header(&request, "x-step")?;
+    let bytes: &[u8] = match request.body() {
+        InvokeBody::Raw(b) => b,
+        _ => &[],
     };
-    fs::write(path, bytes).map_err(|e| e.to_string())
+    write_part(&path, &part, &step, bytes).map_err(|e| e.to_string())
+}
+
+fn write_part(path: &Path, part: &Path, step: &str, bytes: &[u8]) -> std::io::Result<()> {
+    match step {
+        "neu" => fs::File::create(part).map(|_| ()),
+        "dazu" => OpenOptions::new().append(true).open(part)?.write_all(bytes),
+        "fertig" => {
+            OpenOptions::new().append(true).open(part)?.sync_all()?;
+            fs::rename(part, path)
+        }
+        _ => fs::remove_file(part),
+    }
+}
+
+/// Die Web-App darf nur Projektdateien von der Platte lesen.
+fn project_path(path: &str) -> Result<PathBuf, String> {
+    let p = PathBuf::from(path);
+    match p.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref() {
+        Some("ripple") | Some("json") => Ok(p),
+        _ => Err("Das ist keine Projektdatei".into()),
+    }
+}
+
+#[tauri::command(async)]
+fn file_size(path: String) -> Result<u64, String> {
+    let m = fs::metadata(project_path(&path)?).map_err(|e| e.to_string())?;
+    if m.is_file() { Ok(m.len()) } else { Err("Das ist keine Datei".into()) }
+}
+
+#[tauri::command(async)]
+fn file_read(path: String, start: u64, len: u64) -> Result<Response, String> {
+    let mut f = fs::File::open(project_path(&path)?).map_err(|e| e.to_string())?;
+    f.seek(SeekFrom::Start(start)).map_err(|e| e.to_string())?;
+    let mut b = Vec::new();
+    f.take(len.min(16 << 20)).read_to_end(&mut b).map_err(|e| e.to_string())?;
+    Ok(Response::new(b))
+}
+
+/// Projekt, das per Doppelklick geöffnet wurde. Die Web-App holt es ab, sobald sie bereit ist.
+static OPENED: Mutex<Option<String>> = Mutex::new(None);
+
+#[tauri::command]
+fn opened() -> Option<String> {
+    OPENED.lock().ok()?.take()
+}
+
+fn open_project(app: &AppHandle, path: &Path) {
+    let path = path.to_string_lossy().to_string();
+    if project_path(&path).is_ok() {
+        if let Ok(mut o) = OPENED.lock() {
+            *o = Some(path);
+        }
+        let _ = app.emit_to("main", "open-file", ());
+    }
 }
 
 #[cfg(feature = "selftest")]
@@ -431,10 +495,18 @@ fn finish_quit(app: &AppHandle) {
 fn build_menu(app: &AppHandle) -> tauri::Result<()> {
     use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
     let quit = MenuItemBuilder::with_id("quit", "Ripple Live beenden").accelerator("CmdOrCtrl+Q").build(app)?;
+    let entry = |id: &str, name: &str, key: &str| MenuItemBuilder::with_id(id, name).accelerator(key).build(app);
+    let file = SubmenuBuilder::new(app, "Ablage")
+        .item(&entry("new", "Neues Projekt", "CmdOrCtrl+N")?)
+        .item(&entry("open", "Öffnen …", "CmdOrCtrl+O")?)
+        .separator()
+        .item(&entry("save", "Sichern", "CmdOrCtrl+S")?)
+        .item(&entry("as", "Sichern unter …", "CmdOrCtrl+Shift+S")?)
+        .build()?;
     let main = SubmenuBuilder::new(app, "Ripple Live").about(None).separator().hide().hide_others().separator().item(&quit).build()?;
     let edit = SubmenuBuilder::new(app, "Bearbeiten").undo().redo().separator().cut().copy().paste().select_all().build()?;
     let window = SubmenuBuilder::new(app, "Fenster").minimize().fullscreen().build()?;
-    app.set_menu(MenuBuilder::new(app).items(&[&main, &edit, &window]).build()?)?;
+    app.set_menu(MenuBuilder::new(app).items(&[&main, &file, &edit, &window]).build()?)?;
     Ok(())
 }
 
@@ -486,7 +558,10 @@ pub fn run() {
             rec_remove,
             rec_export,
             rec_reveal,
-            save_bytes,
+            file_part,
+            file_size,
+            file_read,
+            opened,
             ui_window_mode,
             ui_destroy,
             app_quit,
@@ -517,8 +592,12 @@ pub fn run() {
             selftest::selftest_marke
         ])
         .on_menu_event(|app, ev| {
-            if ev.id().as_ref() == "quit" {
-                request_quit(app);
+            match ev.id().as_ref() {
+                "quit" => request_quit(app),
+                id @ ("new" | "open" | "save" | "as") => {
+                    let _ = app.emit_to("main", "menu", id);
+                }
+                _ => {}
             }
         })
         .setup(|app| {
@@ -528,6 +607,10 @@ pub fn run() {
             }
             #[cfg(target_os = "macos")]
             build_menu(app.handle())?;
+            // Windows und Linux übergeben die doppelgeklickte Datei als Argument, macOS meldet sie als Ereignis (siehe unten).
+            if let Some(p) = std::env::args().nth(1) {
+                open_project(app.handle(), Path::new(&p));
+            }
             let handle = app.handle().clone();
             let opener = app.handle().clone();
             let main = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -599,6 +682,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("Ripple Live konnte nicht gestartet werden")
         .run(|app, ev| {
+            #[cfg(target_os = "macos")]
+            if let RunEvent::Opened { urls } = &ev {
+                if let Some(p) = urls.iter().find_map(|u| u.to_file_path().ok()) {
+                    open_project(app, &p);
+                }
+            }
             if let RunEvent::Exit = ev {
                 if update::RESTARTING.load(Ordering::SeqCst) {
                     return;
@@ -608,4 +697,35 @@ pub fn run() {
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sichern_ersetzt_erst_am_ende() {
+        let d = std::env::temp_dir().join(format!("ripple-test-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join("Mein Abend ü.ripple");
+        fs::write(&p, b"alt").unwrap();
+        let t = part_path(&p).unwrap();
+        write_part(&p, &t, "neu", &[]).unwrap();
+        write_part(&p, &t, "dazu", b"ne").unwrap();
+        assert_eq!(fs::read(&p).unwrap(), b"alt");
+        write_part(&p, &t, "dazu", b"u").unwrap();
+        write_part(&p, &t, "fertig", &[]).unwrap();
+        assert_eq!(fs::read(&p).unwrap(), b"neu");
+        write_part(&p, &t, "neu", &[]).unwrap();
+        write_part(&p, &t, "weg", &[]).unwrap();
+        assert!(!t.exists());
+        assert_eq!(fs::read(&p).unwrap(), b"neu");
+        fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn nur_projektdateien_lesen() {
+        assert!(project_path("/a/b.ripple").is_ok() && project_path("/a/B.RIPPLE").is_ok() && project_path("/a/b.json").is_ok());
+        assert!(project_path("/etc/passwd").is_err() && project_path("/a/.ripple").is_err() && project_path("/a/b.ripple/x.txt").is_err());
+    }
 }

@@ -71,7 +71,12 @@
       await recStart(); if (!REC.on) return 'NICHT GESTARTET: ' + document.getElementById('rcSt').textContent;
       const o = { mime: REC.mime, audio: ac.state, datei: REC.name }; const r1 = rate(5000); await wait(6000); o.bildrateDabei = await r1; await inv('selftest_partial', { name: REC.name }); await wait(4000); recStop();
       for (let i = 0; i < 100 && REC.on; i++) await wait(100); o.fertig = !REC.on; o.liste = (await inv('rec_list')).find(x => x.name === o.datei); o.status = document.getElementById('rcSt').textContent; return o; });
-    await step('presetExport', async () => { await inv('save_bytes', new TextEncoder().encode('ok'), { headers: { 'x-path': encodeURIComponent('/tmp/ripple preset ü.json') } }); });
+// Modi pro Projekt: ausgeschaltet verschwindet, eingeschaltet kommt zurück
+    await step('modi', async () => { const da = () => [...mdE.children].filter(q => q.style.display !== 'none').length, vor = da(); moSet(8); const weg = da(); moSet(8); if (weg !== vor - 1 || da() !== vor) throw new Error([vor, weg, da()].join()); return { modi: vor }; });
+    // Projektdatei: packen, in Stücken schreiben, zurücklesen, prüfen. Und ein abgebrochenes Sichern lässt die alte Datei stehen
+    await step('projektdatei', async () => { const h = RLT.file('/tmp/ripple projekt ü.ripple'), [b, fehlt, o] = await pjPack(); let w = await h.createWritable(); await w.write(b); await w.close();
+      w = await h.createWritable(); await w.write(new Blob(['halb'])); await w.abort(); const f = await h.getFile(), z = await zipR(f), p = JSON.parse(await (await z('projekt.json')).text()); let fremd = 0; try { await RLT.file('/etc/hosts').getFile(); } catch (x) { fremd = 1; }
+      if (f.size !== b.size || p.szenen.length !== o.szenen.length || !fremd) throw new Error([f.size, b.size, p.szenen.length, fremd].join()); return { groesse: f.size, szenen: p.szenen.length, modi: p.modi.length, fehlt }; });
     await step('midi', async () => { const a = await navigator.requestMIDIAccess(), names = () => [...a.inputs.values()].map(i => i.name), o = { vorher: names() }, got = []; const old = onMidi;
       const p = inv('selftest_midi'); let port; for (let i = 0; i < 38 && !port; i++) { await wait(100); port = [...a.inputs.values()].find(x => x.name.includes('Selbsttest')); }
       o.angesteckt = names(); if (port) port.addEventListener('midimessage', e => got.push([...e.data])); await p; o.empfangen = got; await wait(3000); o.abgezogen = names(); return o; });

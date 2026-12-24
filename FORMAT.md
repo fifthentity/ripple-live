@@ -1,0 +1,91 @@
+# Das Projektformat `.ripple`
+
+Eine `.ripple`-Datei ist ein kompletter Auftritt: Szenen, Mapping, Modi, Controller, Bilder und Clips.
+Sie lässt sich kopieren, verschicken und auf einem anderen Rechner öffnen.
+
+Technisch ist sie ein gewöhnliches **ZIP ohne Kompression**. Endung in `.zip` ändern, entpacken, hineinsehen:
+
+```
+Mein Abend.ripple
+├── projekt.json      alles in lesbarem Text (UTF-8)
+├── bilder/           Vorschaubilder der Szenen und Medien, Foto der Wand
+└── medien/           deine Bilder und Clips, unverändert
+```
+
+Wer etwas geändert hat, packt den Ordner wieder ein und benennt ihn um. Ripple Live liest auch komprimierte ZIPs
+und solche mit einem zusätzlichen Ordner außen herum. Beim Öffnen wird jede benutzte Datei per Prüfsumme (CRC-32) geprüft.
+
+## Was nicht drin ist
+
+Alles, was zum Rechner gehört und nicht zum Auftritt: Grafikstufe, Bildrate, Auflösung, gewählte Kamera, Audio-Eingang,
+MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Klangskulptur-Abende bleiben auf dem Rechner.
+
+## `projekt.json`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format` | immer `"ripple-live"` |
+| `version` | Version des Formats, zurzeit `1`. Eine höhere Version öffnet die App nicht, sondern bittet um ein Update |
+| `app` | Version der App, die gesichert hat (nur zur Information) |
+| `name` | Name beim Sichern. Angezeigt wird der Dateiname |
+| `id`, `erstellt`, `gesichert` | Kennung und Zeitpunkte (ISO 8601, UTC) |
+| `modi` | die Modi, die das Projekt anbietet, siehe unten |
+| `start` | das Startbild: so sah es beim Sichern aus |
+| `szenen` | Liste der Szenen |
+| `mapping` | Flächen und Objekte, ihre Lagen, die Mapping-Speicher, Bildformat, Foto der Wand |
+| `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
+| `regler` | gesperrte und angeheftete Regler |
+| `reaktion` | Audio- und Sensor-Reaktion |
+| `video` | Mischung und Einstellungen für Video und Kamera |
+| `controller` | MIDI-Zuordnung und eigene Belegung der Controller |
+| `parameter` | alle Reglernamen, zum Nachschlagen |
+| `medien` | Liste der Bilder und Clips |
+
+Pflicht sind nur `format`, `version` und `szenen`. Was fehlt, startet mit den Werkseinstellungen. Unbekannte Felder werden ignoriert.
+
+### Modi
+
+`legacy` · `welle` · `tiefe` · `wolken` · `schwarm` · `prisma` · `retro` · `klang`
+
+Was nicht in der Liste steht, taucht in der App nicht auf. Szenen mit einem solchen Modus bleiben erhalten und sind abgedunkelt.
+Fehlt das Feld, sind alle Modi an.
+
+### Eine Szene
+
+```json
+{
+  "stimmung": "frei",
+  "platz": 9,
+  "name": "Klang im Prisma",
+  "modus": "legacy",
+  "regler": { "Freq": 0.45, "Speed": 0.9, "Rot": 0.35 },
+  "mischung": { "anteil": 0.5, "name": "Klang", "modus": "klang", "regler": { "Freq": 0.5 } },
+  "bild": "bilder/szene-frei-9.jpg"
+}
+```
+
+- `stimmung` ist `frei`, `house` oder `techno`, `platz` zählt von 1 bis 16.
+- `regler` haben Namen statt Nummern und gehen von 0 bis 1. Fehlt einer, gilt sein Werkswert. Werte außerhalb werden begrenzt.
+- `mischung` ist die zweite Seite des Crossfaders, `anteil` ihre Stärke. Nur bei gemischten Szenen.
+- Optional: `schnell`, `lfo`, `mapping` mit `mappingSchalter` (wenn die Szene ihr eigenes Mapping mitbringt), `bild`.
+
+`start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).
+
+### Ein Medium
+
+```json
+{ "id": "my1rr3d3hgnvtba", "name": "Logo", "art": "bild", "datei": "medien/Logo-my1rr3d3hgnvtba.png" }
+```
+
+- `art`: `bild` oder `clip` (auf Objekten im Mapping), `quelle` (Clips im Bereich „Quellen“).
+- `id` ist die Kennung, mit der ein Objekt im Mapping auf sein Medium zeigt. Erlaubt sind bis zu 40 Buchstaben, Ziffern, `-` und `_`.
+- Zum Austauschen eines Bildes reicht es, die Datei in `medien/` zu ersetzen und den Namen zu behalten.
+- Fehlt die Datei, öffnet das Projekt trotzdem, und die App nennt, was fehlt.
+
+## Grenzen
+
+Eine Projektdatei darf höchstens 4 GB groß sein.
+
+## Ältere Dateien
+
+„Öffnen“ liest weiterhin die `.json`-Sicherungen aus früheren Versionen („Alles sichern“ und einzelne Szenen).

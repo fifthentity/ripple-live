@@ -129,6 +129,9 @@ jobs:
           APP="$B/macos/Ripple Live.app"
           codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Identifier|Signature|Format" || true
           plutil -p "$APP/Contents/Info.plist" | grep -E "NSCamera|NSMicrophone|CFBundleName|LSMinimumSystemVersion"
+          # Projektdateien müssen beim System angemeldet sein, sonst öffnet der Doppelklick nichts
+          plutil -extract CFBundleDocumentTypes json -o - "$APP/Contents/Info.plist" | grep -q '"ripple"' || { echo "::error::.ripple ist nicht angemeldet"; exit 1; }
+          plutil -extract UTExportedTypeDeclarations json -o - "$APP/Contents/Info.plist" || true
           lipo -archs "$APP/Contents/MacOS/ripple-live"
           # Datei immer mit Version benennen: Ripple-Live-0.49.0.dmg
           V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
