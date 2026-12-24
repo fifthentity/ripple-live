@@ -16,6 +16,7 @@ Was der macOS-WebView fehlt, ergänzt `../tauri-bridge.js` (im Browser inaktiv) 
 ## Bauen
 Die .dmg baut GitHub Actions (`.github/workflows/desktop.yml`) bei jedem Push auf den Branch `tauri`.
 Besteht der Selbsttest und gibt es die Version noch nicht, wird sie dort auch veröffentlicht.
+Der Selbsttest läuft auf einem Apple-Silicon- und einem Intel-Mac. Bekommt einer davon keinen freien Rechner, genügt der andere; ein echter Fehler auf einem der beiden verhindert die Veröffentlichung.
 
 Lokal (mit Rust + Node): `cd desktop && npm ci && npx tauri dev`
 
@@ -28,7 +29,7 @@ Installiert wird nur auf Klick; bis zum Neustart läuft die alte Version weiter.
 
 **Schlüssel:** Update-Pakete sind unterschrieben. Der private Schlüssel liegt nur als Actions-Secret `TAURI_SIGNING_PRIVATE_KEY`
 (und in deiner eigenen Sicherung), der öffentliche steht in `tauri.conf.json`. Geht der private verloren, muss einmal von Hand
-eine App mit neuem Schlüssel installiert werden. Ohne das Secret baut die CI nur die `.dmg` und veröffentlicht nichts.
+eine App mit neuem Schlüssel installiert werden. Ohne das Secret veröffentlicht die CI nur die `.dmg`; Updates aus der App heraus gehen erst mit Schlüssel.
 
 ## Erster Start auf dem Mac
 Die App ist nicht von Apple notarisiert, macOS blockiert sie beim ersten Start. Nach dem Kopieren in „Programme“:

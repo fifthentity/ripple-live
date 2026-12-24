@@ -11,9 +11,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # Startet die App auf einem echten Mac und prüft Bild, Aufnahme, MIDI, Fenster.
+  # Zwei getrennte Rechner-Gruppen, denn zeitweise sind bei GitHub stundenlang keine Apple-Silicon-Macs frei.
   selbsttest:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,14 +94,23 @@ jobs:
           export RIPPLE_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/probe.key.pub")"; lauf update
           kill $W || true; codesign --verify --deep "$Z" && echo "Signatur der App in Ordnung"
           grep -q '"updateOk": true' "$RIPPLE_SELFTEST_DIR/update.json" || { echo "::error::Update-Probe fehlgeschlagen"; exit 1; }
+      - name: Urteil
+        id: urteil
+        if: always()
+        run: echo "${{ matrix.mac == 'macos-latest' && 'arm' || 'intel' }}=${{ job.status == 'success' && 'ja' || 'nein' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Selbsttest
+          name: Selbsttest-${{ matrix.mac }}
           path: selbsttest
+    outputs:
+      # Ein Rechner, der nie frei wurde, schreibt nichts; ein echter Fehler schreibt „nein“.
+      arm: ${{ steps.urteil.outputs.arm }}
+      intel: ${{ steps.urteil.outputs.intel }}
   macos:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    # Universal-App (Apple Silicon + Intel); gebaut auf der weniger gefragten Rechner-Gruppe
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -159,7 +173,11 @@ jobs:
   # Die installierten Apps finden sie über releases/latest/download/latest.json.
   veroeffentlichen:
     needs: [selbsttest, macos]
-    if: github.ref == 'refs/heads/tauri'
+    # Mindestens ein Mac hat bestanden, keiner hat einen echten Fehler gemeldet
+    if: >-
+      always() && github.ref == 'refs/heads/tauri' && needs.macos.result == 'success'
+      && (needs.selbsttest.outputs.arm == 'ja' || needs.selbsttest.outputs.intel == 'ja')
+      && needs.selbsttest.outputs.arm != 'nein' && needs.selbsttest.outputs.intel != 'nein'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -174,7 +192,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version"); T="desktop-v$V"
-          if [ ! -f paket/Ripple-Live.app.tar.gz.sig ]; then echo "::warning::Secret TAURI_SIGNING_PRIVATE_KEY fehlt – nichts veröffentlicht"; exit 0; fi
-          if gh release view "$T" > /dev/null 2>&1; then echo "::notice::$T gibt es schon – für ein Update die Version erhöhen"; exit 0; fi
-          node desktop/scripts/latest-json.mjs "$V" "$GITHUB_REPOSITORY" "$T" paket
+          # Ohne Schlüssel gibt es die .dmg zum Herunterladen, aber kein Update aus der App heraus.
+          if [ -f paket/Ripple-Live.app.tar.gz.sig ]; then node desktop/scripts/latest-json.mjs "$V" "$GITHUB_REPOSITORY" "$T" paket
+          else echo "::warning::Secret TAURI_SIGNING_PRIVATE_KEY fehlt – nur die .dmg veröffentlicht, Updates aus der App gehen noch nicht"; fi
+          if gh release view "$T" > /dev/null 2>&1; then
+            # Schlüssel nachgereicht: Update-Paket ergänzen. Ein fertiges Release bleibt unangetastet.
+            if [ -f paket/latest.json ] && ! gh release view "$T" --json assets --jq '.assets[].name' | grep -qx latest.json; then gh release upload "$T" paket/* --clobber
+            else echo "::notice::$T gibt es schon – für ein Update die Version erhöhen"; fi
+            exit 0
+          fi
           gh release create "$T" paket/* --target "$GITHUB_SHA" --title "Ripple Live Desktop $V" --notes-file desktop/NEU.md --latest
