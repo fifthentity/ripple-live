@@ -445,6 +445,87 @@ fn marker(app: &AppHandle) -> Option<PathBuf> {
     Some(d.join("laeuft"))
 }
 
+/// Was die Bildrate von außen begrenzt: Energiesparmodus, Wärme (0–3) und Bildwiederholrate des Bildschirms (0 = unbekannt).
+#[derive(Serialize, Clone, Copy, Default)]
+struct Power {
+    low: bool,
+    thermal: i64,
+    hz: i64,
+}
+
+#[tauri::command]
+async fn power(app: AppHandle) -> Power {
+    #[cfg(target_os = "macos")]
+    return mac::power(&app);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        Power::default()
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod mac {
+    use super::Power;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send, sel};
+    use std::{sync::mpsc, thread, time::Duration};
+    use tauri::{AppHandle, Manager, WebviewWindow};
+
+    /// WebKit hält die Bildschleife an, sobald ein Fenster ganz verdeckt ist oder auf einem anderen Schreibtisch liegt.
+    /// Beim Auftritt liegt aber oft das Kontrollfenster davor: Erkennung abschalten. Fehlt der Schalter, bleibt alles wie es ist.
+    pub fn keep_drawing(w: &WebviewWindow) {
+        let w = w.clone();
+        // Nicht direkt aus dem Fensteraufbau heraus, sondern gleich danach über die Hauptschleife.
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(250));
+            let _ = w.with_webview(|v| unsafe {
+                let k = v.inner() as *mut AnyObject;
+                if k.is_null() {
+                    return;
+                }
+                let ok: bool = msg_send![k, respondsToSelector: sel!(_setWindowOcclusionDetectionEnabled:)];
+                if ok {
+                    let _: () = msg_send![k, _setWindowOcclusionDetectionEnabled: false];
+                }
+            });
+        });
+    }
+
+    pub fn power(app: &AppHandle) -> Power {
+        let Some(w) = app.get_webview_window("main") else { return Power::default() };
+        let (tx, rx) = mpsc::channel();
+        let asked = w.with_webview(move |v| unsafe {
+            let mut p = Power::default();
+            let i: *mut AnyObject = msg_send![class!(NSProcessInfo), processInfo];
+            if !i.is_null() {
+                let ok: bool = msg_send![i, respondsToSelector: sel!(isLowPowerModeEnabled)];
+                if ok {
+                    p.low = msg_send![i, isLowPowerModeEnabled];
+                }
+                let t: isize = msg_send![i, thermalState];
+                p.thermal = t as i64;
+            }
+            let n = v.ns_window() as *mut AnyObject;
+            if !n.is_null() {
+                let c: *mut AnyObject = msg_send![n, screen];
+                if !c.is_null() {
+                    let ok: bool = msg_send![c, respondsToSelector: sel!(maximumFramesPerSecond)];
+                    if ok {
+                        let f: isize = msg_send![c, maximumFramesPerSecond];
+                        p.hz = f as i64;
+                    }
+                }
+            }
+            let _ = tx.send(p);
+        });
+        if asked.is_err() {
+            return Power::default();
+        }
+        rx.recv_timeout(Duration::from_secs(2)).unwrap_or_default()
+    }
+}
+
 /// true nach einem Absturz – oder wenn die Seite im laufenden Betrieb neu geladen wurde.
 #[tauri::command]
 fn was_crash() -> bool {
@@ -567,6 +648,7 @@ pub fn run() {
             app_quit,
             disk_free,
             was_crash,
+            power,
             set_live,
             update::app_version,
             update::update_check,
@@ -582,6 +664,8 @@ pub fn run() {
             selftest::selftest_windows,
             #[cfg(feature = "selftest")]
             selftest::selftest_close_ui,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_cover,
             #[cfg(feature = "selftest")]
             selftest::selftest_close_main,
             #[cfg(feature = "selftest")]
@@ -635,7 +719,11 @@ pub fn run() {
                         .disable_drag_drop_handler()
                         .title("Ripple Live – Interface");
                     match b.build() {
-                        Ok(window) => NewWindowResponse::Create { window },
+                        Ok(window) => {
+                            #[cfg(target_os = "macos")]
+                            mac::keep_drawing(&window);
+                            NewWindowResponse::Create { window }
+                        }
                         Err(e) => {
                             eprintln!("Interface-Fenster: {e}");
                             NewWindowResponse::Deny
@@ -644,7 +732,11 @@ pub fn run() {
                 });
             #[cfg(feature = "selftest")]
             let main = main.initialization_script(include_str!("../selftest.js"));
-            main.build()?;
+            let main = main.build()?;
+            #[cfg(target_os = "macos")]
+            mac::keep_drawing(&main);
+            #[cfg(not(target_os = "macos"))]
+            let _ = main;
 
             // MIDI darf nie dauerhaft ausfallen: endet die Überwachung (Fehler im Treiber), startet sie neu.
             thread::spawn(move || loop {

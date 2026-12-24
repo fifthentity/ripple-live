@@ -67,6 +67,7 @@ Fehlt das Feld, sind alle Modi an.
 - `stimmung` ist `frei`, `house` oder `techno`, `platz` zählt von 1 bis 16.
 - `regler` haben Namen statt Nummern und gehen von 0 bis 1. Fehlt einer, gilt sein Werkswert. Werte außerhalb werden begrenzt.
 - `mischung` ist die zweite Seite des Crossfaders, `anteil` ihre Stärke. Nur bei gemischten Szenen.
+- `clip` ist die Kennung des Clips (Medium der Art `quelle`), der mit der Szene erscheint, `einblenden` die Art: `landschaft`, `wasser`, `wolke`, `tropfen`, `mischen`, `screen`, `overlay`, `differenz`, `hell-key` oder `dunkel-key`. Beides ist optional: Ohne Angabe läuft der Clip weiter, der gerade zu sehen ist.
 - Optional: `schnell`, `lfo`, `mapping` mit `mappingSchalter` (wenn die Szene ihr eigenes Mapping mitbringt), `bild`.
 
 `start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).

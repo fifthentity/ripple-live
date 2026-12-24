@@ -2544,10 +2544,11 @@ dependencies = [
 
 [[package]]
 name = "ripple-live"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "libc",
  "midir",
+ "objc2",
  "serde",
  "serde_json",
  "tauri",

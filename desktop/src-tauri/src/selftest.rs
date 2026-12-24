@@ -57,6 +57,17 @@ pub fn selftest_close_ui(app: AppHandle) {
     }
 }
 
+/// Kontrollfenster genau über das Hauptfenster legen (Prüfung: läuft das Bild verdeckt weiter?).
+#[tauri::command]
+pub fn selftest_cover(app: AppHandle) -> bool {
+    let ws = app.webview_windows();
+    let (Some(m), Some((_, u))) = (ws.get("main"), ws.iter().find(|(l, _)| l.starts_with("ui-"))) else { return false };
+    let (Ok(p), Ok(z)) = (m.outer_position(), m.outer_size()) else { return false };
+    u.set_position(tauri::PhysicalPosition::new(p.x - 6, p.y - 6)).is_ok()
+        && u.set_size(tauri::PhysicalSize::new(z.width + 24, z.height + 40)).is_ok()
+        && u.set_focus().is_ok()
+}
+
 #[tauri::command]
 pub fn selftest_close_main(app: AppHandle) {
     if let Some(w) = app.get_webview_window("main") {

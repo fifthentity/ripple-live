@@ -1,8 +1,10 @@
-Projektdateien und nur die Modi, die du brauchst
+Deine Videos werden Teil der Welt, und die Vorschau läuft immer
 
-- Neu: Projekte. Ein ganzer Auftritt in einer Datei (.ripple): Szenen, Mapping, Bilder, Clips, Controller. Sichern mit ⌘S, öffnen per Doppelklick
-- Neu: Modi pro Projekt. Unter Setup → Projekt auswählen, was da sein soll. Der Rest verschwindet aus Leiste, Tasten, Controller, iPad und Autopilot
-- Neu: „Zurück“ holt nach dem Öffnen das vorherige Projekt wieder
-- Sichern ist absturzsicher: Die alte Datei bleibt heil, bis die neue vollständig ist
-- Das Format ist offen und lesbar, beschrieben in FORMAT.md
-- Alte Sicherungen (.json) lassen sich weiter öffnen
+- Behoben: Die Vorschau im Kontrollfenster läuft jetzt immer, auch wenn das Kontrollfenster das Hauptfenster verdeckt, im Live-Modus und nach dem erneuten Öffnen
+- Neu: Clips als Bilder unter Quellen. Antippen blendet weich hinüber, neue Clips kommen dazu statt die alten zu ersetzen
+- Neu: „Landschaft“, gemacht für Drohnenaufnahmen. Wellen, Licht und Höhenlinien laufen über das Gelände
+- Neu: Schleifen ohne Ruck. Anfang und Ende eines Clips fließen ineinander
+- Neu: Flache Aufnahmen (D-Log) bekommen Kontrast und Farbe zurück
+- Szenen merken sich ihren Clip, auch in der Projektdatei
+- 4K-Clips brauchen deutlich weniger Leistung
+- Live-Check nennt den Grund, wenn der Mac die Bildrate bremst: Energiesparmodus, Hitze oder ein Bildschirm mit 30 Hz

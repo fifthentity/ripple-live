@@ -7,7 +7,7 @@
   if (!T || !T.core || !T.event) return;
   const inv = T.core.invoke, listen = T.event.listen;
   // crashed(): Wurde die App zuletzt nicht sauber beendet (oder die Seite im Betrieb neu geladen)? Dann stellt die Web-App alles wieder her.
-  window.RLT = { desktop: true, crashed: () => inv('was_crash') };
+  window.RLT = { desktop: true, crashed: () => inv('was_crash'), power: () => inv('power') };
   document.documentElement.classList.add('tauri');
 
   // ---------- 1) Web-MIDI-Ersatz ----------
