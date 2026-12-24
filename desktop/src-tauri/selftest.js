@@ -29,19 +29,21 @@
     const neu = await inv('selftest_marke'), U = window.RLT.upd, S = async () => save('update.json', new TextEncoder().encode(JSON.stringify(R, null, 1)));
     if (!neu) {
       try {
+        localStorage.removeItem('st-upd'); // Rest des vorigen Durchlaufs
         R.vorher = { marke: neu, version: await inv('app_version') };
         setLive(1, 1); await wait(1200); const n = await inv('update_check').then(() => 'erlaubt', e => String(e)); R.waehrendShow = n; setLive(0, 1); await wait(1200);
         R.gefunden = await U.check(true); R.neueVersion = U.found && U.found.version; await S();
         const t = performance.now(); let lang = 0, l = t, on = 1; const f = x => { lang = Math.max(lang, x - l); l = x; if (on) requestAnimationFrame(f); }; requestAnimationFrame(x => { l = x; f(x); });
         R.installiert = await U.install(); on = 0; R.dauer = Math.round(performance.now() - t); R.laengstesBildDabei = Math.round(lang); R.zeile = document.querySelector('.upb').previousElementSibling.textContent;
-        setMode(4); setP(5, .37); await wait(1500); localStorage['st-upd'] = JSON.stringify(R); await S();
+        // Jeder Durchlauf stellt etwas anderes ein, und zwar kurz vor dem Neustart: Nur wenn die App wirklich sichert, ist es danach da
+        R.tempo = +(.2 + Math.random() * .5).toFixed(3); setMode(4); setP(5, R.tempo); await wait(300); localStorage['st-upd'] = JSON.stringify(R); await S();
         if (R.installiert === 'ready') return void await U.restart(true);
       } catch (e) { R.fehler = String(e && e.message || e); }
       R.fertig = true; await S(); return inv('app_quit');
     }
     try { Object.assign(R, JSON.parse(localStorage['st-upd'] || '{}')); } catch (x) {} localStorage.removeItem('st-upd'); await wait(1500);
     R.nachher = { marke: neu, modus: mode, speed: v[5], bild: await shot('nach-update.png') };
-    R.updateOk = /^!/.test(R.waehrendShow) && R.installiert === 'ready' && mode === 4 && Math.abs(v[5] - .37) < .001; R.fertig = true; await S(); return inv('app_quit');
+    R.updateOk = /^!/.test(R.waehrendShow) && R.installiert === 'ready' && mode === 4 && Math.abs(v[5] - R.tempo) < .001; R.fertig = true; await S(); return inv('app_quit');
   };
   addEventListener('load', async () => {
     await wait(2500);
@@ -135,6 +137,16 @@
       const r = { bpm: +AE.bpm.toFixed(1), kicks: k, bassMin: +mn.toFixed(2), bassMax: +mx.toFixed(2) };
       if (Math.abs(r.bpm - 130) <= 2) { const an = ST.an, bis = async (f, ms) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await wait(30); return f() ? Math.round(performance.now() - t) : -1; }; ST.an = 1; await bis(() => ST.hd > 5.2, 9000); s.disconnect(o); r.stille = { erkannt: await bis(() => ST.q, 7000), linie: await bis(() => ST.a >= 1, 7000) }; await wait(900); r.stille.bild = await shot('stille.png'); s.connect(o); r.stille.zurueck = await bis(() => ST.a <= 0, 5000); r.stille.glFehler = gl.getError(); ST.an = an; if (r.stille.erkannt < 0 || r.stille.linie < 0 || r.stille.zurueck < 0 || r.stille.glFehler || ST.bad) { await audToggle(); ac.close(); throw new Error(JSON.stringify(r)); } }
       await audToggle(); ac.close(); if (Math.abs(r.bpm - 130) > 2) throw new Error('Tempo falsch ' + JSON.stringify(r)); return r; }, 60000);
+    // Klangskulptur: vier Gestalten, dann zerfallen lassen und wieder zusammensetzen
+    await step('gestalt', async () => { const o = {}, m0 = mode, v0 = v.slice(), ob = OB.on; OB.on = 0; setMode(9); setP(73, 0);
+      for (let i = 0; i < 4; i++) { setP(72, i / 3); await wait(1800); o[KGN[i]] = { hell: await shot('gestalt-' + i + '.png'), fps: Math.round(fp) }; if (i === 2) { fire('zf'); await wait(1500); o.staub = { menge: +KS.z.toFixed(2), hell: await shot('zerfall.png'), fps: Math.round(fp) }; unfire('zf'); await wait(2600); o.wiederGanz = +KS.z.toFixed(3); } }
+      if (!(o.staub.menge > .95)) R.errors.push('Zerfall kommt nicht: ' + o.staub.menge); if (o.wiederGanz > .01) R.errors.push('Skulptur findet nicht zusammen: ' + o.wiederGanz); if (KS.bad) R.errors.push('Klangskulptur meldet Fehler');
+      if (Object.values(o).some(q => q.hell === 0)) R.errors.push('Eine Gestalt ist schwarz'); v0.forEach((x, i) => setP(i, x)); setMode(m0); OB.on = ob; return o; }, 60000);
+    // Live-Ansicht: Klartext sagt, warum es dunkel ist, und ein Tipp hilft; Zurück macht einen Fehlgriff ungeschehen
+    await step('liveHilfe', async () => { const o = {}; setLive(1, 1); await wait(700); const t = () => { lvTick(); return document.querySelector('#lvp .lwa').textContent; };
+      fire('black'); o.blackout = t(); lvKlar(); o.bildDa = !LV.bk; setP(65, 0); o.master = t(); lvKlar(); o.offen = v[65] === 1; const a = v[7]; lvMerk(); setP(7, a > .5 ? .1 : .9); fire('undo'); o.zurueck = Math.abs(v[7] - a) < .001;
+      const p = lvp.getBoundingClientRect(); o.passt = p.top >= 0 && lvp.scrollHeight - lvp.clientHeight <= 1; o.groesse = [innerWidth, innerHeight]; o.kleinsteTaste = Math.min(...[...lvp.querySelectorAll('.pd,.bt,#md2 button,.f')].filter(x => x.offsetWidth).map(x => x.offsetHeight)); setLive(0, 1);
+      if (!/^Blackout/.test(o.blackout) || !o.bildDa || !/^Master/.test(o.master) || !o.offen || !o.zurueck) R.errors.push('Live-Hilfe: ' + JSON.stringify(o)); return o; });
     await step('einmessen', async () => { const W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#d8d4cc'; x.fillRect(0, 0, W, H); x.fillStyle = '#2c3848'; x.fillRect(620, 180, 200, 260); x.fillStyle = '#5c3c2a'; x.fillRect(960, 300, 150, 420);
       const I = x.getImageData(0, 0, W, H); for (let i = 0; i < I.data.length; i += 4) { const z = (Math.random() - .5) * 14, l = 1 - .3 * ((i / 4 % W) / W - .5) ** 2; for (let k = 0; k < 3; k++) I.data[i + k] = I.data[i + k] * l + z; }
       const NX = 256, NY = 128, X = new Float32Array(NX * NY), Y = new Float32Array(NX * NY), ok = new Uint8Array(NX * NY).fill(1); for (let q = 0; q < NX * NY; q++) { const u = (q % NX + .5) / NX, v_ = ((q / NX | 0) + .5) / NY, z = u > .16 && u < .3 ? 3.8 : 4, px = (u - .5) * z, py = (v_ - .5) * .5625 * z, dx = px - .7, qx = .987 * dx + .16 * z, qz = -.16 * dx + .987 * z; X[q] = 640 + qx / qz * 1000 + (Math.random() - .5) * .6; Y[q] = 360 + (py - .2) / qz * 1000 + (Math.random() - .5) * .6; }

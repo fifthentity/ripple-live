@@ -35,7 +35,7 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Kla
 | `mapping` | Flächen und Objekte, ihre Lagen, die Mapping-Speicher, Bildformat, Foto der Wand |
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler |
-| `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie |
+| `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
 | `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
 | `controller` | MIDI-Zuordnung und eigene Belegung der Controller |

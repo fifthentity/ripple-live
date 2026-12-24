@@ -204,6 +204,8 @@
       if (!yes && !await ask('Ripple Live neu starten? Das Bild ist ein paar Sekunden weg, danach geht es genauso weiter.', 'Neu starten')) return;
       if (busy()) return;
       try { saveSn(); LV.json = ''; saveLive(); } catch (x) {}
+      // Der Browser-Speicher landet erst mit etwas Verzug auf der Platte. Ohne diese Pause fehlt nach dem Neustart das Letzte
+      say('Sichere den Stand …'); await new Promise(r => setTimeout(r, 1800)); if (busy()) return;
       try { await inv('update_restart'); } catch (er) { say('Neustart: ' + why(er)); }
     }
     listen('update-progress', e => {
