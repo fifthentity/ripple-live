@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v53</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v54</title><script src="tauri-bridge.js"></script><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#c98bff;--a2:var(--a);--bg:#0a0b0e;--pn:rgba(11,12,16,.84);--ln:rgba(255,255,255,.07);--c1:rgba(255,255,255,.05);--c2:rgba(255,255,255,.1);--sf:#ffffff1c;--sf:color-mix(in srgb,var(--a) 17%,transparent);--tx:#eceef3;--mu:#8f95a3;--ok:#3ddc84;--wa:#ffb020;--er:#ff4b5c;--ink:#07090d}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx)}
@@ -534,11 +534,15 @@ precision highp float;precision highp int;
 ${COM}uniform sampler2D uS;uniform float uG,uL;uniform vec2 uT;uniform vec3 uC;
 in vec2 vIn;out vec4 o;
 float fbm4(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.1+vec2(7.3,1.9);a*=.5;}return s;}
-float flw(vec2 p,float t){
- vec2 w=vec2(fbm4(p+vec2(0.,t)),fbm4(p+vec2(5.2,1.3)-vec2(t,0.)));
- vec2 q=p+1.7*(w-.5);
- vec2 w2=vec2(fbm4(q*1.3+vec2(1.7,9.2)+t*.5),fbm4(q*1.3+vec2(8.3,2.8)-t*.4));
- return fbm4(q+1.2*(w2-.5)+vec2(0.,t*.3));}
+// Rauschen mit Steigung in einem Durchgang (x = Wert, yz = Steigung): ein Drittel der Arbeit gegenüber drei Abtastungen
+vec3 vnd(vec2 p){vec2 i=floor(p),f=fract(p),d=6.*f*(1.-f);f=f*f*(3.-2.*f);float a=hs(i),b=hs(i+vec2(1.,0.)),c=hs(i+vec2(0.,1.)),e=hs(i+vec2(1.,1.)),k=a-b-c+e;return vec3(mix(mix(a,b,f.x),mix(c,e,f.x),f.y),d*vec2(b-a+k*f.y,c-a+k*f.x));}
+vec3 fbd(vec2 p){float a=.5,k=1.;vec3 s=vec3(0.);for(int i=0;i<4;i++){s+=a*vnd(p)*vec3(1.,k,k);p=p*2.1+vec2(7.3,1.9);a*=.5;k*=2.1;}return s;}
+vec3 flw(vec2 p,float t){
+ vec3 w=fbd(p+vec2(0.,t)),v=fbd(p+vec2(5.2,1.3)-vec2(t,0.));
+ vec2 q=p+1.7*(vec2(w.x,v.x)-.5),ax=vec2(1.,0.)+1.7*w.yz,ay=vec2(0.,1.)+1.7*v.yz;
+ w=fbd(q*1.3+vec2(1.7,9.2)+t*.5);v=fbd(q*1.3+vec2(8.3,2.8)-t*.4);
+ vec3 h=fbd(q+1.2*(vec2(w.x,v.x)-.5)+vec2(0.,t*.3));
+ return vec3(h.x,h.y*(ax+1.56*(w.y*ax+w.z*ay))+h.z*(ay+1.56*(v.y*ax+v.z*ay)));}
 float vor3(vec2 p,out vec2 dv,out float id){vec2 n=floor(p),f=fract(p);float d1=8.,d2=8.;dv=vec2(0.);id=0.;
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o2=vec2(hs(n+g),hs(n+g+17.3));o2=.5+.5*sin(uTm*.08+6.2832*o2);vec2 r=g+o2-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;dv=r;id=hs(n+g+3.1);}else if(d<d2)d2=d;}
  return sqrt(d2)-sqrt(d1);}
@@ -547,13 +551,11 @@ void main(){
  vec2 px=uT*1.4;
  float sl=bc(uS,uv-vec2(px.x,0.)).x,sr=bc(uS,uv+vec2(px.x,0.)).x,sdn=bc(uS,uv-vec2(0.,px.y)).x,sup=bc(uS,uv+vec2(0.,px.y)).x;
  vec2 sg=vec2(sr-sl,sup-sdn)*1.5*uG;
- float sc=uCs*.5,t=uTm*.02,e=.01;
+ float sc=uCs*.5,t=uTm*.02;
  vec2 p=vUv*vec2(uA,1.)*sc+sg*.05;
- float h0=flw(p,t),hx=flw(p+vec2(e,0.),t),hy=flw(p+vec2(0.,e),t);
- vec2 gr=vec2(hx-h0,hy-h0)/e;
+ vec3 fl=flw(p,t);float h0=fl.x;vec2 gr=fl.yz;
  vec3 Nf=normalize(vec3(-gr*.5-sg*.6,1.));
- vec2 dv;float id;float eg=vor3(p*1.6+vec2(h0*.6,0.),dv,id);
- float foam=uRb*smoothstep(.3,.7,fbm4(p*.5+vec2(3.1,t*.5)));
+ vec2 dv=vec2(0.);float id=.5,eg=1.,foam=0.;if(uRb>0.){eg=vor3(p*1.6+vec2(h0*.6,0.),dv,id);foam=uRb*smoothstep(.3,.7,fbm4(p*.5+vec2(3.1,t*.5)));}
  vec3 Nb=normalize(vec3(-dv*1.5,1.));
  vec3 N=normalize(mix(Nf,Nb,foam*.65));
  float thk=.9*h0+.8*(1.-vUv.y)+.9*(1.-N.z)+(id-.5)*.8*foam+t*.4;
@@ -1669,12 +1671,31 @@ const PSC=gl.getExtension('KHR_parallel_shader_compile'),OP=[],OU={uSc:7,uTx:8,u
 function obComp(k){const mk=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};obVs=obVs||mk(gl.VERTEX_SHADER,VSM);const f=mk(gl.FRAGMENT_SHADER,OB_H(k)+OB_K[k]+OB_M),p=gl.createProgram();gl.attachShader(p,obVs);gl.attachShader(p,f);gl.linkProgram(p);return OP[k]={p,f,st:1,t:performance.now()}}
 // Fertiges Programm oder null, solange es noch übersetzt wird (hält das Bild nie an)
 function obProg(k,wait){const q=OP[k]||obComp(k);if(q.st==1){if(!wait&&PSC&&!gl.getProgramParameter(q.p,PSC.COMPLETION_STATUS_KHR))return null;if(gl.getProgramParameter(q.p,gl.LINK_STATUS)){q.st=2;gl.useProgram(q.p);for(const u in OU)gl.uniform1i(Lc(q.p,u),OU[u])}else{q.st=3;const l=(gl.getShaderInfoLog(q.f)||gl.getProgramInfoLog(q.p)||'').trim().slice(0,300);console.error('Objekt '+OT[k].n+': '+l);lvLog('Objekt „'+OT[k].n+'“ läuft auf dieser Grafikkarte nicht: '+l);msg('⚠ Objekt „'+OT[k].n+'“ läuft auf dieser Grafikkarte nicht')}}return q.st==2?q.p:null}
-function obQueue(t){if(t<obQT)return;obQT=t+(PSC?90:700);const use=new Set(surf.filter(s=>s.o).map(s=>s.o.k));let k=[...use].find(k=>!OP[k]);if(k==null&&t>4000){for(const o of Object.values(P_))if(o&&o.su)for(const s of o.su)if(k==null&&s.o&&OT[s.o.k]&&!OP[s.o.k])k=s.o.k;if(k==null&&!LV.live&&!REC.on)k=OT.findIndex((_,i)=>!OP[i])}
- if(k!=null&&k>=0)obComp(k);else{const w=OP.findIndex(q=>q&&q.st==1);if(w<0)obQT=t+1500;else if(obProg(w))obPre(w)}}
-// Einmal winzig vorab zeichnen: sonst stockt es beim ersten Auftritt im Set
-let obPx=null;function obPre(k){const s={t:0,p:[[.49,.49],[.51,.49],[.51,.51],[.49,.51]],o:oDef(k)};if(!obPx){obPx={t:mkTex(gl.RGBA8,4,4,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST)};obPx.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,obPx.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,obPx.t,0)}
- try{gl.bindFramebuffer(gl.FRAMEBUFFER,obPx.f);gl.viewport(0,0,4,4);obBind();gl.enable(gl.BLEND);obOne(s,{op:.5,t:0,gx:0,gy:0},geo(MAXI+MAXO+1,s),1,4,4)}finally{gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
-
+// VORWÄRMEN: Die Grafikkarte baut ein Programm erst beim ersten Zeichnen fertig, und zwar je Bildziel und Mischart neu. Das dauert je nach Karte
+// 20–60 ms. Darum wird alles vorab ein paar Bildpunkte groß gezeichnet (wird im selben Bild übermalt), immer nur eins auf einmal.
+let obPx=null;const WQ={q:[],ok:0,m:0,f:0};
+const wmPx=()=>{if(obPx)return obPx;obPx={t:mkTex(gl.RGBA8,4,4,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST)};obPx.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,obPx.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,obPx.t,0);return obPx};
+const obBit=(fx,bl)=>1<<((fx?3:0)+(bl==1||bl==2?bl:0));
+// Ziel fx: 0 = Bildschirm, 1 = Zwischenbild der Master-Effekte (und Übergänge)
+function obPre(k,fx,bl){OP[k].w|=obBit(fx,bl);const s={t:0,p:[[.49,.49],[.51,.49],[.51,.51],[.49,.51]],o:{...oDef(k),bl}};
+ try{gl.bindFramebuffer(gl.FRAMEBUFFER,fx?wmPx().f:null);gl.viewport(0,0,4,4);obBind();gl.enable(gl.BLEND);obOne(s,{op:.5,t:0,gx:0,gy:0},geo(MAXI+MAXO+1,s),1,4,4)}finally{gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
+const wmTri=(P,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,4,4);gl.useProgram(P);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
+// Master-Effekte schon vor dem ersten Knopfdruck übersetzen
+function fxFin(){const P=FX.p;if(P.ok==null)P.ok=gl.getProgramParameter(P,gl.LINK_STATUS);if(!P.ok)return console.error(gl.getProgramInfoLog(P));gl.useProgram(P);for(const[n,u]of[['uI',0],['uN',5],['uWv',10],['uZ',11],['uGl',12]])gl.uniform1i(Lc(P,n),u)}
+function fxPre(){if(!FX.p){const mk=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS_FX));gl.linkProgram(p);FX.p=p;return 0}
+ if(FX.ok)return 1;if(PSC&&!gl.getProgramParameter(FX.p,PSC.COMPLETION_STATUS_KHR))return 0;fxFin();if(!FX.p.ok){FX.ok=1;FX.bad=99;lvLog('Master-Effekte laufen auf dieser Grafikkarte nicht');return 1}
+ FX.ok=1;const T=(u,x,y=gl.TEXTURE_2D)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(y,x)};T(5,mdNo.t);T(12,mdNo.t);T(10,tex[cur]);T(11,FX.zA,gl.TEXTURE_2D_ARRAY);T(0,mdNo.t);wmTri(FX.p,null);return 1}
+// Reihenfolge: benutzte Objekte → Objekte aus Szenen → Modi und Master-Effekte → alles Übrige (nie im Live-Modus oder bei Aufnahme)
+function obQueue(t){if(t<obQT)return;obQT=t+(PSC?90:700);const use=new Map(),add=s=>{if(s.o&&OT[s.o.k])use.set(s.o.k,(use.get(s.o.k)||0)|1<<(s.o.bl|0))},idle=!LV.live&&!REC.on&&t>2500;surf.forEach(add);if(t>4000)for(const o of Object.values(P_))if(o&&o.su)o.su.forEach(add);
+ const wm=L=>{for(const i of L){const q=OP[i];if(!q){obComp(i);return 1}}let w=0;for(const i of L){const q=OP[i];if(q.st==1&&!obProg(i)){w|=q.st==1;continue}if(q.st!=2)continue;const b=use.get(i)||1;for(const fx of[0,1])for(let l=0;l<3;l++)if(b>>l&1&&!(q.w&obBit(fx,l))){obPre(i,fx,l);return 1}}return w?2:0};
+ if(wm([...use.keys()])==1||!idle)return;
+ if(WQ.m<MODES.length){const m=MODES[WQ.m++],f=aaM==1||aaM==2?wmPx().f:null;if(m!=mode){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);wmTri([pd,pd,pd,pdT,pdC,pdR,pdS,pdP,pdE][m],f)}return}
+ if(!WQ.f){WQ.f=fxPre();return}
+ if(t>4000&&!wm(OT.map((_,i)=>i))){obQT=t+1500;WQ.ok=1}}
+// Noch nie gezeichnete Objektarten kommen einzeln nacheinander ins Bild statt alle im selben (sonst stünde es kurz still)
+let obCT=-1e9;function obCold(o){const q=OP[o.k];if(!q||q.st!=2)return 1;const b=obBit(FX.act,o.bl);if(!(q.w&b)){const n=performance.now();if(!q.w&&n-obCT<60)return 0;obCT=n;q.w|=b}return 1}
+// „Nur Objekte“: Der Hintergrund ist ganz schwarz und kein sichtbares Objekt schaut hindurch → gar nicht erst rechnen
+const obSee=[];function obSolo(ob){OB.sk=0;if(!ob||!OB.L.length||OB.err||!(OB.s*OB.a>.985)||ui.classList.contains('edit'))return 0;for(const s of OB.L){const k=s.o.k;if(obSee[k]==null)obSee[k]=/scn\(|uSc\b/.test(OB_K[k])?1:0;if(obSee[k]&&s.en!==0)return 0}return OB.sk=1}
 // Takt: MIDI-Clock > erkannte Kicks > Tap-Tempo > freier Lauf – es blinzelt also auch im Break und ganz ohne Audio weiter.
 const OB={on:0,so:0,a:0,s:0,t:0,n:0,tb:0,rt:-1e9,per:560,ak:-1e9,bl:0,ri:0,x:.5,y:.5,tx:.5,ty:.5,gc:1,gn:0,st:new Map(),err:0,L:[],R:[]};
 function obBeat(src,t){if(src==2){if(t-clockT<600)return;OB.ak=t;bkSync(2)}else if(AE.on&&t-OB.ak<2500&&t-clockT>600)return;const d=t-OB.tb;if(d<140)return;if(d<1600)OB.per+=(d-OB.per)*.4;OB.tb=OB.rt=t;OB.n++}
@@ -1741,8 +1762,8 @@ function obOne(s,q,g,al,w,h){const o=s.o,P=obProg(o.k);if(!P)return;gl.useProgra
  gl.uniform1f(U('uBg'),o.bg);gl.uniform1f(U('uSa'),o.sa*2);gl.uniform1f(U('uCt'),o.ct);gl.uniform1f(U('uSf'),o.sf);gl.uniform3f(U('uWb'),o.wb*o.wb*RS.str*4*(simOn()?1:0),2**((e[31]-.5)*12),e[32]);
  if(o.bl==1)gl.blendFunc(gl.ONE,gl.ONE);else if(o.bl==2)gl.blendFunc(gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);drawG(g)}
 function obDraw(){try{gl.bindFramebuffer(gl.FRAMEBUFFER,OUT());gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.BLEND);
-  if(OB.s>.004){gl.useProgram(pb);gl.blendColor(0,0,0,OB.s*OB.a>.985?0:1-OB.s*OB.a);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3)}
-  if(OB.L.length){obBind();for(let i=OB.L.length-1;i>=0;i--){const s=OB.L[i],al=soS&&!soS.has(s.id)?0:OB.a*(s.en===0?0:s.lv)*s.o.al;if(!(al>.004))continue;const q=OB.st.get(s.id),g=geo(MAXI+i,s);if(g.ok&&q)obOne(s,q,g,al,cv.width,cv.height)}}
+  if(OB.s>.004&&!OB.sk){gl.useProgram(pb);gl.blendColor(0,0,0,OB.s*OB.a>.985?0:1-OB.s*OB.a);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3)}
+  if(OB.L.length){obBind();for(let i=OB.L.length-1;i>=0;i--){const s=OB.L[i],al=soS&&!soS.has(s.id)?0:OB.a*(s.en===0?0:s.lv)*s.o.al;if(!(al>.004))continue;const q=OB.st.get(s.id),g=geo(MAXI+i,s);if(g.ok&&q&&obCold(s.o))obOne(s,q,g,al,cv.width,cv.height)}}
   OB.err=0}catch(x){obFail(x)}
  finally{gl.disable(gl.BLEND);gl.bindVertexArray(null)}}
 
@@ -1859,7 +1880,7 @@ void main(){vec2 p=vIn;
 function fxSize(){if(FX.w==cv.width&&FX.h_==cv.height)return;if(FX.t){gl.deleteTexture(FX.t);gl.deleteFramebuffer(FX.f)}FX.w=cv.width;FX.h_=cv.height;FX.t=mkTex(gl.RGBA8,FX.w,FX.h_,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);FX.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,FX.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FX.t,0);FX.nOk=0}
 function fxTick(dt,t){if(FX.bad>9){FX.act=0;return}let on=0;for(let i=0;i<8;i++){const g=FX.h[i]||FX.l[i]?1:0,k=i==7||i==4?60:i==6?6:26;FX.a[i]+=(g-FX.a[i])*(1-Math.exp(-dt*k));if(!(FX.a[i]>.004))FX.a[i]=g?.01:0;if(i!=1&&FX.a[i])on=1}
  if(FX.h[1]&&BK.n!=FX.bn){FX.fl=1}FX.bn=BK.n;FX.fl*=Math.exp(-dt*7);if(FX.fl<.01)FX.fl=0;else on=1;FX.eff=on;if(MO.a[1]>.003||MO.a[2]>.003||MO.tn>.004||MO.dr>.011)on=1;FX.act=on;if(!on){if(FX.zA&&t-FX.zU>30000){gl.deleteTexture(FX.zA);gl.deleteFramebuffer(FX.zF);FX.zA=null}FX.nOk=0;FX.zN=0;return}
- if(!FX.p){FX.p=prog(FS_FX);if(!FX.p.ok){FX.bad=99;FX.act=0;lvLog('Master-Effekte laufen auf dieser Grafikkarte nicht');return}gl.useProgram(FX.p);for(const[n,u]of[['uI',0],['uN',5],['uWv',10],['uZ',11],['uGl',12]])gl.uniform1i(Lc(FX.p,n),u)}
+ if(!FX.ok){FX.ok=1;FX.p=FX.p||prog(FS_FX);fxFin();if(!FX.p.ok){FX.bad=99;FX.act=0;lvLog('Master-Effekte laufen auf dieser Grafikkarte nicht');return}gl.useProgram(FX.p);for(const[n,u]of[['uI',0],['uN',5],['uWv',10],['uZ',11],['uGl',12]])gl.uniform1i(Lc(FX.p,n),u)}
  fxSize()}
 function fxDraw(dt,t){if(!FX.act)return;const P=FX.p;try{
  // Zeitwelle: die letzten Bilder als Stapel; jede Stelle zeigt einen anderen Moment, gesteuert von der Welle
@@ -2163,7 +2184,7 @@ async function saveFileAs(name,text){const blob=new Blob([text],{type:'applicati
  if(window.showSaveFilePicker&&!TOUCH){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Ripple Live',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(blob);await w.close();return msg('Gesichert: '+h.name)}catch(er){if(er&&er.name=='AbortError')return msg('Sichern abgebrochen')}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg('Gesichert: '+name)}
 const pxStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
-function pxExport(all){const o={app:'ripple-live',kind:all?'backup':'presets',ver:53,date:new Date().toISOString(),params:PR.map(q=>q[0]),presets:P_,pmap};
+function pxExport(all){const o={app:'ripple-live',kind:all?'backup':'presets',ver:54,date:new Date().toISOString(),params:PR.map(q=>q[0]),presets:P_,pmap};
  if(all){o.store={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^rl/.test(k))o.store[k]=localStorage.getItem(k)}}
  saveFileAs('ripple-live-'+(all?'alles':'presets')+'_'+pxStamp()+'.json',JSON.stringify(o,null,1))}
 async function pxImport(file){if(LV.lock)return lockMsg();let o;try{o=JSON.parse(await file.text())}catch(x){return msg('Import: keine gültige Datei')}
@@ -2524,7 +2545,7 @@ async function rcStart(){
  rcS('Bitte die Kamera erlauben …');const cam=await rcCamOn();
  rcS('Erzeuge Code …');
  const pc=new RTCPeerConnection(RL.RTC);RC.pc=pc;const dc=pc.createDataChannel('ctl');
- dc.onopen=()=>{clearTimeout(RC.to);RC.dc=dc;rcSend({t:'cfg',PR:PR.map(q=>[q[0],q[2]||'']),BT:BT.map(([n,k])=>[PADS[k]?PADS[k][0]:n,k]),ver:53,acc:ACC,mds:MDF.map(q=>[q.n,q.s,q.a||'']),modes:MDN.map(q=>[q[0],q[1]]),dead:[...DEAD],alt:ALTM,rel:REL.map(s=>[...s]),ar:W/H});
+ dc.onopen=()=>{clearTimeout(RC.to);RC.dc=dc;rcSend({t:'cfg',PR:PR.map(q=>[q[0],q[2]||'']),BT:BT.map(([n,k])=>[PADS[k]?PADS[k][0]:n,k]),ver:54,acc:ACC,mds:MDF.map(q=>[q.n,q.s,q.a||'']),modes:MDN.map(q=>[q[0],q[1]]),dead:[...DEAD],alt:ALTM,rel:REL.map(s=>[...s]),ar:W/H});
   rcSend(rcState());RC.iv=setInterval(()=>rcSend(rcState()),150);rcS('✓ Verbunden');setTimeout(()=>rcShow(0),700);rcBt('iPad verbunden',1);msg('iPad verbunden')};
  dc.onclose=()=>{clearInterval(RC.iv);RC.dc=null;rcFree();rcBt('iPad koppeln',0);SE.rm=SE.rmi=0;markMods();msg('iPad getrennt')};
  dc.onmessage=ev=>{try{rcMsg(JSON.parse(ev.data))}catch(x){}};
@@ -2777,8 +2798,8 @@ function frame(t){
  if(mode==3){gl.uniform2f(Lc(D,'uE'),e[0],e[1]);U1('uVe',Math.max(e[13],S.reduce((a,o)=>Math.max(a,o.env),0))*(1-p))}
  if(edV&&edx&&ui.classList.contains('edit')&&++edF%2==0){const w=Math.min(cv.width,980),h=Math.min(cv.height,Math.round(w*cv.height/cv.width));gl.uniform1i(Lc(D,'uNM'),0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3);edx.drawImage(cv,0,cv.height-h,w,h,0,0,edc.width,edc.height);
   gl.uniform1i(Lc(D,'uNM'),nq);gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:OUT());gl.viewport(0,0,cv.width,cv.height)}
- gl.drawArrays(gl.TRIANGLES,0,3);
- if(fd){if(xf<1)xf=Math.min(1,xf+dt/xd);gl.bindFramebuffer(gl.FRAMEBUFFER,OUT());gl.useProgram(pb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,snT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,scT);gl.uniform1f(Lc(pb,'uX'),xf);gl.uniform1f(Lc(pb,'uAA'),ua?1:0);gl.uniform2f(Lc(pb,'uPx'),1/cv.width,1/cv.height);gl.drawArrays(gl.TRIANGLES,0,3)}
+ const so=obSolo(ob);if(so){gl.bindFramebuffer(gl.FRAMEBUFFER,OUT());gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);xf=Math.min(1,xf+dt/xd)}else gl.drawArrays(gl.TRIANGLES,0,3);
+ if(fd&&!so){if(xf<1)xf=Math.min(1,xf+dt/xd);gl.bindFramebuffer(gl.FRAMEBUFFER,OUT());gl.useProgram(pb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,snT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,scT);gl.uniform1f(Lc(pb,'uX'),xf);gl.uniform1f(Lc(pb,'uAA'),ua?1:0);gl.uniform2f(Lc(pb,'uPx'),1/cv.width,1/cv.height);gl.drawArrays(gl.TRIANGLES,0,3)}
  if(ob)obDraw();fxDraw(dt,t);if(IM.length)mskDraw(IM);
  LV.b+=((LV.bk?1:0)-LV.b)*(1-Math.exp(-dt*7));if(LV.b>.995&&tv>300)clkZero();const ms=LV.b>.99?0:(1-LV.b)*e[65];if(ms<.998){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pb);gl.enable(gl.BLEND);gl.blendColor(0,0,0,ms);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
  if(pw&&!pw.closed&&fc++%4==0)pctx.drawImage(cv,0,0,pv.width,pv.height);
@@ -2929,7 +2950,7 @@ async function strRun(min=1,k=1,quiet){if(STR.on)return;if(LV.lock||LV.live||REC
  if(!quiet&&!await ask('Der Stresstest zeigt '+(min<2?'etwa eine Minute':min<60?min+' Minuten':'eine Stunde')+' lang alle Modi, Effekte und viele Objekte – auch auf dem Beamer. Danach ist alles wieder wie vorher.\n\nDas Bild wechselt schnell. Nicht vor Publikum starten.','Starten'))return;
  if(ui.classList.contains('edit'))closeEd();const kp={o:liveState(),su:JSON.stringify(surf),aq:LV.aq,q:LV.q,fm:fmax,ns:LV.noSave,l:[...FX.l],t:SC.t,sq:SC.q,kg:KG.on,mk:MO.kg,fl:OB.so};
  LV.noSave=1;LV.aq=0;setQ(0,performance.now());SC.t=.5;SC.q=0;SC.ap=0;evo=0;paused=0;STR.on=1;STR.ab=0;STR.ex=gl.getExtension('EXT_disjoint_timer_query_webgl2');
- const D=ui.ownerDocument,d=D.createElement('div');d.className='stb';d.innerHTML='<div><b>Stresstest</b><span></span><i></i><button class=bt>Abbrechen</button></div>';D.body.appendChild(d);d.querySelector('button').onclick=()=>STR.ab=1;
+ const D=ui.ownerDocument,d=D.createElement('div');d.className='stb';d.innerHTML='<div><b>Stresstest</b><span></span><i></i><button class=bt>Abbrechen</button></div>';D.body.appendChild(d);d.querySelector('button').onclick=()=>STR.ab=1;d.querySelector('span').textContent='Vorbereiten';for(let i=0;i<120&&!STR.ab&&!WQ.ok;i++)await strS(.1);
  const R={},t0=performance.now(),tot=min*6e4,mem=()=>performance.memory?performance.memory.usedJSHeapSize/1048576:0;let m0=0,m1=0,er=0,lp=0;while(gl.getError());
  try{do{for(const[n,s,f]of STRS()){if(STR.ab)break;d.querySelector('span').textContent=n;try{localStorage.rl52x=JSON.stringify([n,Date.now()])}catch(x){}d.querySelector('i').style.setProperty('--p',Math.min(100,(performance.now()-t0)/Math.max(tot,6e4*k)*100)+'%');curP=-1;f();await strS(.9*k);STR.D=[];STR.gp=[];STR.l=0;await strS(s*k);clearInterval(STR.tm);const q=R[n]||(R[n]={n,D:[],G:[]});if(q.D.length<4e4){q.D.push(...STR.D);q.G.push(...STR.gp)}if(LV.n)er++;if(gl.getError())er++;if(OB.err||FX.bad||!RS.ok)er++}
    if(!lp++)m0=mem();else m1=mem()}while(!STR.ab&&min>1.5&&performance.now()-t0<tot)}

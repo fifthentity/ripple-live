@@ -1,0 +1,177 @@
+name: Desktop-App (macOS)
+on:
+  push:
+    # „tauri“ veröffentlicht neue Versionen; auf dem Entwicklungszweig wird nur gebaut und geprüft.
+    branches: [tauri, 'claude/dazzling-clarke-0asp97']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Startet die App auf einem echten Mac und prüft Bild, Aufnahme, MIDI, Fenster.
+  selbsttest:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: Bauen
+        working-directory: desktop
+        run: |
+          (HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg > /tmp/brew.log 2>&1; touch /tmp/brew.done) &
+          npm ci
+          npx tauri build --debug --features selftest --bundles app
+      - name: Selbsttest
+        run: |
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
+          "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
+          P=$!
+          (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
+          for i in $(seq 1 480); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
+          cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
+          cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
+          for i in $(seq 1 120); do [ -f /tmp/brew.done ] && break; sleep 1; done
+          cd "$RIPPLE_SELFTEST_DIR"
+          for f in *.mp4 *.webm; do [ -f "$f" ] || continue; echo "=== $f"; ls -l "$f"
+            ffprobe -v error -show_entries format=format_name,duration:stream=codec_name,profile,width,height,avg_frame_rate,channels,sample_rate -of compact "$f" || true
+            ffmpeg -v error -i "$f" -fps_mode passthrough -f null - && echo "dekodiert fehlerfrei" || true
+            echo "Bilder: $(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$f")"
+            ffmpeg -v error -y -sseof -2 -i "$f" -frames:v 1 -vf scale=960:-1 "$f.png" || true
+          done
+          ls -la
+          # Kleine Übersicht direkt ins Log (Base64), damit das Ergebnis ohne Download prüfbar ist.
+          i=0; for f in modus-5 modus-0 modus-4 flaechen objekte kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
+            [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
+          ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
+          echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
+          grep -q '"fertig": true' report.json
+          if grep -q 'FEHLER ' report.json; then echo "::error::Ein Schritt ist fehlgeschlagen"; exit 1; fi
+          grep -q '"allesZurueck": true' report.json || { echo "::error::Nach dem Absturz kam nicht alles zurück"; exit 1; }
+      # Echtes Update auf einem echten Mac: App in „Programme“, eigener Update-Server, Wegwerf-Schlüssel.
+      - name: Update-Probe
+        run: |
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"
+          npx --prefix desktop tauri signer generate --ci -p "" -w "$RUNNER_TEMP/probe.key" > /dev/null
+          A="desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app"; Z="/Applications/Ripple Live.app"
+          rm -rf "$Z"; cp -R "$A" "$Z"
+          mkdir -p "$RUNNER_TEMP/neu" "$RUNNER_TEMP/server"; cp -R "$A" "$RUNNER_TEMP/neu/"
+          mkdir -p "$RUNNER_TEMP/neu/Ripple Live.app/Contents/Resources"; echo neu > "$RUNNER_TEMP/neu/Ripple Live.app/Contents/Resources/neu.txt"
+          codesign --force --sign - --entitlements desktop/src-tauri/Entitlements.plist "$RUNNER_TEMP/neu/Ripple Live.app"
+          COPYFILE_DISABLE=1 tar czf "$RUNNER_TEMP/server/app.tar.gz" -C "$RUNNER_TEMP/neu" "Ripple Live.app"
+          npx --prefix desktop tauri signer sign -f "$RUNNER_TEMP/probe.key" -p "" --app-version 99.0.0 "$RUNNER_TEMP/server/app.tar.gz" > /dev/null
+          node -e '
+            const fs=require("fs"),d=process.argv[1]+"/",u={signature:fs.readFileSync(d+"app.tar.gz.sig","utf8"),url:"http://127.0.0.1:8787/app.tar.gz"};
+            const j=(n,x)=>fs.writeFileSync(d+n,JSON.stringify({version:"99.0.0",notes:"Probe",pub_date:new Date().toISOString(),platforms:{"darwin-aarch64":x,"darwin-x86_64":x}}));
+            j("latest.json",u);' "$RUNNER_TEMP/server"
+          (cd "$RUNNER_TEMP/server" && exec python3 -m http.server 8787 --bind 127.0.0.1) > "$RIPPLE_SELFTEST_DIR/server.log" 2>&1 &
+          W=$!
+          export RIPPLE_SELFTEST_MODE=update RIPPLE_UPDATE_URL=http://127.0.0.1:8787/latest.json
+          lauf() { "$Z/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/$1.log" 2>&1 & for i in $(seq 1 90); do sleep 1; grep -q '"fertig": true' "$RIPPLE_SELFTEST_DIR/update.json" 2>/dev/null && break; done; sleep 2; pkill -f "$Z/Contents/MacOS/ripple-live" || true; cat "$RIPPLE_SELFTEST_DIR/update.json" || true; }
+          echo "== Fälschung: falscher Schlüssel darf nichts austauschen"
+          npx --prefix desktop tauri signer generate --ci -p "" -w "$RUNNER_TEMP/fremd.key" > /dev/null
+          export RIPPLE_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/fremd.key.pub")"; lauf update-fremd
+          cp "$RIPPLE_SELFTEST_DIR/update.json" "$RIPPLE_SELFTEST_DIR/update-fremd.json"
+          [ ! -f "$Z/Contents/Resources/neu.txt" ] || { echo "::error::Falsch signiertes Update wurde installiert"; exit 1; }
+          grep -q 'nicht richtig unterschrieben' "$RIPPLE_SELFTEST_DIR/update-fremd.json" || { echo "::error::Falscher Schlüssel nicht erkannt"; exit 1; }
+          rm "$RIPPLE_SELFTEST_DIR/update.json"
+          echo "== Echtes Update"
+          export RIPPLE_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/probe.key.pub")"; lauf update
+          kill $W || true; codesign --verify --deep "$Z" && echo "Signatur der App in Ordnung"
+          grep -q '"updateOk": true' "$RIPPLE_SELFTEST_DIR/update.json" || { echo "::error::Update-Probe fehlgeschlagen"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Selbsttest
+          path: selbsttest
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: Abhängigkeiten
+        working-directory: desktop
+        run: npm ci
+      - name: "App bauen (Universal – Apple Silicon + Intel)"
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/tauri' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          # Ohne Schlüssel entsteht nur die .dmg, kein Update-Paket.
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then U=true; else U=false; unset TAURI_SIGNING_PRIVATE_KEY; fi
+          npx tauri build --target universal-apple-darwin --bundles app,dmg --config "{\"bundle\":{\"createUpdaterArtifacts\":$U}}"
+      - name: Prüfen (Signatur, Info.plist, Architekturen)
+        id: dmg
+        run: |
+          B=desktop/src-tauri/target/universal-apple-darwin/release/bundle
+          APP="$B/macos/Ripple Live.app"
+          codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Identifier|Signature|Format" || true
+          plutil -p "$APP/Contents/Info.plist" | grep -E "NSCamera|NSMicrophone|CFBundleName|LSMinimumSystemVersion"
+          lipo -archs "$APP/Contents/MacOS/ripple-live"
+          # Datei immer mit Version benennen: Ripple-Live-0.49.0.dmg
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          F="$B/dmg/Ripple-Live-$V.dmg"
+          mv "$(ls "$B"/dmg/*.dmg | head -1)" "$F"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "file=$F" >> "$GITHUB_OUTPUT"
+          ls -la "$B"/dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ripple-Live-${{ steps.dmg.outputs.version }}
+          path: ${{ steps.dmg.outputs.file }}
+          if-no-files-found: error
+      - name: Update-Paket bereitlegen
+        run: |
+          B=desktop/src-tauri/target/universal-apple-darwin/release/bundle; mkdir -p paket; cp "${{ steps.dmg.outputs.file }}" paket/
+          if [ -f "$B/macos/Ripple Live.app.tar.gz.sig" ]; then
+            cp "$B/macos/Ripple Live.app.tar.gz" paket/Ripple-Live.app.tar.gz; cp "$B/macos/Ripple Live.app.tar.gz.sig" paket/Ripple-Live.app.tar.gz.sig
+          fi; ls -la paket
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paket
+          path: paket
+  # Neue Versionsnummer auf „tauri“ + Selbsttest bestanden + Schlüssel hinterlegt → veröffentlichen.
+  # Die installierten Apps finden sie über releases/latest/download/latest.json.
+  veroeffentlichen:
+    needs: [selbsttest, macos]
+    if: github.ref == 'refs/heads/tauri'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Paket
+          path: paket
+      - name: Veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version"); T="desktop-v$V"
+          if [ ! -f paket/Ripple-Live.app.tar.gz.sig ]; then echo "::warning::Secret TAURI_SIGNING_PRIVATE_KEY fehlt – nichts veröffentlicht"; exit 0; fi
+          if gh release view "$T" > /dev/null 2>&1; then echo "::notice::$T gibt es schon – für ein Update die Version erhöhen"; exit 0; fi
+          node desktop/scripts/latest-json.mjs "$V" "$GITHUB_REPOSITORY" "$T" paket
+          gh release create "$T" paket/* --target "$GITHUB_SHA" --title "Ripple Live Desktop $V" --notes-file desktop/NEU.md --latest

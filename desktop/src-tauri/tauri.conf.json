@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ripple Live",
+  "version": "0.54.0",
+  "identifier": "io.github.fifthentity.ripplelive",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeDevCommand": "node scripts/copy-web.mjs",
+    "beforeBuildCommand": "node scripts/copy-web.mjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Video",
+    "shortDescription": "Live-Visuals für elektronische Musik",
+    "copyright": "fifthentity",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.3",
+      "signingIdentity": "-",
+      "entitlements": "Entitlements.plist"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "requireSignedVersion": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZDOEJDOEJGNkJGRkY2MkEKUldRcTl2OXJ2OGlML01IdnptYWVBcDl1Y3J4M1RESVRINHovdUVoZHN5b20yemd3NWhvd0dGN1cK",
+      "endpoints": ["https://github.com/fifthentity/ripple-live/releases/latest/download/latest.json"]
+    }
+  }
+}
