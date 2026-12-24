@@ -79,6 +79,19 @@
       const hell = (c, x0, x1) => { const k = document.createElement('canvas'); k.width = 200; k.height = 100; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 200, 100); const d = g.getImageData(x0, 40, x1 - x0, 20).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return Math.round(s / d.length * 4 / 3); };
       const w = await new Promise(r => requestAnimationFrame(() => r({ flaeche: hell(cv, 30, 70), luecke: hell(cv, 90, 110), ausschnitt: hell(cv, 130, 170) }))), b = { links: hell(edc, 30, 70), mitte: hell(edc, 90, 110) }; await shot('flaechen.png'); closeEd(); surf = JSON.parse(alt); editM = al; saveS();
       if (w.flaeche < 20 || w.ausschnitt < 20 || w.luecke > 3 || b.mitte < 20) throw new Error('Zuordnung falsch ' + JSON.stringify({ w, b })); return { w, b }; });
+    // Netz und Objekte: verformte Fläche passt zur Rechnung, alle acht Objekte leuchten, Bildrate dabei
+    await step('netzObjekte', async () => { const alt = JSON.stringify(surf), al = editM; closeEd();
+      const fr = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); }), bild = () => { const k = document.createElement('canvas'); k.width = 320; k.height = 180; const g = k.getContext('2d'); g.drawImage(cv, 0, 0, 320, 180); return g.getImageData(0, 0, 320, 180).data; };
+      if (!pOb.ok || !pMp.ok) throw new Error('Shader ' + pOb.ok + pMp.ok);
+      tpOn = 1; surf = []; editM = 1; OB.on = 0; await fr(20); const F = bild(), s = { t: 0, lv: 1, p: [[.1, .12], [.85, .2], [.9, .9], [.15, .8]] }; meshTo(s, 4, 4); bulge(s, .5); surf = [s]; editM = 0; await fr(4); const B = bild(), W = warpF(s); let d = 0, e = 0, n = 0;
+      const at = (A, x, y) => { const i = (Math.min(179, (1 - y) * 180 | 0) * 320 + Math.min(319, x * 320 | 0)) * 4; return [A[i], A[i + 1], A[i + 2]]; };
+      for (let a = 4; a < 36; a++) for (let b = 4; b < 36; b++) { const o = W(a / 40, b / 40), r = W(a / 40, b / 40, 1), x = at(B, ...o), y = at(F, ...r), z = at(F, ...o); for (let k = 0; k < 3; k++) { d += Math.abs(x[k] - y[k]); e += Math.abs(z[k] - y[k]); } n += 3; }
+      const netz = { fehler: +(d / n).toFixed(1), unverzerrt: +(e / n).toFixed(1) }; tpOn = 0;
+      surf = []; for (let k = 0; k < 8; k++) { const o = shapeO(k, .14 + (k % 4) * .24, k < 4 ? .75 : .27, .4); o.o.r = 7; if (k % 2) meshTo(o, 4, 4); surf.push(o); } editM = 1; OB.on = 1; OB.so = 1; const t0 = performance.now(); await wait(2500); await fr(1); const O = bild(), hell = [];
+      for (let k = 0; k < 8; k++) { let m = 0; const cx = 320 * (.14 + (k % 4) * .24), cy = 180 * (1 - (k < 4 ? .75 : .27)); for (let y = cy - 25 | 0; y < cy + 25; y++) for (let x = cx - 25 | 0; x < cx + 25; x++) { const i = (y * 320 + x) * 4; m = Math.max(m, O[i], O[i + 1], O[i + 2]); } hell.push(m); }
+      OB.so = 0; for (const o of surf) o.o.r = 3; await wait(2600); const fps = Math.round(LV.rate); await shot('objekte.png'); const err = [OB.err, MW.err || 0, MW.bad ? 1 : 0];
+      surf = JSON.parse(alt); editM = al; OB.on = 0; saveS(); await fr(2);
+      if (Math.min(...hell) < 60 || err.some(x => x) || netz.fehler > netz.unverzerrt * .6) throw new Error('Netz/Objekte ' + JSON.stringify({ netz, hell, err })); return { netz, hell, fpsMit8Objekten: fps, aufloesung: cv.width + 'x' + cv.height }; });
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');

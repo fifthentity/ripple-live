@@ -50,7 +50,7 @@ jobs:
           done
           ls -la
           # Kleine Übersicht direkt ins Log (Base64), damit das Ergebnis ohne Download prüfbar ist.
-          i=0; for f in modus-5 modus-0 modus-4 flaechen kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
+          i=0; for f in modus-5 modus-0 modus-4 flaechen objekte kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE

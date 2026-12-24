@@ -155,7 +155,7 @@ function wire(ch){dc=ch;
 setInterval(()=>{if(dc&&dc.readyState=='open'&&performance.now()-lastSt>2500)$('#dot').classList.remove('ok')},1000);
 
 // ---------- controller UI ----------
-let ST={},LVW=1;try{LVW=localStorage.rrLive==null?1:+localStorage.rrLive}catch(x){}const LVP=['black','safe','drop','tap','round'];
+let ST={},LVW=1;try{LVW=localStorage.rrLive==null?1:+localStorage.rrLive}catch(x){}const LVP=['black','safe','drop','tap','round','obj','blink'];
 const lvw=()=>{$('#ctl').classList.toggle('live',!!LVW);$('#lvb').classList.toggle('on',!!LVW);buildTabs();setTimeout(sizeXY,30)};
 $('#lvb').onclick=()=>{LVW=LVW?0:1;try{localStorage.rrLive=LVW}catch(x){}if(!LVW)tool=0;lvw()};
 $('#mca').onclick=()=>send({t:'mod',k:'cam',v:ST.cam?0:1});$('#mau').onclick=()=>send({t:'mod',k:'aud',v:ST.aud?0:1});
