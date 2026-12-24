@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v48</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ripple Live"><title>Ripple Live v49</title><script src="lib/qrcode.js"></script><script src="link.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#000000"><meta name="claude:search" content="Ripple Live is a full-screen WebGL visuals instrument for live performances and projection: water ripples, deep sea, clouds, prism films and a starling murmuration. Blend and bend your own video footage into the image. Paint waves and walls with mouse or fingers, switch modes, morph parameters with presets, LFOs, MIDI and device sensors. A dark, translucent control HUD sits over the moving image.">
 <style>
 :root{--a:#4cc3ff}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:11px/1.4 ui-monospace,monospace;color:#99a}
@@ -77,7 +77,7 @@ body.pop{overflow:hidden}
 #ui.edit:not(.win)>*:not(#ed){display:none}
 #edm{position:relative;width:1040px;flex:none}#edc{width:100%;display:block;border-radius:10px;background:#000;border:1px solid #1d2331}
 #eds{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#eds .bd{fill:rgba(255,255,255,.05);stroke:currentColor;stroke-width:2;cursor:move}#eds .hd{fill:currentColor;fill-opacity:.35;stroke:currentColor;stroke-width:2;cursor:grab}#eds text{fill:currentColor;font:600 14px system-ui;pointer-events:none}
+#eds .bd{fill:rgba(255,255,255,.05);stroke:currentColor;stroke-width:2;cursor:move}#eds .hd{fill:currentColor;fill-opacity:.35;stroke:currentColor;stroke-width:2;cursor:grab}#eds .hd.sel{fill-opacity:1;stroke:#fff}#edc3 button,#ed2 button,#edv button{flex:1}.sl button:disabled{opacity:.4}#eds text{fill:currentColor;font:600 14px system-ui;pointer-events:none}
 #edt{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}#edt h3{margin:0;color:var(--a);font:600 14px system-ui;text-transform:uppercase;letter-spacing:.08em}
 .eb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eb button,#edx,#edg{padding:10px 6px;border-radius:8px;border:1px solid #2b3345;background:#1a2030;color:#c9d1e3;cursor:pointer;font:inherit}
 #edx{background:var(--a);color:#001018;border-color:var(--a);font-weight:600}
@@ -177,7 +177,7 @@ out vec2 vIn;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vIn=p;gl_
 const COM=`uniform sampler2D uVid;uniform float uVm,uVb,uVr,uVt,uVz,uVa,uVs,uVbm,uVw,uVf,uVR,uVi,uKr;uniform vec2 uVp;uniform vec4 uAu;uniform float uAk;uniform vec3 uVc;uniform sampler2D uAF;uniform float uAf;
 vec3 afp(float x){vec3 a=mix(vec3(.12,.05,.5),vec3(.95,.15,.62),smoothstep(.12,.45,x));a=mix(a,vec3(1.,.72,.22),smoothstep(.5,.78,x));a=mix(a,vec3(1.,1.,.92),smoothstep(.84,1.,x));
  vec3 b=mix(vec3(.04,.1,.5),vec3(.25,.75,1.),smoothstep(.12,.7,x));b=mix(b,vec3(.92,1.,1.),smoothstep(.84,1.,x));return mix(a,b,clamp(uVt*1.4-.28,0.,1.));}
-vec2 gV;uniform float uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
+vec2 gV;uniform float uTp,uTd,uA,uTm,uBk,uFe,uTl,uZm,uSx,uGw,uRb,uCs,uWd,uRn,uTc,uGl,uBi,uDn;uniform int uNM;uniform float uMn[8],uMt[8],uMa[8],uMi[8];float gE;uniform vec2 uMp[96];uniform mat3 uMh[8];
 float sd(int i,vec2 q){
  vec2 asp=vec2(uA,1.);
  if(uMt[i]>.5){vec2 c=uMp[i*12]*asp,u=uMp[i*12+1]*asp-c,v=uMp[i*12+2]*asp-c,d=q-c;float lu=length(u)+1e-4,lv=length(v)+1e-4;vec2 ab=vec2(dot(d,u)/(lu*lu),dot(d,v)/(lv*lv));return(1.-length(ab))*min(lu,lv);}
@@ -211,7 +211,11 @@ vec3 vtex(vec2 p){vec2 s=uA>uVa?vec2(1.,uVa/uA):vec2(uA/uVa,1.);vec2 q=.5+(p-.5)
 vec3 vblend(vec3 c,vec3 v,float a){vec3 k=clamp(c,0.,1.),r=v;float l=dot(v,vec3(.3,.59,.11));
  if(uVbm>4.5)a*=1.-smoothstep(.2,.6,l);else if(uVbm>3.5)a*=smoothstep(.35,.75,l);else if(uVbm>2.5)r=abs(k-v);else if(uVbm>1.5)r=mix(2.*k*v,1.-2.*(1.-k)*(1.-v),step(.5,k));else if(uVbm>.5)r=max(c,1.-(1.-k)*(1.-v));
  return mix(c,r,a);}
-vec3 post(vec3 c,vec2 vu){
+vec3 tpat(vec2 p){vec2 q=p*vec2(uA,1.),g=abs(fract(q*8.)-.5),w=fwidth(q)*8.;vec3 c=vec3(p.x,p.y,1.-p.x)*.35;
+ c=mix(c,vec3(1.),(1.-smoothstep(.5*w.x,1.5*w.x,.5-g.x))*.8);c=mix(c,vec3(1.),(1.-smoothstep(.5*w.y,1.5*w.y,.5-g.y))*.8);
+ vec2 m=(p-.5)*vec2(uA,1.);float r=length(m),fw=fwidth(r)*1.5;for(int i=1;i<4;i++)c=mix(c,vec3(1.,.85,.1),1.-smoothstep(fw,2.*fw,abs(r-float(i)*.15)));
+ vec2 a=abs(m);c=mix(c,vec3(1.,.2,.3),1.-smoothstep(fw,2.*fw,min(a.x,a.y)));vec2 e=min(p,1.-p)*vec2(uA,1.);return mix(c,vec3(.2,1.,.4),1.-smoothstep(.006,.009,min(e.x,e.y)));}
+vec3 post(vec3 c,vec2 vu){if(uTp>.5)return tpat(vu);
  if(uVm>.001&&uVs<.5)c=vblend(c,vtex(vu),uVm);
  if(uVw>.001&&uVbm>6.5){vec2 P=(vu-.5)*vec2(uA,1.);float t=uTm;
   P-=vec2(sin(t*.05),cos(t*.037))*vec2(.06,.04);
@@ -839,7 +843,7 @@ try{if(localStorage.rl7s==null)surf=(JSON.parse(localStorage.rl5m)||[]).map(q=>(
 if(!Array.isArray(surf))surf=[];
 const eb=document.createElement('div');eb.className='tools';eb.innerHTML='<button><i class=ic>▦</i> Flächen-Editor</button>';cg.appendChild(eb);eb.firstChild.onclick=()=>openEd();
 const ed=document.createElement('div');ed.id='ed';
-ed.innerHTML='<div id=edm><canvas id=edc width=980 height=551></canvas><svg id=eds></svg></div><div id=edt><h3>Flächen-Editor</h3><div class=hsT>Punkte und Flächen mit der Maus ziehen (Shift = proportional skalieren, am Drehgriff = 15°-Schritte). ⌘C / ⌘X / ⌘V: Fläche kopieren, ausschneiden, einfügen · ⌘Z: rückgängig. ◑ macht eine Fläche zur Aussparung. Das Bild wird in jede Fläche hineingemappt (Viereck = Keystone, sonst Bounding-Box). Bei Überlappung gewinnt die niedrigere Nummer.</div><div class=eb></div><button id=edg></button><div class=r id=edr><span><em>Weiche Kante</em></span></div><div id=esl></div><div id=ess></div><div id=edl class=hsT></div><button id=edx>✓ Fertig (Esc)</button></div>';
+ed.innerHTML='<div id=edm><canvas id=edc width=980 height=551></canvas><svg id=eds></svg></div><div id=edt><h3>Flächen-Editor</h3><div class=sl id=edv><button data-v=0>📐 Wand · wo die Fläche liegt</button><button data-v=1>🖼 Bild · welcher Ausschnitt</button></div><div class=hsT id=edh></div><div class=sl id=edc3><button data-c=w title="Zeigt genau den Teil des Gesamtbildes, über dem die Fläche liegt">🪟 Fenster</button><button data-c=c title="Eigener Ausschnitt, unabhängig von der Position; Vierecke werden entzerrt">✂ Eigener Ausschnitt</button><button data-c=a title="Das ganze Bild in dieser Fläche">🖼 Ganzes Bild</button></div><div class=sl id=ed2><button data-d=v title="Gesamtbild unverzerrt über alle Flächen legen">🧩 Bild auf alle verteilen</button><button data-d=t title="Raster zum Ausrichten; geht beim Schließen aus">🎯 Testbild</button></div><div class=eb></div><button id=edg></button><div class=r id=edr><span><em>Weiche Kante</em></span></div><div id=esl></div><div id=ess></div><div id=edl class=hsT></div><button id=edx>✓ Fertig (Esc)</button></div>';
 ui.appendChild(ed);
 const edc=ed.querySelector('#edc'),eds=ed.querySelector('#eds'),edl=ed.querySelector('#edl'),edg=ed.querySelector('#edg');let edx=null;const esl=ed.querySelector('#esl'),ess=ed.querySelector('#ess');
 const rr=document.createElement('input');rr.type='range';rr.min=0;rr.max=1;rr.step=.001;rr.oninput=()=>{setP(35,+rr.value);fill(rr)};ed.querySelector('#edr').appendChild(rr);
@@ -851,17 +855,17 @@ function shape(k){const ar=cv.width/cv.height,i=surf.length,cx=.5+((i%3)-1)*.06,
  if(k=='t')return{t:0,p:[[cx-.15,cy-.2],[cx+.15,cy-.2],[cx,cy+.22]]};
  if(k=='p')return{t:0,p:[0,1,2,3,4,5].map(a=>[cx+.24*Math.cos(a*Math.PI/3)/ar,cy+.24*Math.sin(a*Math.PI/3)])};
  return{t:1,p:[[cx,cy],[cx+.16,cy],[cx,cy+.22]]}}
-let edShift=0,lastTap=null,undoSt=[],redoSt=[],clipS=null;
+let edV=0,edF=0,tpOn=0,selH=-1,edShift=0,lastTap=null,undoSt=[],redoSt=[],clipS=null;
 function snap(){const j=JSON.stringify(surf);if(undoSt.length&&undoSt[undoSt.length-1]===j)return;undoSt.push(j);if(undoSt.length>60)undoSt.shift();redoSt.length=0}
 function undoS(){while(undoSt.length&&undoSt[undoSt.length-1]===JSON.stringify(surf))undoSt.pop();if(!undoSt.length)return msg('Nichts zum Rückgängigmachen');redoSt.push(JSON.stringify(surf));surf=JSON.parse(undoSt.pop());selS=Math.min(selS,surf.length-1);saveS();draw();msg('Rückgängig')}
 function redoS(){if(!redoSt.length)return msg('Nichts zum Wiederholen');undoSt.push(JSON.stringify(surf));surf=JSON.parse(redoSt.pop());selS=Math.min(selS,surf.length-1);saveS();draw();msg('Wiederholt')}
 function copyS(){if(!surf[selS])return msg('Keine Fläche gewählt');clipS=JSON.stringify(surf[selS]);msg('Fläche kopiert')}
-function cutS(){if(!surf[selS])return msg('Keine Fläche gewählt');clipS=JSON.stringify(surf[selS]);snap();surf.splice(selS,1);selS=surf.length-1;saveS();draw();msg('Fläche ausgeschnitten')}
-function pasteS(){if(!clipS)return msg('Zwischenablage leer');if(surf.length>=8)return msg('Max. 8 Flächen');snap();const s=JSON.parse(clipS);s.p.forEach(q=>{q[0]+=.03;q[1]-=.03});surf.push(s);selS=surf.length-1;clipS=JSON.stringify(s);saveS();draw();msg('Fläche eingefügt')}
-function edKeys(e){if(!ui.classList.contains('edit')||!(e.metaKey||e.ctrlKey))return false;const k=e.key.toLowerCase();
+function cutS(){if(!surf[selS])return msg('Keine Fläche gewählt');if(surf[selS].lk)return lkM();clipS=JSON.stringify(surf[selS]);snap();surf.splice(selS,1);selS=surf.length-1;saveS();draw();msg('Fläche ausgeschnitten')}
+function pasteS(){if(!clipS)return msg('Zwischenablage leer');if(surf.length>=8)return msg('Max. 8 Flächen');snap();const s=JSON.parse(clipS);s.lk=0;s.p.forEach(q=>{q[0]+=.03;q[1]-=.03});surf.push(s);selS=surf.length-1;clipS=JSON.stringify(s);saveS();draw();msg('Fläche eingefügt')}
+function edKeys(e){if(!ui.classList.contains('edit'))return false;if(!(e.metaKey||e.ctrlKey||e.altKey)){if(e.key=='Backspace'||e.key=='Delete'){tool('d');e.preventDefault();return true}if(nudge(e)){e.preventDefault();return true}return false}if(!(e.metaKey||e.ctrlKey))return false;const k=e.key.toLowerCase();
  if(k=='c')copyS();else if(k=='x')cutS();else if(k=='v')pasteS();else if(k=='z'){e.shiftKey?redoS():undoS()}else if(k=='y')redoS();else return false;e.preventDefault();return true}
-function tool(k){const s=surf[selS];if(k=='sh'){edShift=!edShift;ed.querySelectorAll('.eb button')[TB.findIndex(q=>q[2]=='sh')].classList.toggle('on',!!edShift);return msg(edShift?'Proportional / 15°-Raster an':'Proportional aus')}if(k=='nx'){const h=lastTap&&pick(lastTap[0],lastTap[1],true);if(h){selS=h.i;draw()}return}if(k=='cp')return copyS();if(k=='ct')return cutS();if(k=='pv')return pasteS();if(k=='un')return undoS();if(k=='re')return redoS();snap();
- if('rtpel'.includes(k)){if(surf.length>=8)return msg('Max. 8 Flächen');surf.push(shape(k));selS=surf.length-1}
+function tool(k){const s=surf[selS];if(k=='sh'){edShift=!edShift;ed.querySelectorAll('.eb button')[TB.findIndex(q=>q[2]=='sh')].classList.toggle('on',!!edShift);return msg(edShift?'Proportional / 15°-Raster an':'Proportional aus')}if(k=='nx'){const h=lastTap&&pick(lastTap[0],lastTap[1],true);if(h){selS=h.i;draw()}return}if(k=='cp')return copyS();if(k=='ct')return cutS();if(k=='pv')return pasteS();if(k=='un')return undoS();if(k=='re')return redoS();if('+-dab'.includes(k)&&s&&s.lk)return lkM();snap();
+ if('rtpel'.includes(k)){if(surf.length>=8)return msg('Max. 8 Flächen');surf.push(shape(k));selS=surf.length-1;selH=-1;if(editM)toggleEdit()}
  else if(k=='+'&&s&&!s.t&&s.p.length<12){const a=s.p[s.p.length-1],b=s.p[0];s.p.push([(a[0]+b[0])/2,(a[1]+b[1])/2])}
  else if(k=='-'&&s&&!s.t&&s.p.length>3)s.p.pop();
  else if(k=='d'&&s){surf.splice(selS,1);selS=surf.length-1}
@@ -870,16 +874,33 @@ function tool(k){const s=surf[selS];if(k=='sh'){edShift=!edShift;ed.querySelecto
 const PADE=52;let SS={},ssM=0;try{SS=JSON.parse(localStorage.rl8s)||{}}catch(x){}
 const sv0=document.createElement('button');sv0.textContent='Set speichern';sv0.onclick=()=>{ssM=!ssM;draw()};ess.appendChild(sv0);
 const ssb=[...Array(8)].map((_,n)=>{const b=document.createElement('button');b.textContent='F'+(n+1);b.onclick=e=>{if(ssM||e.shiftKey){SS[n]=JSON.stringify(surf);try{localStorage.rl8s=JSON.stringify(SS)}catch(x){}ssM=0}else if(SS[n]){snap();surf=JSON.parse(SS[n]);selS=-1;saveS()}draw()};ess.appendChild(b);return b});
-esl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,s=surf[i];if(a!='s')snap();if(a=='s')selS=i;else if(a=='e')s.en=s.en===0?1:0;else if(a=='f')s.fd=s.fd===0?1:0;else if(a=='v')s.inv=s.inv?0:1;saveS();draw()};
+esl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,s=surf[i];if(a!='s')snap();if(a=='s')selS=i;else if(a=='e')s.en=s.en===0?1:0;else if(a=='f')s.fd=s.fd===0?1:0;else if(a=='v')s.inv=s.inv?0:1;else if(a=='l')s.lk=s.lk?0:1;saveS();draw()};
+const lkM=()=>msg('🔒 Fläche ist gesperrt'),edB=ed.querySelector('#edv'),edC=ed.querySelector('#edc3'),ed2=ed.querySelector('#ed2'),edH=ed.querySelector('#edh');
+const EDT=['Ziehen = verschieben, Ecken = Form anpassen (Shift = proportional), ⟳ = drehen. Pfeiltasten = 1 Pixel, mit Shift 10. ⌘C / ⌘X / ⌘V · ⌘Z rückgängig. ◑ = Aussparung, 🔒 = sperren. Bei Überlappung gewinnt die niedrigere Nummer.','Hier siehst du das Gesamtbild. Rahmen ziehen = anderer Ausschnitt, Ecken = Größe (Shift = proportional). Gestrichelt = Fenster, folgt der Lage an der Wand; beim Ziehen wird daraus ein eigener Ausschnitt.'];
+edB.onclick=e=>{const b=e.target.closest('button');if(!b)return;edV=+b.dataset.v;edF=1;selH=-1;draw()};
+edC.onclick=e=>{const b=e.target.closest('button'),s=surf[selS];if(!b)return;if(!s)return msg('Erst eine Fläche wählen');if(s.lk)return lkM();snap();const c=b.dataset.c;if(c=='w')delete s.c;else if(c=='a')s.c=[0,0,1,1];else{s.c=fitC(bbox(s));edV=1;edF=1}saveS();draw()};
+ed2.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d=='t')tpOn=tpOn?0:1;else{snap();spreadS();saveS()}draw()};
+// Bild-Ansicht: Ausschnitte als Rahmen im Gesamtbild
+function drawIn(w,h){eds.innerHTML=`<rect x=0 y=0 width=${w} height=${h} fill=none stroke="#fff5"/>`+surf.map((s,i)=>{if(s.inv)return'';const[x,y,cw,ch]=s.c||bbox(s),X=x*w,Y=(1-y-ch)*h,sel=i==selS;
+  return `<g style="color:${sel?'var(--a)':'#fff'};opacity:${s.en===0?.35:1}"><rect class=bd x=${X} y=${Y} width=${cw*w} height=${ch*h} ${s.c?'':'stroke-dasharray="7 6"'}/>${sel?cor(s.c||bbox(s)).map(q=>`<circle class=hd cx=${q[0]*w} cy=${(1-q[1])*h} r=${9*EK} />`).join(''):''}<text x=${X+10} y=${Y+20}>${i+1}${s.lk?' 🔒':''}</text></g>`}).join('')}
+const cor=c=>[[c[0],c[1]],[c[0]+c[2],c[1]],[c[0]+c[2],c[1]+c[3]],[c[0],c[1]+c[3]]];
+function pickIn(x,y,alt){const w=edc.width,h=edc.height,s0=surf[selS];if(s0&&!s0.inv){const j=cor(s0.c||bbox(s0)).findIndex(q=>Math.hypot((q[0]-x)*w,(q[1]-y)*h)<16*EK);if(j>=0)return{i:selS,j}}
+ const L=surf.map((_,i)=>i).filter(i=>{if(surf[i].inv)return 0;const c=surf[i].c||bbox(surf[i]);return x>c[0]&&x<c[0]+c[2]&&y>c[1]&&y<c[1]+c[3]});if(!L.length)return null;const k=L.indexOf(selS);return{i:alt&&k>=0?L[(k+1)%L.length]:k>=0?selS:L[0]}}
+function dragIn(x,y,sh){const s=surf[drag.i],c=drag.c0;if(!s.c)s.c=fitC(c);if(drag.j==null){s.c=[Math.min(1-c[2],Math.max(0,c[0]+x-drag.x)),Math.min(1-c[3],Math.max(0,c[1]+y-drag.y)),c[2],c[3]];return}
+ const a=cor(c)[(drag.j+2)%4],sx=drag.j==1||drag.j==2?1:-1,sy=drag.j>1?1:-1,mw=sx>0?1-a[0]:a[0],mh=sy>0?1-a[1]:a[1];x+=drag.ox;y+=drag.oy;let w=Math.min(mw,Math.max(.02,(x-a[0])*sx)),h=Math.min(mh,Math.max(.02,(y-a[1])*sy));
+ if(sh){const k=Math.min(Math.max(w/c[2],h/c[3]),mw/c[2],mh/c[3]);w=c[2]*k;h=c[3]*k}s.c=[sx>0?a[0]:a[0]-w,sy>0?a[1]:a[1]-h,w,h]}
+// Pfeiltasten: 1 Ausgabepixel, mit Shift 10 – gewählter Punkt oder ganze Fläche
+function nudge(e){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key],s=surf[selS];if(!d||!s)return false;if(s.lk){lkM();return true}if(!e.repeat)snap();const k=e.shiftKey?10:1,dx=d[0]*k/cv.width,dy=d[1]*k/cv.height;
+ if(edV){const c=s.c||fitC(bbox(s));s.c=[Math.min(1-c[2],Math.max(0,c[0]+dx)),Math.min(1-c[3],Math.max(0,c[1]+dy)),c[2],c[3]]}else(selH>=0&&s.p[selH]&&!s.t?[s.p[selH]]:s.p).forEach(q=>{q[0]+=dx;q[1]+=dy});saveS();draw();return true}
 function draw(){const w=edc.width,h=edc.height;eds.setAttribute('viewBox',`${-PADE} ${-PADE} ${w+2*PADE} ${h+2*PADE}`);
  eds.style.cssText=`left:${-PADE/w*100}%;top:${-PADE/h*100}%;width:${(w+2*PADE)/w*100}%;height:${(h+2*PADE)/h*100}%`;
- eds.innerHTML=`<rect x=0 y=0 width=${w} height=${h} fill=none stroke="#fff5" stroke-dasharray="6 6"/>`+surf.map((s,i)=>{const P=s.p.map(q=>[q[0]*w,(1-q[1])*h]);
+ if(edV)drawIn(w,h);else eds.innerHTML=`<rect x=0 y=0 width=${w} height=${h} fill=none stroke="#fff5" stroke-dasharray="6 6"/>`+surf.map((s,i)=>{const P=s.p.map(q=>[q[0]*w,(1-q[1])*h]);
   const shp=s.t?`<ellipse class="bd${s.inv?' inv':''}" cx=${P[0][0]} cy=${P[0][1]} rx=${Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])} ry=${Math.hypot(P[2][0]-P[0][0],P[2][1]-P[0][1])} transform="rotate(${Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0])*180/Math.PI} ${P[0][0]} ${P[0][1]})"/>`:`<polygon class="bd${s.inv?' inv':''}" points="${P.join(' ')}"/>`;
-  return `<g style="color:${i==selS?'var(--a)':'#fff'};opacity:${s.en===0?.35:1}">${shp}${P.map(q=>`<circle class=hd cx=${q[0]} cy=${q[1]} r=${9*EK} />`).join('')}<text x=${P[0][0]+12} y=${P[0][1]-10}>${i+1}</text></g>`}).join('')+rotSvg();
- esl.innerHTML=surf.map((s,i)=>`<div class=sl><button data-a=s data-i=${i} class="${i==selS?'on':''}">Fläche ${i+1}</button><button data-a=e data-i=${i} class="${s.en===0?'':'on'}" title="aktiv">⏻</button><button data-a=f data-i=${i} class="${s.fd===0?'':'on'}" title="ein-/ausfaden">◐</button><button data-a=v data-i=${i} class="${s.inv?'on':''}" title="Invertieren: Aussparung (Bereich ausblenden)">◑</button></div>`).join('');
+  return `<g style="color:${i==selS?'var(--a)':'#fff'};opacity:${s.en===0?.35:1}">${shp}${P.map((q,j)=>`<circle class="hd${i==selS&&j==selH?' sel':''}" cx=${q[0]} cy=${q[1]} r=${9*EK} />`).join('')}<text x=${P[0][0]+12} y=${P[0][1]-10}>${i+1}${s.lk?' 🔒':''}</text></g>`}).join('')+rotSvg();
+ esl.innerHTML=surf.map((s,i)=>`<div class=sl><button data-a=s data-i=${i} class="${i==selS?'on':''}">Fläche ${i+1}</button><button data-a=e data-i=${i} class="${s.en===0?'':'on'}" title="aktiv">⏻</button><button data-a=f data-i=${i} class="${s.fd===0?'':'on'}" title="ein-/ausfaden">◐</button><button data-a=v data-i=${i} class="${s.inv?'on':''}" title="Invertieren: Aussparung (Bereich ausblenden)">◑</button><button data-a=l data-i=${i} class="${s.lk?'on':''}" title="Fläche sperren: kann nicht mehr verschoben werden">${s.lk?'🔒':'🔓'}</button></div>`).join('');
  const s=surf[selS];edl.textContent=s?`Fläche ${selS+1}/${surf.length} · ${s.t?'Ellipse':s.p.length==4?'Viereck (Keystone)':s.p.length+' Punkte'}`:`${surf.length} Flächen · Alt+Klick wählt die Fläche darunter`;
  edg.textContent=editM?'Flächen: AUS (Vollbild) – anklicken':'Flächen: AN – anklicken für Vollbild';rr.value=v[35];fill(rr);
- sv0.className=ssM?'on':'';ssb.forEach((b,n)=>b.className=SS[n]?'full':'')}
+ edB.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v==edV));edH.textContent=EDT[edV];{const k=!s?'':!s.c?'w':s.c[2]>.999&&s.c[3]>.999?'a':'c';edC.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.c==k);b.disabled=!s||!!s.inv})}ed2.lastChild.classList.toggle('on',!!tpOn);sv0.className=ssM?'on':'';ssb.forEach((b,n)=>b.className=SS[n]?'full':'')}
 const inS=(s,x,y)=>{const P=s.p;if(s.t){const A=edc.width/edc.height,d=[(x-P[0][0])*A,y-P[0][1]],u=[(P[1][0]-P[0][0])*A,P[1][1]-P[0][1]],v=[(P[2][0]-P[0][0])*A,P[2][1]-P[0][1]],a=(d[0]*u[0]+d[1]*u[1])/((u[0]*u[0]+u[1]*u[1])||1e-6),b=(d[0]*v[0]+d[1]*v[1])/((v[0]*v[0]+v[1]*v[1])||1e-6);return a*a+b*b<1}
  let c=false;for(let a=0,b=P.length-1;a<P.length;b=a++)if((P[a][1]>y)!=(P[b][1]>y)&&x<(P[b][0]-P[a][0])*(y-P[a][1])/(P[b][1]-P[a][1])+P[a][0])c=!c;return c};
 function cen(s){return s.t?s.p[0]:[s.p.reduce((a,q)=>a+q[0],0)/s.p.length,s.p.reduce((a,q)=>a+q[1],0)/s.p.length]}
@@ -892,16 +913,31 @@ function pick(x,y,alt){const w=edc.width,h=edc.height,ord=surf.map((_,i)=>i).sor
  const ins=ord.filter(i=>inS(surf[i],x,y));if(!ins.length)return null;return{i:ins[alt&&ins.length>1&&ins[0]==selS?1:0]}}
 let drag=null;const np=e=>{const r=eds.getBoundingClientRect(),vb=eds.viewBox.baseVal;return[(vb.x+(e.clientX-r.left)/r.width*vb.width)/edc.width,1-(vb.y+(e.clientY-r.top)/r.height*vb.height)/edc.height]};
 function pdrag(h){const sf=surf[h.i],P=sf.p,j=h.j;let a=0;if(!sf.t){if(P.length==4)a=(j+2)%4;else{let b=-1;P.forEach((q,k)=>{const d=Math.hypot(q[0]-P[j][0],q[1]-P[j][1]);if(d>b){b=d;a=k}})}}return{i:h.i,j,a,P0:P.map(q=>[...q])}}
-eds.onpointerdown=e=>{const[x,y]=np(e),hit=pick(x,y,e.altKey);lastTap=[x,y];if(!hit){selS=-1;draw();return}selS=hit.i;snap();drag=hit.rot?prot(hit,x,y):hit.j!=null?pdrag(hit):{i:hit.i,x,y,body:1};eds.setPointerCapture(e.pointerId);draw()};
-eds.onpointermove=e=>{if(!drag)return;const[x,y]=np(e),s=surf[drag.i];
+eds.onpointerdown=e=>{const[x,y]=np(e),hit=(edV?pickIn:pick)(x,y,e.altKey);lastTap=[x,y];if(!hit){selS=-1;selH=-1;draw();return}selS=hit.i;selH=!edV&&hit.j!=null?hit.j:-1;if(surf[selS].lk){draw();return lkM()}snap();
+ if(edV){const c0=[...(surf[selS].c||fitC(bbox(surf[selS])))],q=hit.j!=null?cor(c0)[hit.j]:null;drag={i:hit.i,j:hit.j,x,y,c0,in:1,ox:q?q[0]-x:0,oy:q?q[1]-y:0};eds.setPointerCapture(e.pointerId);return draw()}
+ drag=hit.rot?prot(hit,x,y):hit.j!=null?pdrag(hit):{i:hit.i,x,y,body:1};eds.setPointerCapture(e.pointerId);draw()};
+eds.onpointermove=e=>{if(!drag)return;const[x,y]=np(e),s=surf[drag.i];if(drag.in){if(!drag.mv&&Math.hypot(x-drag.x,y-drag.y)<.004)return;drag.mv=1;dragIn(x,y,e.shiftKey||edShift);return draw()}
  if(drag.rot){const c=drag.c,w=edc.width,hh=edc.height;let da=Math.atan2((y-c[1])*hh,(x-c[0])*w)-drag.a0;if(e.shiftKey||edShift)da=Math.round(da/(Math.PI/12))*Math.PI/12;const cs=Math.cos(da),sn=Math.sin(da);s.p.forEach((q,i)=>{const px=(drag.P0[i][0]-c[0])*w,py=(drag.P0[i][1]-c[1])*hh;q[0]=c[0]+(px*cs-py*sn)/w;q[1]=c[1]+(px*sn+py*cs)/hh});draw();return}
  if(drag.body){const dx=x-drag.x,dy=y-drag.y;s.p.forEach(q=>{q[0]+=dx;q[1]+=dy});drag.x=x;drag.y=y}else if((e.shiftKey||edShift)&&drag.P0){const w=edc.width,h=edc.height,P0=drag.P0,a=P0[drag.a],d0=[(P0[drag.j][0]-a[0])*w,(P0[drag.j][1]-a[1])*h],m=[(x-a[0])*w,(y-a[1])*h],k=Math.max(.02,(m[0]*d0[0]+m[1]*d0[1])/((d0[0]*d0[0]+d0[1]*d0[1])||1));s.p.forEach((q,i)=>{q[0]=a[0]+(P0[i][0]-a[0])*k;q[1]=a[1]+(P0[i][1]-a[1])*k})}
  else{if(s.t&&drag.j>0){const w=edc.width,h=edc.height,c=s.p[0],pj=s.p[drag.j],ax=[(pj[0]-c[0])*w,(pj[1]-c[1])*h],al=Math.hypot(ax[0],ax[1])||1,u=[ax[0]/al,ax[1]/al],pr=Math.max(8,((x-c[0])*w)*u[0]+((y-c[1])*h)*u[1]);pj[0]=c[0]+u[0]*pr/w;pj[1]=c[1]+u[1]*pr/h}else{s.p[drag.j][0]=x;s.p[drag.j][1]=y}drag.P0=s.p.map(q=>[...q])}draw()};
-eds.onpointerup=()=>{if(drag)saveS();drag=null};
+eds.onpointerup=eds.onpointercancel=()=>{if(drag)saveS();drag=null};
 let edHid=0;
 function openEd(){edx=edc.getContext('2d');edHid=ui.classList.contains('h')?1:0;ui.classList.remove('h');ui.classList.add('edit');draw();if(!pw||pw.closed)msg('Flächen-Editor · Esc schließt')}
-function closeEd(){ui.classList.remove('edit');if(edHid)ui.classList.add('h');edHid=0}
+function closeEd(){tpOn=0;edV=0;drag=null;ui.classList.remove('edit');if(edHid)ui.classList.add('h');edHid=0}
 function toggleEdit(){editM=!editM;msg(editM?'Flächen aus (Vollbild)':'Flächen an: '+surf.length)}
+// Jede Fläche zeigt einen AUSSCHNITT des Gesamtbildes (Input) an ihrer Position auf der Wand (Output):
+//  s.c fehlt        = Fenster: genau der Teil des Bildes, über dem die Fläche liegt
+//  s.c=[x,y,w,h]    = eigener Ausschnitt, unabhängig von der Position (0..1, y nach oben), auf die Form entzerrt
+const IDM=[1,0,0,0,1,0,0,0,1];
+function surfM(s){if(!s.c)return IDM;const m=[...mapM(s)],[x,y,w,h]=s.c;for(let k=0;k<9;k+=3){m[k]=w*m[k]+x*m[k+2];m[k+1]=h*m[k+1]+y*m[k+2]}return m}
+function bbox(s){const P=s.p;if(s.t){const A=cv.width/cv.height,rx=Math.hypot((P[1][0]-P[0][0])*A,P[1][1]-P[0][1])/A,ry=Math.hypot((P[2][0]-P[0][0])*A,P[2][1]-P[0][1]);return[P[0][0]-rx,P[0][1]-ry,2*rx,2*ry]}
+ const X=P.map(q=>q[0]),Y=P.map(q=>q[1]),x=Math.min(...X),y=Math.min(...Y);return[x,y,Math.max(...X)-x,Math.max(...Y)-y]}
+function fitC(c){let[x,y,w,h]=c;const k=Math.min(1,1/w,1/h);if(k<1){x+=w*(1-k)/2;y+=h*(1-k)/2;w*=k;h*=k}w=Math.max(.02,w);h=Math.max(.02,h);return[Math.min(1-w,Math.max(0,x)),Math.min(1-h,Math.max(0,y)),w,h]}
+// Gesamtbild unverzerrt so groß wie möglich über alle Flächen legen; jede bekommt ihren Teil davon.
+function spreadS(){const L=surf.filter(s=>s.en!==0&&!s.inv);if(!L.length)return msg('Keine Fläche vorhanden');const B=L.map(bbox),x0=Math.min(...B.map(b=>b[0])),y0=Math.min(...B.map(b=>b[1])),x1=Math.max(...B.map(b=>b[0]+b[2])),y1=Math.max(...B.map(b=>b[1]+b[3])),k=1/Math.max(x1-x0,y1-y0,.02),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ L.forEach((s,i)=>{const b=B[i];s.c=fitC([.5+(b[0]-cx)*k,.5+(b[1]-cy)*k,b[2]*k,b[3]*k])});msg('Gesamtbild auf '+L.length+' Flächen verteilt')}
+// Zeiger auf der Wand → Punkt im Gesamtbild (Malen trifft auch in versetzten Ausschnitten)
+function surfPt(x,y){if(editM||!surf.length)return[x,y];const s=surf.find(q=>q.en!==0&&!q.inv&&inS(q,x,y));if(!s||!s.c)return[x,y];const m=surfM(s),w=m[2]*x+m[5]*y+m[8];return[(m[0]*x+m[3]*y+m[6])/w,(m[1]*x+m[4]*y+m[7])/w]}
 function mapM(s){const P=s.p;if(!s.t&&P.length==4)return hom(P.flat());if(s.t){const A=cv.width/cv.height,c=P[0],ua=[(P[1][0]-c[0])*A,P[1][1]-c[1]],va=[(P[2][0]-c[0])*A,P[2][1]-c[1]],lu=ua[0]*ua[0]+ua[1]*ua[1]||1e-6,lv=va[0]*va[0]+va[1]*va[1]||1e-6,ga=[A*ua[0]/lu,ua[1]/lu],gb=[A*va[0]/lv,va[1]/lv];return[.5*ga[0],.5*gb[0],0,.5*ga[1],.5*gb[1],0,.5-.5*(ga[0]*c[0]+ga[1]*c[1]),.5-.5*(gb[0]*c[0]+gb[1]*c[1]),1]}let x0,x1,y0,y1;
  if(s.t){const r=Math.abs(P[1][0]-P[0][0]),h=Math.abs(P[2][1]-P[0][1]);x0=P[0][0]-r;x1=P[0][0]+r;y0=P[0][1]-h;y1=P[0][1]+h}
  else{const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);x0=Math.min(...xs);x1=Math.max(...xs);y0=Math.min(...ys);y1=Math.max(...ys)}
@@ -1346,7 +1382,7 @@ else msg(TOUCH?'Touch-Modus · ✕ blendet das HUD aus':'Kein Web MIDI – Chrom
 
 // Maus / Tastatur
 cv.oncontextmenu=e=>e.preventDefault();
-const cpos=ev=>{const rc=cv.getBoundingClientRect();return[(ev.clientX-rc.left)/rc.width*W,(1-(ev.clientY-rc.top)/rc.height)*H]},xp=new Map();let lastPT='mouse';
+const cpos=ev=>{const rc=cv.getBoundingClientRect(),q=surfPt((ev.clientX-rc.left)/rc.width,1-(ev.clientY-rc.top)/rc.height);return[q[0]*W,q[1]*H]},xp=new Map();let lastPT='mouse';
 const addDrop=(ev,a)=>{const[x,y]=cpos(ev);drops.push({x,y,a});drops.length>8&&drops.shift()};
 function pm(e){if(xp.has(e.pointerId)){if(mouse.b==0&&e.timeStamp-xp.get(e.pointerId)>120){xp.set(e.pointerId,e.timeStamp);addDrop(e,.4)}return}
  const[x,y]=cpos(e);mouse.x=x;mouse.y=y;if(e.pointerType=='mouse')mouse.s=e.shiftKey;if(mouse.b==2)dab(mouse.s?255:0)}
@@ -1522,15 +1558,17 @@ function frame(t){
  {const L=CAM.on,fer=L?(CAM.dm==0||CAM.dm==2):VID.bm==8,cl=L?(CAM.dm==1||CAM.dm==2):VID.bm!=8,cb=VID.bm==8?7:VID.bm,va=e[56]*VID.a;U1('uVm',cl&&cb<6?va:0);U1('uVw',cl&&cb>=6?va:0);U1('uVf',KG.a);U1('uAf',AF.on?VID.a:0);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,AF.t[AF.c]);gl.activeTexture(gl.TEXTURE0);U1('uVi',fer?VID.a:0);U1('uKr',KG.rd);U1('uVR',VID.fR*(1+.45*AE.vp*AE.o[0]));gl.uniform2f(Lc(D,'uVp'),VID.fx,VID.fy);gl.uniform4f(Lc(D,'uAu'),AE.o[0],AE.o[1],AE.o[2],AE.k);U1('uAk',AE.kf)}U1('uVb',e[57]);U1('uVr',e[58]);U1('uVt',e[59]);U1('uVz',2**((e[61]-.5)*2));U1('uVa',VID.ar);U1('uVs',mode==0||mode==5?1:0);U1('uVbm',VID.bm==8?7:VID.bm);gl.uniform3f(Lc(D,'uVc'),e[9],e[10],e[11]);U1('uTm',tv);U1('uSx',Math.max(0,Math.min(1,sx)));U1('uGw',e[43]);U1('uRb',e[44]);U1('uGl',e[50]);U1('uBi',e[51]);U1('uDn',e[55]);U1('uCs',.8+4*e[4]);U1('uWd',.25+e[5]*1.5);U1('uRn',e[36]);gl.uniform4fv(Lc(D,'uVo'),VO);gl.uniform2f(Lc(D,'uWo'),wo[0],wo[1]);U1('uTc',tcl);U1('uWr',e[39]);U1('uSun',e[40]*6.2832);U1('uBk',e[34]);U1('uFe',e[35]);U1('uTl',e[32]);U1('uZm',e[31]);
  gl.uniform2f(Lc(D,'uT'),1/W,1/H);gl.uniform2f(Lc(D,'uKc'),e[24],e[25]);gl.uniform3f(Lc(D,'uC'),e[9],e[10],e[11]);
  const nq=editM?0:surf.length;
- if(nq)surf.forEach((sf,i)=>{UN[i]=sf.p.length;UT[i]=sf.t;sf.p.forEach((q,j)=>{UP[(i*12+j)*2]=q[0];UP[(i*12+j)*2+1]=q[1]});MH.set(mapM(sf),i*9);sf.lv=(sf.lv??1)+((sf.fd===0?0:1)-(sf.lv??1))*(1-Math.exp(-dt*3/ft));UA[i]=sf.en===0?0:sf.lv;UINV[i]=sf.inv?1:0});
+ if(nq)surf.forEach((sf,i)=>{UN[i]=sf.p.length;UT[i]=sf.t;sf.p.forEach((q,j)=>{UP[(i*12+j)*2]=q[0];UP[(i*12+j)*2+1]=q[1]});MH.set(surfM(sf),i*9);sf.lv=(sf.lv??1)+((sf.fd===0?0:1)-(sf.lv??1))*(1-Math.exp(-dt*3/ft));UA[i]=sf.en===0?0:sf.lv;UINV[i]=sf.inv?1:0});
  gl.uniform1i(Lc(D,'uNM'),nq);gl.uniform1fv(Lc(D,'uMn'),UN);gl.uniform1fv(Lc(D,'uMt'),UT);gl.uniform1fv(Lc(D,'uMa'),UA);gl.uniform1fv(Lc(D,'uMi'),UINV);gl.uniform2fv(Lc(D,'uMp'),UP);gl.uniformMatrix3fv(Lc(D,'uMh'),false,MH);
- U1('uTd',mode==5||mode==7?1:0);
+ U1('uTd',mode==5||mode==7?1:0);U1('uTp',tpOn);
  if(mode==3){gl.uniform2f(Lc(D,'uE'),e[0],e[1]);U1('uVe',Math.max(e[13],S.reduce((a,o)=>Math.max(a,o.env),0))*(1-p))}
+ if(edV&&edx&&ui.classList.contains('edit')&&++edF%2==0){const w=Math.min(cv.width,980),h=Math.min(cv.height,Math.round(w*cv.height/cv.width));gl.uniform1i(Lc(D,'uNM'),0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3);edx.drawImage(cv,0,cv.height-h,w,h,0,0,edc.width,edc.height);
+  gl.uniform1i(Lc(D,'uNM'),nq);gl.bindFramebuffer(gl.FRAMEBUFFER,fd?scF:null);gl.viewport(0,0,cv.width,cv.height)}
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(fd){if(xf<1)xf=Math.min(1,xf+dt/xd);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,snT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,scT);gl.uniform1f(Lc(pb,'uX'),xf);gl.uniform1f(Lc(pb,'uAA'),ua?1:0);gl.uniform2f(Lc(pb,'uPx'),1/cv.width,1/cv.height);gl.drawArrays(gl.TRIANGLES,0,3)}
  LV.b+=((LV.bk?1:0)-LV.b)*(1-Math.exp(-dt*7));if(LV.b>.995&&tv>300)clkZero();if(LV.b>.002){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pb);gl.enable(gl.BLEND);gl.blendColor(0,0,0,LV.b>.99?0:1-LV.b);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
  if(pw&&!pw.closed&&fc++%4==0)pctx.drawImage(cv,0,0,pv.width,pv.height);
- if(edx&&ui.classList.contains('edit')){const hh=Math.round(edc.width*cv.height/cv.width);if(edc.height!=hh){edc.height=hh;ed.querySelector('#edm').style.maxWidth=`calc(82vh * ${cv.width/cv.height})`;draw()}edx.drawImage(cv,0,0,edc.width,edc.height)}
+ if(edx&&ui.classList.contains('edit')){const hh=Math.round(edc.width*cv.height/cv.width);if(edc.height!=hh){edc.height=hh;ed.querySelector('#edm').style.maxWidth=`calc(82vh * ${cv.width/cv.height})`;draw()}if(!edV)edx.drawImage(cv,0,0,edc.width,edc.height)}
  const hz=f*T0*60;if(ui_){upA();const inT=`${Math.round(fp)} fps · ${hz.toFixed(hz<1?3:1)+' Hz · '}${MN[mode]} · ${bpm?bpm.toFixed(0)+' BPM':'– BPM'} · ${fast?'Fast':'Slow'}${p>0?' · PANIC '+(p*100|0)+'%':''}${LV.bk?' · BLACKOUT':''}${LV.lock?' · 🔒':''}`;if(inS_!==inT){inS_=inT;inEl.textContent=inT}}
  LV.n=0;
  }catch(err){LV.n++;if(LV.n==20)safeLook('Bildfehler');else if(LV.n==150)liveRestart('Bild lässt sich nicht retten');if(!frame.err){frame.err=1;console.error(err);msg('Render-Fehler: '+err.message)}}}
