@@ -1009,7 +1009,8 @@ AE.rt.forEach(r=>{const d=document.createElement('div');d.className='lfo sn';
  d.innerHTML=`<span class=snm>${r.n}</span><select><option value=-1>— Ziel —</option>${PR.map((q,i)=>DEAD.has(i)?'':`<option value=${i}>${q[0]}</option>`).join('')}</select><span></span><span>Tiefe</span><input type=range min=0 max=1 step=.001><span></span>`;
  cg.appendChild(d);const sd=d.children[1],rg=d.children[4],rv=d.children[5];sd.value=r.d;rg.value=r.a;
  const up=()=>{r.a=+rg.value;rv.textContent=Math.round(r.a*100)+'%';fill(rg)};up();sd.onchange=()=>{r.d=+sd.value;saveAE()};rg.oninput=()=>{up();saveAE()}});
-async function audToggle(){
+async function audToggle(){LV.wa=AE.on?0:1;try{return await audToggle_()}finally{LV.wa=0}}
+async function audToggle_(){
  if(AE.on){AE.on=0;try{AE.ac.close()}catch(x){}AE.ac=AE.an=AE.sink=AE.src=AE.from=null;audFree();aeB.classList.remove('on');return msg('Audio-Reaktion aus')}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Audio braucht HTTPS');
  let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const st=await audGet();await acGo(ac);
@@ -1110,7 +1111,9 @@ function kgToggle(){KG.on=KG.on?0:1;try{localStorage.rl42k=KG.on}catch(x){}windo
 const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'',lbl:'',show:1,dm:0,ki:0,lost:0,tF:0,tR:0};try{CAM.dev=localStorage.rl38c||'';CAM.lbl=localStorage.rl46c||'';CAM.ki=+(localStorage.rl43i||0);if(localStorage.rl42d!=null)CAM.dm=+localStorage.rl42d}catch(x){}
 {const el=CAM.el;el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);
  el.onloadeddata=()=>{CAM.ready=1;CAM.fresh=1};if('requestVideoFrameCallback' in el){const cb=()=>{CAM.fresh=1;CAM.tF=performance.now();el.requestVideoFrameCallback(cb)};el.requestVideoFrameCallback(cb)}}
-async function camStart(strict){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
+// Schon beim Einschalten merken (LV.wc/wa), nicht erst wenn das Gerät läuft: sonst fehlt es nach einem Absturz während des Starts.
+async function camStart(strict){LV.wc=1;try{return await camStart_(strict)}finally{LV.wc=0}}
+async function camStart_(strict){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
  const c={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};if(CAM.dev){const id=await findDev('videoinput',CAM.dev,CAM.lbl);if(id)CAM.dev=id;c.deviceId={exact:CAM.dev}}
  try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev||strict===1)return msg('Kamera: '+(er.message||er.name));liveWarn('📷 „'+(CAM.lbl||'Kamera')+'“ fehlt – nutze die Standard-Kamera');delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
  const el=CAM.el;el.srcObject=CAM.st;CAM.ready=0;CAM.on=1;CAM.show=1;try{await el.play()}catch(x){}
@@ -1552,7 +1555,7 @@ addEventListener('error',ev=>lvLog('Fehler: '+ev.message+' @'+ev.lineno));
 addEventListener('unhandledrejection',ev=>lvLog('Fehler: '+String(ev.reason&&ev.reason.message||ev.reason)));
 
 // ---- Zustand sichern / wiederherstellen ----
-function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,live:LV.live?1:0,bk:LV.bk,cam:CAM.on||LV.pe.cam,camS:LV.pe.cam?LV.pe.camS:CAM.show,aud:AE.on||LV.pe.aud,mic:SE.mic,rec:REC.want||LV.pe.rec,
+function liveState(){return{v:v.map(x=>+x.toFixed(4)),m:mode,f:fast?1:0,evo:evo?1:0,ed:editM?1:0,ns:noteSrc?1:0,pz:paused?1:0,pT,bpm:bpm&&+bpm.toFixed(2),lock:LV.lock,live:LV.live?1:0,bk:LV.bk,cam:CAM.on||LV.pe.cam||LV.wc?1:0,camS:LV.pe.cam?LV.pe.camS:CAM.on?CAM.show:LV.wc?1:0,aud:AE.on||LV.pe.aud||LV.wa?1:0,mic:SE.mic,rec:REC.want||LV.pe.rec,
  fs:fsEl()?1:0,hud:ui.classList.contains('h')?1:0,cp:curP,lfo:lfoUI.map((u,k)=>{const c=u.b.parentNode.children;return[LFOS[k].d,+c[2].value,+c[4].value,+c[7].value]})}}
 function saveLive(clean){if(LV.bye||LV.noSave||LV.gone||!LV.ready)return;const j=JSON.stringify(liveState()),n=Date.now();if(!clean&&j==LV.json&&n-LV.tS<10000)return;LV.json=j;LV.tS=n;try{localStorage[LVK]='{"t":'+n+',"clean":'+(clean?1:0)+',"o":'+j+'}'}catch(x){}}
 function applyLive(o,careful){if(MODES.includes(o.m)&&o.m!==mode)setMode(o.m,1);o.v.forEach((x,i)=>{if(i<PR.length&&isFinite(x)){setP(i,x);s[i]=x}});fast=o.f;evo=o.evo;editM=o.ed;noteSrc=o.ns;paused=o.pz;pT=o.pT;p=pT?1:0;if(o.bpm)bpm=o.bpm;zs=v[31];zvel=0;xf=1;
