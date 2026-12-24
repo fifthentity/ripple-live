@@ -719,14 +719,14 @@ void main(){int s=gl_VertexID%6;float i=float(gl_VertexID/6)*uNs,j=float(gl_Inst
  vec3 p0=pt(i,row,j),p1=pt(i+uNs,row,j);float zl=0.;vC=vec3(0.);vE=d;
  if(uZ.w>.5){float h=hs(row*1.31+i*.0173),h2=hs(i*.711+row*.0391),zz;vec3 c=mix(p0,p1,h),t0=p1-p0,w;zz=zo(c,h2);if(j>=uK||zz<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
   vec3 q=zd(c,zz*(.05+.42*uZ.y)*(.3+1.5*h2*h2),w);float tl=length(t0);vec3 D=mix(t0/max(tl,1e-5),normalize(w),smoothstep(.05,.45,zz));vec4 a=pr(q),b=pr(q+D*.02);if(a.w<.08||b.w<.08){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vec2 A=wv(a.xy/a.w),t=(b.xy/b.w-a.xy/a.w)/uPx;float L=length(t);t=L>1e-4?t/L:vec2(1.,0.);float ln=mix(max(L*tl/.02,1.5),(3.+7.*h*h)*uPs*clamp(2.4/a.w,.5,2.2)*clamp(L/(.02*uZo/a.w/uPx.y),.35,1.),smoothstep(0.,.4,zz)),wd=max(uLw*uPs*mix(1.,.8+.5*h2,zz),.9);
-  float ag=j/uK,al=clamp(1.6/a.w,.12,1.3)*(1.-smoothstep(.62,1.,ag)*uFa)*min(1.,uLw*uPs/.9)*uSt*min(1.,(j+uFr)*.7+.15)*mix(.16,1.,smoothstep(0.,.2,gr))*smoothstep(0.,.12,zz)*mix(min(1.,3.*uPs/max(L*tl/.02*.35/uNs,.001)),.25+1.5*h*h*h2,smoothstep(0.,.5,zz));if(uG.x>0.)al*=mix(1.-.4*uG.y,.7,uG.z);
+  vec2 A=wv(a.xy/a.w),t=(b.xy/b.w-a.xy/a.w)/uPx;float L=length(t);t=L>1e-4?t/L:vec2(1.,0.);float ln=mix(max(L*tl/.02,1.5),(4.+10.*h*h)*uPs*clamp(2.4/a.w,.45,1.8)*clamp(L/(.02*uZo/a.w/uPx.y),.35,1.),smoothstep(0.,.4,zz)),wd=max(uLw*uPs*mix(1.,.45+.3*h2,zz),mix(.9,.7,zz));
+  float ag=j/uK,al=clamp(1.6/a.w,.12,1.3)*(1.-smoothstep(.62,1.,ag)*uFa)*min(1.,uLw*uPs/.9)*uSt*min(1.,(j+uFr)*.7+.15)*mix(.16,1.,smoothstep(0.,.2,gr))*smoothstep(0.,.12,zz)*mix(min(1.,3.*uPs/max(L*tl/.02*.35/uNs,.001)),.45+2.4*h*h*h2,smoothstep(0.,.5,zz));if(uG.x>0.)al*=mix(1.-.4*uG.y,.7,uG.z);
   vC=vec3(1.,ag*mix(1.,.55,zz),i/288.)*al;gl_Position=vec4(A+(t*ln*(e*2.-1.)*.5+vec2(-t.y,t.x)*wd*d)*uPx+uCe,0.,1.);return;}
  if(uZ.x>0.){vec3 w;float k=.3+.4*hs(row+5.);zl=zo(p0,.5);p0=zd(p0,zl*(.05+.42*uZ.y)*k,w);p1=zd(p1,zo(p1,.5)*(.05+.42*uZ.y)*k,w);}
  vec4 a=pr(p0),b=pr(p1);if(uFl>0.){vec3 w=pt(i+e*uNs,row,j);w.y=min(w.y-.012,mix(w.y-.012,-1.2,step(d,0.)))-uZ.x*1.6;vec4 g=pr(w);float n=.6/max(g.w,.61);gl_Position=mod(row,3.)>.5||g.w<.62?vec4(2.,2.,2.,1.):vec4(g.xy/g.w+uCe,1.-2.*n,1.);return;}if(j>=uK||a.w<.05||b.w<.05){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec2 A=wv(a.xy/a.w),B=wv(b.xy/b.w),t=(B-A)/uPx;float L=length(t);t=L>1e-4?t/L:vec2(1.,0.);vec2 n=vec2(-t.y,t.x)*uPx*max(uLw*uPs,.9);
  float ag=j/uK,al=clamp(1.6/a.w,.12,1.3)*(1.-smoothstep(.62,1.,ag)*uFa)*min(1.,3.*uPs/max(L*.35/uNs,.001))*min(1.,uLw*uPs/.9)*uSt*min(1.,(j+uFr)*.7+.15)*mix(.22,1.,smoothstep(0.,.16,gr));
- if(uG.x>0.)al*=mix(1.-.5*uG.y,mod(row,3.)>.5?0.:1.7,smoothstep(.2,1.,uG.z));if(uZ.x>0.)al*=1.-smoothstep(0.,.45,zl)*(hs(row+13.)>.9?.45:1.);vC=vec3(1.,ag,i/288.)*al;gl_Position=vec4(mix(A,B,e)+n*d+uCe,uG.z>0.?1.-1.2/max(mix(a.w,b.w,e),.61):0.,1.);}`,
+ if(uG.x>0.)al*=mix(1.-.5*uG.y,mod(row,3.)>.5?0.:1.7,smoothstep(.2,1.,uG.z));if(uZ.x>0.)al*=1.-smoothstep(0.,.45,zl)*(hs(row+13.)>.9?.15:1.);vC=vec3(1.,ag,i/288.)*al;gl_Position=vec4(mix(A,B,e)+n*d+uCe,uG.z>0.?1.-1.2/max(mix(a.w,b.w,e),.61):0.,1.);}`,
 FS_KL=`#version 300 es
 precision highp float;in vec3 vC;in float vE;out vec4 o;void main(){o=vec4(vC*(1.-vE*vE),1.);}`,
 // Farbe der Skulptur: neu = hell, alt = Grundfarbe; Farbspiel färbt nach Tonhöhe. Schwarz bleibt exakt schwarz.
@@ -3703,7 +3703,7 @@ cv.onpointerdown=e=>{stGriff();lastPT=e.pointerType;cv.setPointerCapture(e.point
  mouse.id=e.pointerId;if(e.pointerType=='mouse')mouse.b=e.button;else{mouse.b=tTool>=2?2:0;mouse.s=tTool==1||tTool==3}pm(e)};
 cv.onpointermove=pm;cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===mouse.id){mouse.b=-1;mouse.id=null}xp.delete(e.pointerId)};
 cv.onwheel=e=>setBw(bw+(e.deltaY<0?2:-2));
-let nt;onmousemove=()=>{document.body.classList.remove('nc');clearTimeout(nt);nt=setTimeout(()=>document.body.classList.add('nc'),TOUCH||LV.live?3500:1500)};addEventListener('pointerdown',()=>onmousemove());
+let nt;onmousemove=()=>{document.body.classList.remove('nc');clearTimeout(nt);nt=setTimeout(()=>document.body.classList.add('nc'),LV.live?9000:TOUCH?3500:1500)};addEventListener('pointerdown',()=>onmousemove());
 const FXK='qrigyzjn';
 onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key&&e.key.toLowerCase()=='k'){e.preventDefault();return findOn()}if((e.metaKey||e.ctrlKey)&&!e.altKey&&/^[so]$/i.test(e.key||'')&&!(e.shiftKey&&/o/i.test(e.key))){e.preventDefault();if(!e.repeat)pjCmd(/o/i.test(e.key)?'open':e.shiftKey?'as':'save');return}if(e.key=='Escape'&&ctxE){e.preventDefault();return ctxX()}if(STR.on){if(e.key=='Escape')STR.ab=1;e.preventDefault();return}if(e.key=='Enter'){const d=(pw&&!pw.closed?pw.document:document).querySelector('.dlg button.on');if(d){if(e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)d.click()}return}}const tx_=e.target,ed_=tx_.tagName=='TEXTAREA'||(tx_.tagName=='INPUT'&&tx_.type=='text');if(ed_){if(e.key=='Escape'||(e.key=='Enter'&&tx_.tagName=='INPUT'))tx_.blur();return}if(tx_.tagName=='INPUT')tx_.blur();
  if(e.shiftKey&&/^Digit[1-8]$/.test(e.code||'')&&!e.repeat){e.preventDefault();return goScene(scAt(+e.code[5]-1))}if(edKeys(e))return;if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k==' ')e.preventDefault();if(e.repeat)return;if(LV.lock&&(k=='c'||k=='x'))return lockMsg();
@@ -4097,8 +4097,8 @@ for(let i=0;i<TKN;i++)tkTile(i,lq('.tkl'));tkUI();setInterval(tkProg,66);
 function holdBtn(b,fn){let t=0,t0=0,d=0;const go=()=>{clearTimeout(t);if(!d){d=1;fn()}};b.addEventListener('pointerdown',ev=>{d=0;t0=ev.timeStamp;try{b.setPointerCapture(ev.pointerId)}catch(x){}t=setTimeout(go,900)});b.addEventListener('pointercancel',()=>clearTimeout(t));b.addEventListener('pointerup',ev=>{clearTimeout(t);if(ev.timeStamp-t0>850)go();else if(!d)msg('Zum Beenden 1 s halten')})}
 holdBtn(lq('[data-a=end]'),()=>setLive(0));
 lvp.addEventListener('click',ev=>{const q=ev.target.closest('button');if(q)q.blur()});lvp.addEventListener('pointerdown',ev=>{if(ev.target.closest('.f'))lvMerk()},true);
-// Mit H ausgeblendet? Der erste Klick irgendwo holt die Tasten zurück und malt nichts ins Bild
-addEventListener('pointerdown',ev=>{if(LV.live&&lvp.classList.contains('off')){lvp.classList.remove('off');ev.stopPropagation();ev.preventDefault();onmousemove()}},true);lvp.addEventListener('change',ev=>ev.target.blur());lvp.addEventListener('pointermove',()=>onmousemove());
+// Ausgeblendet, von Hand mit H oder von selbst? Der erste Griff dorthin holt die Tasten nur zurück: Er malt nichts ins Bild und löst nichts aus
+addEventListener('pointerdown',ev=>{const o=lvp.classList.contains('off'),r=LV.live&&!o&&lvp.ownerDocument==document&&document.body.classList.contains('nc')&&!lvp.matches(':hover')&&lvp.getBoundingClientRect();if(LV.live&&(o||r&&ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom)){lvp.classList.remove('off');ev.stopPropagation();ev.preventDefault();onmousemove()}},true);lvp.addEventListener('change',ev=>ev.target.blur());lvp.addEventListener('pointermove',()=>onmousemove());
 // ---- An / aus, im Hauptfenster oder im Interface-Fenster ----
 function lvPlace(){const w=pw&&!pw.closed?pw:null;(w?w.document:document).body.appendChild(lvp);document.body.classList.toggle('live',!!LV.live&&!w);if(w)w.document.body.classList.toggle('live',!!LV.live);
  if(LV.live&&w)lq('.lpv').appendChild(pv);else if(pv.parentNode!=stg)stg.insertBefore(pv,deck.parentNode==stg?deck:null)}
