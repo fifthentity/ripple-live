@@ -36,7 +36,8 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Kla
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler |
 | `reaktion` | Audio- und Sensor-Reaktion |
-| `video` | Mischung und Einstellungen für Video und Kamera |
+| `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
+| `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile |
 | `controller` | MIDI-Zuordnung und eigene Belegung der Controller |
 | `parameter` | alle Reglernamen, zum Nachschlagen |
 | `medien` | Liste der Bilder und Clips |
@@ -68,9 +69,22 @@ Fehlt das Feld, sind alle Modi an.
 - `regler` haben Namen statt Nummern und gehen von 0 bis 1. Fehlt einer, gilt sein Werkswert. Werte außerhalb werden begrenzt.
 - `mischung` ist die zweite Seite des Crossfaders, `anteil` ihre Stärke. Nur bei gemischten Szenen.
 - `clip` ist die Kennung des Clips (Medium der Art `quelle`), der mit der Szene erscheint, `einblenden` die Art: `landschaft`, `wasser`, `wolke`, `tropfen`, `mischen`, `screen`, `overlay`, `differenz`, `hell-key` oder `dunkel-key`. Beides ist optional: Ohne Angabe läuft der Clip weiter, der gerade zu sehen ist.
+- `stil` und `tiefe` gehören zum Clip und sind optional: `"stil": "neon"`, `"tiefe": { "himmel": 0.4, "nebel": 0.2, "lichtwelle": 0, "traum": 0.9 }`.
+  Mitgelieferte Stile: `neon`, `oel`, `tiefsee`, `mond`, `abend`, `welle`, `sterne`, `kandinsky`. Was die KI aus einem Clip berechnet, steht nicht in der Datei: Jeder Rechner macht das einmal selbst.
 - Optional: `schnell`, `lfo`, `mapping` mit `mappingSchalter` (wenn die Szene ihr eigenes Mapping mitbringt), `bild`.
 
 `start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).
+
+### Bewegungen
+
+```json
+"bewegungen": { "l": 8, "T": [ { "n": "Freq", "len": 8, "lp": 1, "s": 0.25, "P": { "0": [0, 0.4, 4, 0.9, 8, 0.4] }, "E": [[4, "drop", 1]] }, null ] }
+```
+
+- `T` hat acht Plätze, leere sind `null`. `l` ist die gewählte Länge für neue Aufnahmen in Schlägen, `0` heißt frei.
+- `len` ist die Länge in Schlägen, `lp` sagt, ob die Bewegung wiederholt wird (`1`) oder einmal läuft (`0`). `s` ist der Schlag, auf dem der erste Handgriff lag.
+- `P` enthält je Regler eine Kurve aus Schlag und Wert im Wechsel. Der Schlüssel ist die Stelle des Reglers in `parameter`, gezählt ab 0; dazu kommen `aa` (Audio), `fa` (Effekt-Stärke), `fl` (Filter) und `gr` (Groove).
+- `E` enthält Auslöser als `[Schlag, Name, Stärke]`. Ein `-` vor dem Namen heißt loslassen.
 
 ### Ein Medium
 

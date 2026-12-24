@@ -1,12 +1,10 @@
-Deine Videos werden Teil der Welt, und die Vorschau läuft immer
+Tiefe & Traum: Deine Flüge werden zur Landschaft, in der die Visuals leben
 
-- Behoben: Clips bleiben am Ende nicht mehr stehen. Steht doch einer, schiebt die App ihn selbst wieder an
-- Behoben: Takt und Kicks bleiben genau, auch wenn das Bild gerade schwer rechnet
-- Behoben: Die Vorschau im Kontrollfenster läuft jetzt immer, auch wenn das Kontrollfenster das Hauptfenster verdeckt, im Live-Modus und nach dem erneuten Öffnen
-- Neu: Clips als Bilder unter Quellen. Antippen blendet weich hinüber, neue Clips kommen dazu statt die alten zu ersetzen
-- Neu: „Landschaft“, gemacht für Drohnenaufnahmen. Wellen, Licht und Höhenlinien laufen über das Gelände
-- Neu: Schleifen ohne Ruck. Anfang und Ende eines Clips fließen ineinander
-- Neu: Flache Aufnahmen (D-Log) bekommen Kontrast und Farbe zurück
-- Szenen merken sich ihren Clip, auch in der Projektdatei
-- 4K-Clips brauchen deutlich weniger Leistung
-- Live-Check nennt den Grund, wenn der Mac die Bildrate bremst: Energiesparmodus, Hitze oder ein Bildschirm mit 30 Hz
+- Neu: „Himmel“. Die App misst, was in deinem Clip nah und was fern ist, und lässt die Visuals hinter Bäumen und Bergen aufgehen
+- Neu: „Nebel“ zieht durch die Täler, die nahen Baumkronen bleiben frei
+- Neu: „Lichtwelle“ läuft auf jeden Schlag über das Gelände bis zum Horizont
+- Neu: „Traum“ malt deinen Clip in einem Stil neu und lässt die Bilder ineinanderfließen. Acht Stile, dazu eigene: aus einem Bild oder aus dem, was gerade zu sehen ist
+- Neu: Bewegungen. Regler und Effekte live mitschneiden, sie wiederholen sich im Takt. Acht Plätze, auch in der Projektdatei
+- Alles rechnet auf deinem Mac, ohne Internet. Im Live-Modus ruht die KI, dann laufen nur fertige Bilder
+- Clips einmal vorher vorbereiten: Quellen → Tiefe & Traum → „Alle Clips vorbereiten“
+- Video-Aufnahme liegt jetzt ganz unten im Setup, die Live-Seite gehört den Bewegungen
