@@ -50,7 +50,7 @@ jobs:
           done
           ls -la
           # Kleine Übersicht direkt ins Log (Base64), damit das Ergebnis ohne Download prüfbar ist.
-          i=0; for f in modus-5 modus-0 modus-4 modus-7 kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
+          i=0; for f in modus-5 modus-0 modus-4 flaechen kamera-0 kamera-3 vollbild nach-dauerlauf nach-absturz; do
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
@@ -91,12 +91,16 @@ jobs:
           codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Identifier|Signature|Format" || true
           plutil -p "$APP/Contents/Info.plist" | grep -E "NSCamera|NSMicrophone|CFBundleName|LSMinimumSystemVersion"
           lipo -archs "$APP/Contents/MacOS/ripple-live"
-          F=$(ls "$B"/dmg/*.dmg | head -1)
+          # Datei immer mit Version benennen: Ripple-Live-0.49.0.dmg
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          F="$B/dmg/Ripple-Live-$V.dmg"
+          mv "$(ls "$B"/dmg/*.dmg | head -1)" "$F"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "file=$F" >> "$GITHUB_OUTPUT"
           ls -la "$B"/dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: Ripple-Live-macOS
+          name: Ripple-Live-${{ steps.dmg.outputs.version }}
           path: ${{ steps.dmg.outputs.file }}
           if-no-files-found: error
       - name: Release (nur bei Tag desktop-v*)

@@ -74,6 +74,11 @@
       const r = { bpm: +AE.bpm.toFixed(1), kicks: k, bassMin: +mn.toFixed(2), bassMax: +mx.toFixed(2) }; await audToggle(); ac.close(); if (Math.abs(r.bpm - 130) > 2) throw new Error('Tempo falsch ' + JSON.stringify(r)); return r; });
     await step('schnitt', async () => { LV.cutMs = 5000; await recStart(); const a = REC.name; for (let i = 0; i < 120 && (REC.name === a || !REC.on); i++) await wait(100); const b = REC.name; LV.cutMs = 36e5; await wait(2500); recStop(); for (let i = 0; i < 80 && REC.on; i++) await wait(100);
       if (a === b) throw new Error('keine neue Datei'); return { a, b, gestoppt: !REC.on }; });
+    // Flächen: Fenster = Ausschnitt des Gesamtbildes, Bild-Ansicht des Editors zeigt das ganze Bild.
+    await step('flaechen', async () => { const alt = JSON.stringify(surf), al = editM; surf = [{ t: 0, p: [[.1, .2], [.4, .2], [.4, .8], [.1, .8]] }, { t: 0, p: [[.6, .3], [.9, .35], [.9, .75], [.6, .7]], c: [.1, .1, .4, .5] }]; editM = 0; openEd(); tpOn = 1; edV = 1; draw(); await wait(1500);
+      const hell = (c, x0, x1) => { const k = document.createElement('canvas'); k.width = 200; k.height = 100; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 200, 100); const d = g.getImageData(x0, 40, x1 - x0, 20).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return Math.round(s / d.length * 4 / 3); };
+      const w = await new Promise(r => requestAnimationFrame(() => r({ flaeche: hell(cv, 30, 70), luecke: hell(cv, 90, 110), ausschnitt: hell(cv, 130, 170) }))), b = { links: hell(edc, 30, 70), mitte: hell(edc, 90, 110) }; await shot('flaechen.png'); closeEd(); surf = JSON.parse(alt); editM = al; saveS();
+      if (w.flaeche < 20 || w.ausschnitt < 20 || w.luecke > 3 || b.mitte < 20) throw new Error('Zuordnung falsch ' + JSON.stringify({ w, b })); return { w, b }; });
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');
