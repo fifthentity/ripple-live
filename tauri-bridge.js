@@ -99,7 +99,8 @@
   // Die Web-App schreibt jede Sekunde ein Stück über einen Worker; hier geht jedes Stück sofort auf die Platte.
   const NativeWorker = window.Worker;
   window.Worker = function (url, opt) {
-    if (!(typeof url === 'string' && url.startsWith('blob:'))) return new NativeWorker(url, opt);
+    // Nur den Aufnahme-Teil ersetzen. Alles andere (KI für Tiefe und Traum) braucht einen echten Worker.
+    if (!(opt && opt.name === 'aufnahme')) return new NativeWorker(url, opt);
     let chain = Promise.resolve(); // strikt nacheinander: vertauschte Stücke würden die Datei zerstören
     const w = {
       onmessage: null, onerror: null, terminate() {}, addEventListener() {}, removeEventListener() {},

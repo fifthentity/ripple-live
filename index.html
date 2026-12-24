@@ -3224,7 +3224,7 @@ const recWk=(()=>{try{return new Worker(URL.createObjectURL(new Blob([`const H={
  if(m.t=='open'){const d=await navigator.storage.getDirectory();const f=await d.getFileHandle(m.n,{create:true});H[m.n]=await f.createSyncAccessHandle();H[m.n].truncate(0)}
  else if(m.t=='w'){const h=H[m.n];h.write(new Uint8Array(m.b),{at:h.getSize()});h.flush()}
  else if(m.t=='close'){const h=H[m.n];if(h){h.flush();h.close();delete H[m.n]}}
- postMessage({id:m.id,ok:1})}catch(er){postMessage({id:m.id,err:String(er&&er.message||er)})}}`],{type:'text/javascript'})))}catch(x){return null}})();
+ postMessage({id:m.id,ok:1})}catch(er){postMessage({id:m.id,err:String(er&&er.message||er)})}}`],{type:'text/javascript'})),{name:'aufnahme'})}catch(x){return null}})();
 let recId=0;const recP={};if(recWk)recWk.onmessage=e=>{const r=recP[e.data.id];if(r){delete recP[e.data.id];e.data.err?r[1](new Error(e.data.err)):r[0]()}};
 const recCall=(m,tr)=>new Promise((a,b)=>{if(!recWk)return b(new Error('Kein Speicher-Worker'));m.id=++recId;recP[m.id]=[a,b];recWk.postMessage(m,tr||[])});
 const REC={on:0,mr:null,name:'',t0:0,bytes:0,q:Promise.resolve(),iv:0,mime:'',want:0,busy:0,pend:0,bad:0,re:[]};
