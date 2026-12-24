@@ -57,7 +57,7 @@ summary.g{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px
 .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:30px;padding:5px 10px}.tg::after{content:"";flex:none;width:28px;height:16px;border-radius:9px;background:radial-gradient(circle at 8px 8px,#aeb7c8 5.5px,transparent 6px),rgba(255,255,255,.14);transition:background .15s}.tg.on{background:var(--c1);color:inherit}.tg.on::after{background:radial-gradient(circle at 20px 8px,#fff 5.5px,transparent 6px),var(--a)}
 /* Pads */
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 3px;font-size:10.5px;overflow:hidden;border-radius:10px;touch-action:none}.pd span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd .i{width:20px;height:20px}
-.pd.act{background:color-mix(in srgb,var(--a) 24%,transparent);border-color:var(--a);color:#fff}.pd.hit::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px;border-radius:50%;border:2px solid var(--a);animation:rip .5s ease-out forwards}@keyframes rip{to{transform:scale(14);opacity:0}}
+.pd.act{background:var(--c3,#ffffff22);background:color-mix(in srgb,var(--a) 24%,transparent);border-color:var(--a);color:#fff}.pd.hit::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px;border-radius:50%;border:2px solid var(--a);animation:rip .5s ease-out forwards}@keyframes rip{to{transform:scale(14);opacity:0}}
 .pd kbd{position:absolute;right:5px;top:3px;font:600 9px system-ui;color:var(--mu);opacity:.8}.pd[data-k=panic].act{background:#a51f31;border-color:var(--er);animation:bl2 .8s infinite alternate}@keyframes bl2{to{background:#5c121d}}.pd[data-k=black].act{background:#fff;color:#000}
 .pd.fx.act{background:#fff;border-color:#fff;color:#000}.pd.fx.act kbd{color:#0008}
 /* Szenen */
@@ -1116,7 +1116,7 @@ function ask(t,yes='Ja'){return new Promise(r=>{const D=ui.ownerDocument,d=D.cre
 // Grundgerüst
 ui.innerHTML=`<div id=hd><div class=ttl>RIPPLE <b>LIVE</b></div><div id=clk title="Taktuhr: 4 Schläge"><i></i><i></i><i></i><i></i><button id=bpm title="Tap-Tempo (T): im Takt antippen. Der erste Tap ist die Eins.">–<small>BPM</small></button><button id=one class=ib title="Jetzt ist die Eins">1</button></div><div class="hudo rw" style="gap:6px"><button id=wb class="ib kbo" title="Interface in eigenes Fenster (W)">${ico('win')}</button><button id=hx class=ib title="Ausblenden (H)">${ico('x')}</button></div><div id=mst></div></div><div id=nav></div><div id=pgs></div><div id=stg><canvas id=pv width=960 height=540 title="Vorschau: hier malen wirkt wie auf dem Bild"></canvas></div><div id=ft><span id=st></span><span id=in></span></div>`;
 const uq=x=>ui.querySelector(x),stEl=uq('#st'),inEl=uq('#in'),pv=uq('#pv'),stg=uq('#stg'),mb=[],PG={},navB={};
-const msg=t=>{stEl.textContent=t;stEl.title=t;stEl.classList.toggle('w',/⚠|🛡/.test(t))};
+const msg=t=>{stEl.textContent=t;stEl.title=t;stEl.classList.toggle('w',/⚠/.test(t))};
 [['live','Live','bolt'],['look','Look','look'],['map','Mapping','map'],['src','Quellen','film'],['mod','Reaktion','mod'],['set','Setup','gear']].forEach(([k,n,ic])=>{const b=navB[k]=el('button','',ico(ic)+n,uq('#nav'));b.dataset.p=k;b.onclick=()=>showPg(k);if(k!='map')PG[k]=el('div','pg',null,uq('#pgs'))});
 {const b=navB.lrn=el('button','mio',ico('midi')+'Learn',null);b.title='MIDI-Learn: Regler, Pad oder Szene anklicken, dann am Controller bewegen';b.onclick=()=>setLrn(!lrn);uq('#nav').append(el('div','sp'),b)}
 let pgK='live';function showPg(k){if(k=='map')return openEd();if(ui.classList.contains('edit'))closeEd();pgK=k;for(const q in PG)PG[q].classList.toggle('on',q==k);navUp();try{localStorage.rl51p=k}catch(x){}}
@@ -1187,7 +1187,7 @@ function pad(k,par,c='',lab){const[n,ic,kb]=PADS[k],b=el('button','pd '+(k.slice
  if(HOLD(k)){b.onpointerdown=ev=>{if(lrn||ev.button>0)return;try{b.setPointerCapture(ev.pointerId)}catch(x){}fire(k)};b.onpointerup=b.onpointercancel=()=>unfire(k);b.oncontextmenu=ev=>ev.preventDefault()}
  else{b.style.touchAction='manipulation';let d=0;b.onpointerdown=ev=>{if(lrn||ev.button>0||ev.pointerType!='mouse')return;d=1;fire(k)};b.onclick=()=>{if(d){d=0;return}if(!lrn)fire(k)}}return b}
 function flash(k){(goB[k]||[]).forEach(g=>{g.classList.remove('hit');void g.offsetWidth;g.classList.add('hit')})}
-const rcl=[];function rollDice(){const now=performance.now();while(rcl.length&&now-rcl[0]>3000)rcl.shift();rcl.push(now);if(rcl.length>=6){rcl.length=0;msg('Der Würfel tropft … 💧');for(let i=0;i<6;i++)setTimeout(()=>fire('drop',.4+.4*Math.random()),i*220)}}
+const rcl=[];function rollDice(){const now=performance.now();while(rcl.length&&now-rcl[0]>3000)rcl.shift();rcl.push(now);if(rcl.length>=6){rcl.length=0;msg('Der Würfel tropft …');for(let i=0;i<6;i++)setTimeout(()=>fire('drop',.4+.4*Math.random()),i*220)}}
 const upT={};function upA(){colU();const m={panic:pT,black:LV.bk,mode:fast,notes:noteSrc,mask:!editM&&surf.some(q=>!q.o),obj:OB.on&&surf.some(q=>q.o),evo,stasis:sx>.05,chain:RS.on,vcam:camUp(),aud:AE.on,orb:KG.on};FXN.forEach((_,i)=>m['fx'+i]=FX.h[i]||FX.l[i]);for(const k in m)if(goB[k])goB[k].forEach(b=>b.classList.toggle('act',!!m[k]));
  const T={mode:fast?'Fast':'Slow',stasis:Math.abs(sx)>.02?(sx>0?'Stasis '+Math.round(Math.min(1,sx)*100)+'%':'Boost '+Math.round(-sx*100)+'%'):'Stasis',vcam:camUp()?'Kamera an':'Kamera'};for(const k in T)if(upT[k]!==T[k]&&goB[k]){upT[k]=T[k];goB[k].forEach(b=>b.querySelector('span').textContent=T[k])}
  const b=bpmNow();if(upT.b!==b){upT.b=b;uq('#bpm').firstChild.nodeValue=b?Math.round(b):'–'}pzB.set(paused)}
@@ -1311,7 +1311,7 @@ function snap(){const j=surfJ();if(undoSt.length&&undoSt[undoSt.length-1]===j)re
 const undoTo=j=>{const o=new Map(surf.map(x=>[x.id,x.lv]));surf=cleanS(JSON.parse(j));surf.forEach(x=>x.lv=o.get(x.id)??1);selM=selH=-1;selS=Math.min(selS,surf.length-1);saveS();draw()};
 function undoS(){while(undoSt.length&&undoSt[undoSt.length-1]===surfJ())undoSt.pop();if(!undoSt.length)return msg('Nichts zum Rückgängigmachen');redoSt.push(surfJ());undoTo(undoSt.pop());msg('Rückgängig')}
 function redoS(){if(!redoSt.length)return msg('Nichts zum Wiederholen');undoSt.push(surfJ());undoTo(redoSt.pop());msg('Wiederholt')}
-const noSel=()=>msg('Erst eine Fläche oder ein Objekt wählen'),lkM=()=>msg('🔒 Ist gesperrt – Schloss in der Ebenenliste löst');
+const noSel=()=>msg('Erst eine Fläche oder ein Objekt wählen'),lkM=()=>msg('Ist gesperrt – Schloss in der Ebenenliste löst');
 function copyS(){if(!surf[selS])return noSel();clipS=JSON.stringify(surf[selS]);msg('Kopiert')}
 function delS(){const s=surf[selS];if(!s)return noSel();if(s.lk)return lkM();snap();surf.splice(selS,1);selS=-1;selM=selH=-1;saveS();draw();msg('Gelöscht – ⌘Z holt es zurück')}
 function cutS(){copyS();delS()}
@@ -1340,7 +1340,7 @@ function shpSvg(s,w,h,cls){const mz=s.m&&warpF(s),P=s.p.map(q=>[q[0]*w,(1-q[1])*
 function draw(q){if(!edx)return;const w=edc.width,h=edc.height;eds.setAttribute('viewBox',`0 0 ${w} ${h}`);eds.style.cssText='left:0;top:0;width:100%;height:100%';
  let o=`<rect x=0 y=0 width=${w} height=${h} fill=none stroke="#fff3" vector-effect="non-scaling-stroke"/>`;if(edV)o+=drawIn(w,h);else{for(let i=surf.length-1;i>=0;i--)if(i!=selS)o+=edG(i,w,h);if(surf[selS])o+=edG(selS,w,h)+rotSvg();o+=gdL.map(([a,x])=>a?`<line class=gd x1=0 x2=${w} y1=${(1-x)*h} y2=${(1-x)*h} />`:`<line class=gd y1=0 y2=${h} x1=${x*w} x2=${x*w} />`).join('')}
  eds.innerHTML=o;wallDraw();if(q)return;layDraw();insp();toolUp()}
-function edG(i,w,h){const s=surf[i],sel=i==selS,P=s.p;return `<g class="${sel?'sl':''}" style="color:${sel?'var(--a)':'#fff'};opacity:${vis(s)?sel?1:.75:.3}">${shpSvg(s,w,h,'bd'+(s.inv?' inv':''))}${sel&&s.m?meshSvg(s,warpF(s),w,h):''}${sel?P.map((q,j)=>`<circle class="hd${j==selH?' sel':''}" cx=${q[0]*w} cy=${(1-q[1])*h} r=${7*HR} />`).join(''):''}${sel||surf.length<9?`<text x=${Math.min(...P.map(q=>q[0]))*w+6*HR} y=${(1-Math.max(...P.map(q=>q[1])))*h-8*HR} font-size=${12*HR}>${esc(sName(s,i))}${s.lk?' 🔒':''}</text>`:''}</g>`}
+function edG(i,w,h){const s=surf[i],sel=i==selS,P=s.p;return `<g class="${sel?'sl':''}" style="color:${sel?'var(--a)':'#fff'};opacity:${vis(s)?sel?1:.75:.3}">${shpSvg(s,w,h,'bd'+(s.inv?' inv':''))}${sel&&s.m?meshSvg(s,warpF(s),w,h):''}${sel?P.map((q,j)=>`<circle class="hd${j==selH?' sel':''}" cx=${q[0]*w} cy=${(1-q[1])*h} r=${7*HR} />`).join(''):''}${sel||surf.length<9?`<text x=${Math.min(...P.map(q=>q[0]))*w+6*HR} y=${(1-Math.max(...P.map(q=>q[1])))*h-8*HR} font-size=${12*HR}>${esc(sName(s,i))}${s.lk?' (fest)':''}</text>`:''}</g>`}
 // Umriss direkt auf der Wand (nur im Hauptfenster), damit man beim Ausrichten nicht zum Laptop schauen muss
 const wallE=document.createElementNS('http://www.w3.org/2000/svg','svg');wallE.id='wall';document.body.appendChild(wallE);
 function wallDraw(){const on=edWl&&ui.classList.contains('edit')&&pw&&!pw.closed;wallE.style.display=on?'block':'none';if(!on)return;const w=1000,h=1000*cv.height/cv.width,s=surf[selS];wallE.setAttribute('viewBox',`0 0 ${w} ${h}`);wallE.style.width=cv.style.width;wallE.style.height=cv.style.height;wallE.innerHTML=surf.map((q,i)=>q!==s&&q.en!==0?shpSvg(q,w,h,'g'):'').join('')+(s?shpSvg(s,w,h,''):'')}
@@ -1591,7 +1591,7 @@ const rsPts=s=>{const F=warpF(s);if(!F)return null;const P=[[.5,.5],[.5,-.07],[1
 function rsWave(s,a){const P=rsPts(s);if(!P)return;const L=RS.wall?P.slice(1):P.slice(0,1);L.forEach(p=>{const[x,y]=toSim(p[0],p[1]);drops.push({x:x*W,y:y*H,a:a/Math.sqrt(L.length)})});while(drops.length>16)drops.shift()}
 // Objekt öffnet sich → sendet eine Welle (eigener Regler „Sendet Wellen“ oder Kettenreaktion)
 function rsOpen(s,o,q,t){const a=Math.max(o.se||0,RS.on?.55:0);if(a<.02)return;if(t-(q.em||0)<350)return;q.em=t;q.wl=Math.max(q.wl,t+900);rsWave(s,a*(1+RS.str)*1.1)}
-function rsToggle(){RS.on=RS.on?0:1;if(RS.on){if(nObj()&&!OB.on)OB.on=1;for(const q of OB.st.values()){q.wv=0;q.wl=0}const[x,y]=[.5,.5];setTimeout(()=>RS.on&&dropAt(x,y,1),60)}msg(RS.on?nObj()||nImg()?'Kettenreaktion: jede Welle löst Objekte aus, jedes Objekt sendet eine Welle':'Kettenreaktion an – dazu erst Objekte unter „Mapping“ anlegen':'Kettenreaktion aus')}
+function rsToggle(){RS.on=RS.on?0:1;if(RS.on){if(nObj()&&!OB.on)OB.on=1;for(const q of OB.st.values()){q.wv=0;q.wl=0}setTimeout(()=>{if(!RS.on)return;const s=OB.L[0]||OB.R[0];s?rsWave(s,1):dropAt(.5,.5,1)},120)}msg(RS.on?nObj()||nImg()?'Kettenreaktion: jede Welle löst Objekte aus, jedes Objekt sendet eine Welle':'Kettenreaktion an – dazu erst Objekte unter „Mapping“ anlegen':'Kettenreaktion aus')}
 const RSN=48,FS_RS=`#version 300 es
 precision highp float;uniform sampler2D uWv;uniform vec2 uPs[240];out vec4 o;
 void main(){int i=int(gl_FragCoord.x);float a=0.,b=0.;for(int k=0;k<5;k++){vec2 s=texture(uWv,uPs[i*5+k]).xy;if(k==0)b=abs(s.x);else a=max(a,abs(s.x));}o=vec4(a,b,0.,1.);}`,rsU=new Float32Array(480),rsO=new Float32Array(RSN*4);let pRS=null;
@@ -1695,13 +1695,14 @@ const STY={0:[['Mensch',{}],['Dämon',{h:.02,q:[.65,.35,0,.95,.12,.8,.62,.6],s:[
 function styO(o,p){const K=['h','u','sa','b','bg','ct','bl'];for(const k of K)o[k]=p[k]??(k=='bg'?oBg(o.k):ON.find(x=>x[0]==k)?.[4]??ON.find(x=>x[0]==k)?.[3]??0);o.q=dQ(o.k).map((d,i)=>p.q&&p.q[i]!=null?p.q[i]:d);o.s=dS(o.k).map((d,i)=>p.s&&p.s[i]!=null?p.s[i]:d)}
 function rndO(o){const r=Math.random;o.q=o.q.map(()=>+r().toFixed(3));o.s=dS(o.k).map((_,i)=>Math.random()*OT[o.k].s[i][1].length|0);o.h=r()<.35?0:+r().toFixed(3);o.u=+(.1+.7*r()*r()).toFixed(3)}
 // Vorlagen: fertige Aufbauten, die man nur noch an die Wand ziehen muss
-const TA=()=>cv.width<cv.height?.6:1,tO=(k,x,y,h,p={})=>{if(nObj()>=MAXO)return;const s=shapeO(k,x,y,h*TA()),{st,...r}=p;if(st!=null)styO(s.o,STY[k][st][1]);Object.assign(s.o,r);surf.unshift(s);return s},tF=(x,y,w,h,p={})=>{if(nImg()>=MAXI)return;surf.unshift({t:0,id:uid(),lv:0,p:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],...p})};
+// w = größte Breite (0..1): im Hochformat werden Objekte kleiner statt sich zu überlappen
+const TA=()=>cv.width<cv.height?.6:1,tO=(k,x,y,h,p={})=>{if(nObj()>=MAXO)return;const{st,w,...r}=p,s=shapeO(k,x,y,Math.min(h*TA(),(w||9)*cv.width/cv.height/(OT[k].a||1)));if(st!=null)styO(s.o,STY[k][st][1]);Object.assign(s.o,r);surf.unshift(s);return s},tF=(x,y,w,h,p={})=>{if(nImg()>=MAXI)return;surf.unshift({t:0,id:uid(),lv:0,p:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],...p})};
 const TPL=[{n:'Drei Augen',i:'eye',f(){[[.8,.34,.2],[.2,.34,.2],[.5,.56,.34]].forEach(([x,y,h])=>tO(0,x,y,h))}},
-{n:'Gesicht',i:'look',f(){tO(3,.5,.27,.3,{r:6});tO(0,.32,.64,.3,{st:1});tO(0,.68,.64,.3,{st:1,mi:1})}},
-{n:'Augenwand',i:'grid',f(){for(let j=0;j<3;j++)for(let i=0;i<5;i++)tO(0,.13+i*.185,.8-j*.29,.18,{r:[0,8,5][j],st:[0,2,4,0,7][(i+j*2)%5]})}},
+{n:'Gesicht',i:'look',f(){tO(3,.5,.27,.3,{r:6,w:.5});tO(0,.3,.64,.3,{st:1,w:.38});tO(0,.7,.64,.3,{st:1,mi:1,w:.38})}},
+{n:'Augenwand',i:'grid',f(){const P=cv.width<cv.height,c=P?3:5,z=P?5:3;for(let j=0;j<z;j++)for(let i=0;i<c;i++)tO(0,(i+.5)/c*.94+.03,(z-j-.5)/z*.92+.04,.2,{w:.9/c,r:[0,8,5][j%3],st:[0,2,4,0,7][(i+j*2)%5]})}},
 {n:'Lichtrahmen',i:'rect',f(){tO(24,.5,.5,.94,{st:1,q:[.12,.5,0,0,.3]}).p=[[.02,.03],[.98,.03],[.98,.97],[.02,.97]];const s=tO(25,.5,.1,.16,{st:1});if(s)s.p=[[.05,.06],[.95,.06],[.95,.24],[.05,.24]]}},
-{n:'Kettenreaktion',i:'link',f(){[[16,.5,.5,.26],[5,.24,.7,.26],[14,.76,.7,.24],[0,.18,.3,.22],[4,.82,.28,.26],[8,.5,.17,.2],[17,.5,.85,.2]].forEach(([k,x,y,h])=>tO(k,x,y,h,{r:11,se:.7,wb:.5,g:4,mn:.12}));RS.on=0;rsToggle()}},
-{n:'Laufende Fenster',i:'map',f(){for(let i=0;i<5;i++)tF(.06+i*.18,.2,.15,.6,{r:8,mn:.08});if(editM)toggleEdit()}},
+{n:'Kettenreaktion',i:'link',f(){[[16,.5,.5,.26],[5,.24,.7,.26],[14,.76,.7,.24],[0,.18,.3,.22],[4,.82,.28,.26],[8,.5,.17,.2],[17,.5,.85,.2]].forEach(([k,x,y,h])=>tO(k,x,y,h,{w:.3,r:11,se:.7,wb:.5,g:4,mn:.12}));RS.on=0;rsToggle()}},
+{n:'Laufende Fenster',i:'map',f(){for(let i=0;i<5;i++)tF(.06+i*.18,.2,.15,.6,{r:8,mn:.3,rl:.7});if(editM)toggleEdit()}},
 {n:'Club-Banner',i:'text',f(){const t=tO(28,.5,.62,.26,{st:1,r:7});if(t){t.o.tx='{szene}';t.o.tx='RIPPLE'}const s=tO(25,.5,.25,.2,{r:7});if(s)s.p=[[.12,.12],[.88,.12],[.88,.38],[.12,.38]]}}];
 function addTpl(q){if(LV.lock)return lockMsg();const n=surf.length;snap();q.f();if(surf.length==n)return msg('Kein Platz mehr – erst etwas löschen');if(nObj())OB.on=1;selS=0;selH=selM=-1;edV=0;saveS();draw();msg('Vorlage „'+q.n+'“ hinzugefügt ('+(surf.length-n)+' Teile)')}
 // Bibliothek
@@ -1731,7 +1732,7 @@ const card=t=>{const d=grp(t,insOp[t],edI);d.ontoggle=()=>insOp[t]=d.open?1:0;re
 // Jede Änderung: rückgängig machbar, sofort sichtbar, gespeichert. re=1: Bedienfeld neu aufbauen
 const ch=(s,f,re)=>{if(s.lk&&re==2)return lkM();snap();f();saveS();if(re)draw();else insK=insKey(s)};
 const sld=(s,n,k,lo,def,o={})=>{const F=fader(n,(s.o&&!o.s?s.o:s)[k]??def,x=>{(s.o&&!o.s?s.o:s)[k]=+x.toFixed(3);saveS();insK=insKey(s);layDraw()},{d:def,...o});F.f.onbeg=()=>snap();return F};
-function insHead(s){const h=box('inh'),i=el('input','',null,h);i.type='text';i.maxLength=28;i.value=sName(s);i.title='Name';i.onchange=()=>ch(s,()=>{const x=i.value.trim();if(x)s.nm=x;else delete s.nm},1);[['copy','Duplizieren (⌘D)',()=>dupS()],['trash','Löschen (Entf)',()=>delS()]].forEach(([ic,t,f])=>{const b=btn(ic,'',f,'ib nx',h);b.title=t});
+function insHead(s){const h=box('inh'),i=el('input','',null,h);i.type='text';i.maxLength=28;i.value=sName(s);i.title='Name';i.onfocus=()=>i.select();i.onchange=()=>ch(s,()=>{const x=i.value.trim();if(x)s.nm=x;else delete s.nm},1);[['copy','Duplizieren (⌘D)',()=>dupS()],['trash','Löschen (Entf)',()=>delS()]].forEach(([ic,t,f])=>{const b=btn(ic,'',f,'ib nx',h);b.title=t});
  const r=box('g4');[['rst','15° drehen',()=>rotS(-Math.PI/12)],['up','Nach vorne',()=>layMove(-1)],['down','Nach hinten',()=>layMove(1)],['full','Ganze Bühne',()=>ch(s,()=>{s.p=s.t?[[.5,.5],[1,.5],[.5,1]]:s.p.length==4?[[0,0],[1,0],[1,1],[0,1]]:s.p;delete s.m},2)]].forEach(([ic,t,f])=>{const b=btn(ic,'',f,'',r);b.title=t})}
 function insRh(s,o,none){card('Rhythmus');const g=box('rh'),T=['Blinzelt zufällig','Atmet langsam','Schnelles Pulsieren','Öffnet auf jeden Schlag','2 Schläge auf, 2 zu','Mit jedem Schlag ist das nächste dran','Öffnet mit dem Bass (Audio-Reaktion)','Immer offen','Läuft im Takt von links nach rechts','Öffnet mit den Höhen (Audio-Reaktion)','Flackert wie Feuer','Öffnet, wenn eine Welle ankommt'],B=[];const put=x=>ch(s,()=>{if(x<0)delete s.r;else o.r=x},1);if(none){const b=btn('','An',()=>put(-1),s.r==null?'on':'',g);b.title='Immer sichtbar'}OR.forEach((n,i)=>{if(none&&i==7)return;const b=btn('',n,()=>put(i),o.r===i?'on':'',g);b.title=T[i]});
  if((o.r==6||o.r==9)&&!AE.on){btn('aud','Audio-Reaktion einschalten',()=>modAud(1))}if(o.r==11)hint('Wellen kommen von Tropfen, vom Malen und von Objekten, die „Wellen senden“.')}
@@ -1740,7 +1741,7 @@ function insO(s){const o=s.o,T=OT[o.k];insHead(s);
  if(T.tx){const t=el('textarea','',null,cg);t.value=o.tx||'';t.maxLength=160;t.placeholder='Text';t.onfocus=()=>snap();t.oninput=()=>{o.tx=t.value;const q=TXT.get(s.id);if(q)q.nx=0;saveS();insK=insKey(s)};hint('Neue Zeile = Enter. Platzhalter: {uhr} {bpm} {szene} und Countdown {bis 0:00}');dd('Schrift',FNT.map((f,i)=>[i,f[0]]),o.fn|0,x=>ch(s,()=>o.fn=+x))}
  if(T.md)insMd(s,o);if(o.k==30){hint('Zeigt die Live-Kamera, sonst den laufenden Clip aus „Quellen“.');if(!CAM.on)btn('cam','Kamera starten',()=>modCam(1))}
  insRh(s,o);sld(s,'Zu','mn',0,0,{t:'Wie weit offen im geschlossenen Zustand'});sld(s,'Auf','mx',0,1,{t:'Wie weit offen im offenen Zustand'});sld(s,'Ausklang','rl',0,.5,{t:'Links schließt es sofort, rechts langsam'});
- card('Charakter');(T.s||[]).forEach(([n,L],i)=>L.length<=4?(el('div','lb',n,cg),seg(L,o.s[i],x=>ch(s,()=>o.s[i]=x))):dd(n,L.map((x,j)=>[j,x]),o.s[i],x=>ch(s,()=>o.s[i]=+x)));T.q.forEach(([n,d],i)=>{const F=fader(n,o.q[i],x=>{o.q[i]=+x.toFixed(3);saveS();insK=insKey(s)},{d});F.f.onbeg=()=>snap()});
+ card('Charakter');(T.s||[]).forEach(([n,L],i)=>L.length<=4&&L.join('').length<25?(el('div','lb',n,cg),seg(L,o.s[i],x=>ch(s,()=>o.s[i]=x))):dd(n,L.map((x,j)=>[j,x]),o.s[i],x=>ch(s,()=>o.s[i]=+x)));T.q.forEach(([n,d],i)=>{const F=fader(n,o.q[i],x=>{o.q[i]=+x.toFixed(3);saveS();insK=insKey(s)},{d});F.f.onbeg=()=>snap()});
  card('Farbe & Licht');sld(s,'Farbe','h',0,0,{c:'hue',f:x=>x<.012?'Prisma':Math.round(x*360)+'°',t:'Ganz links = Prisma (Regenbogen)'});sld(s,'Farbspiel','u',0,.3);sld(s,'Sättigung','sa',0,.5,{f:x=>Math.round(x*200)+''});sld(s,'Helligkeit','b',0,.7);sld(s,'Deckkraft','al',0,1);sld(s,'Schatten dahinter','bg',0,oBg(o.k));seg([['Normal'],['Licht','Addiert sich zum Bild – dunkle Stellen verschwinden'],['Filter','Färbt und dunkelt das Bild darunter']],o.bl,x=>ch(s,()=>o.bl=x));
  card('Bewegung'+(T.g?' & Blick':''));if(T.g){seg(OGZ.map((n,i)=>[n,['Alle schauen auf denselben Punkt im Raum','Jedes schaut für sich herum','Schaut geradeaus','Folgt der Bewegung vor der Kamera','Schaut dorthin, wo zuletzt etwas passiert ist'][i]]),o.g,x=>{ch(s,()=>o.g=x,1);if(x==3&&!CAM.on)camStart().then(()=>{if(CAM.on){CAM.show=0;msg('Kamera läuft unsichtbar – die Augen folgen der Bewegung davor')}})},'wr')}sld(s,'Schweben','m',0,.15);sld(s,'Tempo','tp',0,.5,{f:x=>x<.02?'steht':'×'+(2**((x-.5)*6)).toFixed(x<.5?2:1)});sld(s,'Reagiert auf Musik','au',0,.5);
  card('Resonanz');sld(s,'Wellen verbiegen','wb',0,.3,{t:'Die laufende Wellensimulation verformt das Objekt'});sld(s,'Sendet Wellen','se',0,0,{t:'Beim Öffnen läuft von hier eine Welle los'});{const c=tog('Kettenreaktion für alle',RS.on,()=>{rsToggle();c.set(RS.on);insK=insKey(s)},'Jede Welle löst Objekte aus, jedes Objekt sendet eine Welle (Taste 8)')}
@@ -1857,13 +1858,13 @@ async function audOpen(){const c={echoCancellation:false,noiseSuppression:false,
  if(AUD.dev){const id=await findDev('audioinput',AUD.dev,AUD.lbl);try{st=await gum({...c,deviceId:{exact:id||AUD.dev}});if(id)AUD.dev=id}catch(er){AUD.miss=1}}
  if(!st)st=await gum(c);AUD.st=st;const tr=st.getAudioTracks()[0];
  if(tr){if(AUD.dev&&!AUD.miss&&tr.label){AUD.lbl=tr.label;try{localStorage.rl38a=AUD.dev;localStorage.rl46a=AUD.lbl}catch(x){}}
-  tr.addEventListener('ended',()=>{if(AUD.st==st){AUD.st=null;liveWarn('🔊 Audio-Eingang weg – verbinde neu …');setTimeout(audHeal,400)}})}
- if(AUD.miss)liveWarn('🔊 „'+(AUD.lbl||'Audio-Interface')+'“ fehlt – nutze den Standard-Eingang, bis es wieder da ist');
+  tr.addEventListener('ended',()=>{if(AUD.st==st){AUD.st=null;liveWarn('Audio-Eingang weg – verbinde neu …');setTimeout(audHeal,400)}})}
+ if(AUD.miss)liveWarn('„'+(AUD.lbl||'Audio-Interface')+'“ fehlt – nutze den Standard-Eingang, bis es wieder da ist');
  devFill();return st}
 // Laufende Verbraucher (Audio-Reaktion, Pegel-Sensor, Aufnahme) auf den aktuellen Stream umstecken, ohne sie neu zu starten.
 function audWire(){const st=AUD.st;if(!st||!st.active)return;for(const o of[AE,SE,RECA]){if(!o.ac||!o.sink||o.from==st)continue;try{if(o.src)o.src.disconnect();o.src=o.ac.createMediaStreamSource(st);o.src.connect(o.sink);o.from=st}catch(x){}}}
 const audUsed=()=>AE.on||SE.mic||RECA.ac;
-async function audHeal(){if(!audUsed()||AUD.heal)return;AUD.heal=1;try{const lost=!AUD.st||!AUD.st.active;await audGet();audWire();if(lost)liveWarn('🔊 Audio läuft wieder: '+((AUD.st.getAudioTracks()[0]||{}).label||'Eingang'))}catch(x){}AUD.heal=0}
+async function audHeal(){if(!audUsed()||AUD.heal)return;AUD.heal=1;try{const lost=!AUD.st||!AUD.st.active;await audGet();audWire();if(lost)liveWarn('Audio läuft wieder: '+((AUD.st.getAudioTracks()[0]||{}).label||'Eingang'))}catch(x){}AUD.heal=0}
 function audFree(){if(AUD.st&&!audUsed()){const st=AUD.st;AUD.st=null;st.getTracks().forEach(t=>t.stop())}}
 async function devFill(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;const ds=await navigator.mediaDevices.enumerateDevices();
  const fill=(sel,kind,cur,def)=>{const l=ds.filter(d=>d.kind==kind);sel.innerHTML='<option value="">'+def+'</option>'+l.map((d,i)=>`<option value="${d.deviceId}">${(d.label||(kind=='audioinput'?'Eingang ':'Kamera ')+(i+1)).replace(/</g,'')}</option>`).join('');sel.value=l.some(d=>d.deviceId==cur)?cur:''};
@@ -1997,17 +1998,17 @@ const CAM={el:document.createElement('video'),st:null,on:0,ready:0,fresh:0,dev:'
 async function camStart(strict){LV.wc=1;try{return await camStart_(strict)}finally{LV.wc=0}}
 async function camStart_(strict){camStop(1);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Kamera braucht HTTPS');
  const c={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};if(CAM.dev){const id=await findDev('videoinput',CAM.dev,CAM.lbl);if(id)CAM.dev=id;c.deviceId={exact:CAM.dev}}
- try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev||strict===1)return msg('Kamera: '+(er.message||er.name));liveWarn('📷 „'+(CAM.lbl||'Kamera')+'“ fehlt – nutze die Standard-Kamera');delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
+ try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(er){if(!CAM.dev||strict===1)return msg('Kamera: '+(er.message||er.name));liveWarn('„'+(CAM.lbl||'Kamera')+'“ fehlt – nutze die Standard-Kamera');delete c.deviceId;try{CAM.st=await navigator.mediaDevices.getUserMedia({video:c,audio:false})}catch(e2){return msg('Kamera: '+(e2.message||e2.name))}}
  const el=CAM.el;el.srcObject=CAM.st;CAM.ready=0;CAM.on=1;CAM.show=1;try{await el.play()}catch(x){}
  const tr=CAM.st.getVideoTracks()[0],st=tr.getSettings();VID.ar=(st.width&&st.height)?st.width/st.height:16/9;
- if(VID.el&&!VID.el.paused)VID.el.pause();camB.classList.add('on');camOk(tr);vLbl.textContent='📷 Live · '+(st.width||'?')+'×'+(st.height||'?')+' · '+tr.label;msg('Live-Kamera: '+tr.label+' ('+st.width+'×'+st.height+')');
+ if(VID.el&&!VID.el.paused)VID.el.pause();camB.classList.add('on');camOk(tr);vLbl.textContent='Live · '+(st.width||'?')+'×'+(st.height||'?')+' · '+tr.label;msg('Live-Kamera: '+tr.label+' ('+st.width+'×'+st.height+')');
  if(v[56]<.05)setP(56,.5);devFill()}
 function camOk(tr){const st=CAM.st;CAM.lost=0;CAM.tF=performance.now();CAM.cur=tr.label;if(CAM.dev&&tr.getSettings().deviceId==CAM.dev){CAM.lbl=tr.label;try{localStorage.rl38c=CAM.dev;localStorage.rl46c=CAM.lbl}catch(x){}}
  tr.addEventListener('ended',()=>{if(CAM.st==st)camLost()})}
-function camLost(){if(!CAM.on||CAM.lost)return;CAM.lost=1;CAM.ready=0;CAM.tR=0;liveWarn('📷 Kamera weg – blende aus und warte auf „'+(CAM.cur||'Kamera')+'“')}
+function camLost(){if(!CAM.on||CAM.lost)return;CAM.lost=1;CAM.ready=0;CAM.tR=0;liveWarn('Kamera weg – blende aus und warte auf „'+(CAM.cur||'Kamera')+'“')}
 // Nur dieselbe Kamera zurückholen – nie heimlich auf die eingebaute Webcam wechseln.
 async function camHeal(){if(!CAM.on||!CAM.lost||CAM.busy)return;CAM.busy=1;try{const id=await findDev('videoinput','',CAM.cur);if(id){const st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},deviceId:{exact:id}},audio:false});
-  if(!CAM.on||!CAM.lost)st.getTracks().forEach(t=>t.stop());else{if(CAM.st)CAM.st.getTracks().forEach(t=>t.stop());CAM.st=st;CAM.ready=0;CAM.el.srcObject=st;try{await CAM.el.play()}catch(x){}camOk(st.getVideoTracks()[0]);liveWarn('📷 Kamera ist wieder da')}}}catch(x){}CAM.busy=0}
+  if(!CAM.on||!CAM.lost)st.getTracks().forEach(t=>t.stop());else{if(CAM.st)CAM.st.getTracks().forEach(t=>t.stop());CAM.st=st;CAM.ready=0;CAM.el.srcObject=st;try{await CAM.el.play()}catch(x){}camOk(st.getVideoTracks()[0]);liveWarn('Kamera ist wieder da')}}}catch(x){}CAM.busy=0}
 function camStop(quiet){CAM.lost=0;if(CAM.st){CAM.st.getTracks().forEach(t=>t.stop());CAM.st=null}CAM.on=0;CAM.ready=0;camB.classList.remove('on');
  if(!quiet){vLbl.textContent=VID.list.length?'▶ Clips':'Kein Video · Clips wählen oder Live-Kamera';if(VID.list.length){VID.ar=(VID.el.videoWidth/VID.el.videoHeight)||16/9;VID.el.play().catch(()=>{})}}}
 function camToggle(){if(!CAM.on)return camStart();CAM.show=CAM.show?0:1;msg(CAM.show?'Kamera blendet ein':'Kamera blendet aus');camHB.classList.toggle('on',!!CAM.show)}
@@ -2098,11 +2099,11 @@ async function recStart_(){
   recSt('✓ Aufnahme beendet: '+fmtT((performance.now()-REC.t0)/1000)+' · '+fmtMB(REC.bytes)+'. Unten mit „Sichern“ auf die Festplatte holen.');recList();
   // Vom System abgebrochen statt von dir gestoppt: sofort in einer neuen Datei weiter (höchstens 3× pro Minute).
   if(again&&cut&&!LV.bye){lvLog('Aufnahme: neue Datei nach '+fmtT((performance.now()-REC.t0)/1000));recStart()}
-  else if(again&&!LV.bye){const n=performance.now();REC.re=REC.re.filter(x=>n-x<6e4);if(REC.re.length<3){REC.re.push(n);liveWarn('⏺ Aufnahme wurde unterbrochen – läuft in neuer Datei weiter');recStart()}else liveWarn('⚠ Aufnahme gestoppt: bricht immer wieder ab')}};
+  else if(again&&!LV.bye){const n=performance.now();REC.re=REC.re.filter(x=>n-x<6e4);if(REC.re.length<3){REC.re.push(n);liveWarn('Aufnahme wurde unterbrochen – läuft in neuer Datei weiter');recStart()}else liveWarn('⚠ Aufnahme gestoppt: bricht immer wieder ab')}};
  mr.start(1000);
  rq('rcGo').innerHTML=ico('rec')+'<span>Aufnahme stoppen</span>';rq('rcGo').classList.add('on');ui.querySelector('.ttl').classList.add('rec');
- const info=cv.width+'×'+cv.height+' · '+fps+' fps · '+ext.toUpperCase()+' · '+Math.round(bps/1e6)+' Mbit/s · Ton: '+aLbl;msg('⏺ Aufnahme läuft');
- REC.iv=setInterval(()=>{recSt('⏺ '+fmtT((performance.now()-REC.t0)/1000)+' · '+fmtMB(REC.bytes)+' · '+info)},500);recList()}
+ const info=cv.width+'×'+cv.height+' · '+fps+' fps · '+ext.toUpperCase()+' · '+Math.round(bps/1e6)+' Mbit/s · Ton: '+aLbl;msg('Aufnahme läuft');
+ REC.iv=setInterval(()=>{recSt(''+fmtT((performance.now()-REC.t0)/1000)+' · '+fmtMB(REC.bytes)+' · '+info)},500);recList()}
 function recStop(){REC.want=0;if(REC.on&&REC.mr&&REC.mr.state!='inactive'){recSt('Beende Aufnahme …');REC.mr.stop()}}
 rq('rcGo').onclick=()=>REC.on?recStop():recStart();
 document.addEventListener('visibilitychange',()=>{if(REC.on&&document.hidden)msg('⚠ Aufnahme läuft – Fenster nicht verdecken/minimieren, sonst stockt das Bild')});
@@ -2150,9 +2151,9 @@ async function rcStart(){
  const pc=new RTCPeerConnection(RL.RTC);RC.pc=pc;const dc=pc.createDataChannel('ctl');
  dc.onopen=()=>{clearTimeout(RC.to);RC.dc=dc;rcSend({t:'cfg',PR:PR.map(q=>[q[0],q[2]||'']),BT:BT.map(([n,k])=>[PADS[k]?PADS[k][0]:n,k]),ver:51,acc:ACC,modes:MDN.map(q=>[q[0],q[1]]),dead:[...DEAD],alt:ALTM,rel:REL.map(s=>[...s]),ar:W/H});
   rcSend(rcState());RC.iv=setInterval(()=>rcSend(rcState()),150);rcS('✓ Verbunden');setTimeout(()=>rcShow(0),700);rcBt('iPad verbunden',1);msg('iPad verbunden')};
- dc.onclose=()=>{clearInterval(RC.iv);RC.dc=null;rcFree();rcBt('iPad koppeln',0);SE.rm=SE.rmi=0;markMods();msg('📲 iPad getrennt')};
+ dc.onclose=()=>{clearInterval(RC.iv);RC.dc=null;rcFree();rcBt('iPad koppeln',0);SE.rm=SE.rmi=0;markMods();msg('iPad getrennt')};
  dc.onmessage=ev=>{try{rcMsg(JSON.parse(ev.data))}catch(x){}};
- pc.onconnectionstatechange=()=>{if(pc.connectionState=='disconnected'){rcFree();liveWarn('📲 iPad-Verbindung hakt …')}if(pc.connectionState=='failed')rcFail()};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='disconnected'){rcFree();liveWarn('iPad-Verbindung hakt …')}if(pc.connectionState=='failed')rcFail()};
  await pc.setLocalDescription(await pc.createOffer());await RL.gather(pc);
  const code=RL.pack('offer',pc.localDescription.sdp);
  if(!code.split('|')[5])return rcS('Keine Netzwerkadresse gefunden – ist der Mac mit einem WLAN verbunden?',1);
@@ -2185,7 +2186,7 @@ function rcMsg(m){switch(m.t){
  case'hi':RC.hb=1;break;case'f':if(HOLD(String(m.k))&&m.k in bm){if(m.v==2){if(RCH.has(m.k))RCH.set(m.k,performance.now())}else if(m.v){RC.fx=1;RCH.set(m.k,performance.now());fire(m.k)}else{RCH.delete(m.k);unfire(m.k)}}else if(m.k in bm)fire(m.k);break;
  case'm':if(MODES.includes(m.m))setMode(m.m);break;
  case'pr':goScene(m.n);break;
- case'tb':{if(LV.lock&&m.k!='pause'){lockMsg();rcSend({t:'msg',s:'🔒 Live-Sperre ist an'});break}if(['pause','cw','cm'].includes(m.k))tbCmd(m.k);break}
+ case'tb':{if(LV.lock&&m.k!='pause'){lockMsg();rcSend({t:'msg',s:'Live-Sperre ist an'});break}if(['pause','cw','cm'].includes(m.k))tbCmd(m.k);break}
  case'bw':if(isFinite(m.v))setBw(+m.v);break;
  case'pt':rPtr(m);break;
  case'mod':if(m.k=='cam')modCam(!!m.v);else if(m.k=='aud')modAud(!!m.v);else if(m.k=='dm'&&[0,1,3].includes(m.v)){setDm(m.v)}else if(m.k=='amt'&&isFinite(m.v)){AE.amt=Math.max(0,Math.min(1,+m.v));saveAE()}else if(m.k=='rec'){m.v?recStart():recStop()}break;
@@ -2426,7 +2427,7 @@ try{LV.log=JSON.parse(localStorage['live-log'])||[]}catch(x){}
 try{LV.aq=localStorage['live-aq']==null?1:+localStorage['live-aq']}catch(x){}
 function lvLog(t){LV.log.push(new Date().toISOString().slice(0,19).replace('T',' ')+' UTC  '+t);if(LV.log.length>150)LV.log.splice(0,LV.log.length-150);try{localStorage['live-log']=JSON.stringify(LV.log)}catch(x){}}
 function liveWarn(t){lvLog(t);msg(t);rcSend({t:'msg',s:t})}
-function lockMsg(){msg(LV.live?'🔒 Im Live-Modus gesperrt':'🔒 Gesperrt – Setup → Live-Sperre 1 s halten')}
+function lockMsg(){msg(LV.live?'Im Live-Modus gesperrt':'Gesperrt – Setup → Live-Sperre 1 s halten')}
 addEventListener('error',ev=>lvLog('Fehler: '+ev.message+' @'+ev.lineno));
 addEventListener('unhandledrejection',ev=>lvLog('Fehler: '+String(ev.reason&&ev.reason.message||ev.reason)));
 
@@ -2439,8 +2440,8 @@ function applyLive(o,careful){if(MODES.includes(o.m)&&o.m!==mode)setMode(o.m,1);
  lfoPut(o.lfo);RS.on=o.rs?1:0;SC.ap=o.ap?1:0;SC.apS(SC.ap);
  if(careful)return;
  // LV.pe = was noch zurückkommen soll; bleibt gespeichert, bis es wirklich läuft. Geräte brauchen nach einem Absturz manchmal ein paar Anläufe.
- LV.pe={cam:o.cam?1:0,camS:o.camS,aud:o.aud?1:0,rec:0};if(o.aud)again('aud',()=>AE.on||audToggle(),()=>AE.on,'🔊 Audio');if(o.mic&&!SE.mic)miB.onclick();
- if(o.cam)again('cam',()=>CAM.on||camStart(1),()=>CAM.on,'📷 Kamera',()=>{CAM.show=o.camS;setP(56,o.v[56]);camHB.classList.toggle('on',!!CAM.show)});
+ LV.pe={cam:o.cam?1:0,camS:o.camS,aud:o.aud?1:0,rec:0};if(o.aud)again('aud',()=>AE.on||audToggle(),()=>AE.on,'Audio');if(o.mic&&!SE.mic)miB.onclick();
+ if(o.cam)again('cam',()=>CAM.on||camStart(1),()=>CAM.on,'Kamera',()=>{CAM.show=o.camS;setP(56,o.v[56]);camHB.classList.toggle('on',!!CAM.show)});
  if(o.fs&&!fsEl()){const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!fsEl())toggleFS()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}}
 async function again(k,go,ok,name,done){for(let i=0;i<12&&LV.pe[k];i++){if(i)await new Promise(r=>setTimeout(r,2000));if(!LV.pe[k])return;try{await go()}catch(x){}if(ok()){if(LV.pe[k]&&done)done();LV.pe[k]=0;if(i)liveWarn(name+' ist wieder da');return}}
  if(LV.pe[k]){LV.pe[k]=0;liveWarn('⚠ '+name+' kam nicht zurück – bitte von Hand einschalten')}}
@@ -2451,13 +2452,13 @@ async function liveBoot(){let st=null,nat=null;// immer fragen: der native Teil 
   if(nat!==null)back=nat;else{const nv=performance.getEntriesByType('navigation')[0];back=!st.clean||!!nv&&nv.type=='reload'}}
  if(back){const n=Date.now();let rs=[];try{rs=(JSON.parse(localStorage['live-rs'])||[]).filter(t=>n-t<9e4)}catch(x){}if(!st.clean)rs.push(n);try{localStorage['live-rs']=JSON.stringify(rs)}catch(x){}
   const careful=rs.length>3;applyLive(st.o,careful);if(careful){safeLook('mehrere Neustarts');LV.q=3;aqS=LVQ[3];sizeCv()}
-  liveWarn(careful?'🛡 Mehrere Neustarts – sicherer Look, Kamera/Audio bitte von Hand einschalten':'🛡 Wiederhergestellt: weiter mit '+MN[mode]);
+  liveWarn(careful?'⚠ Mehrere Neustarts – sicherer Look, Kamera/Audio bitte von Hand einschalten':'✓ Wiederhergestellt: weiter mit '+MN[mode]);
   if(st.o.rec&&!careful&&n-st.t<6e4){LV.pe.rec=1;setTimeout(()=>{(REC.on?Promise.resolve():Promise.resolve(recStart())).catch(()=>{}).finally(()=>LV.pe.rec=0)},2500)}}
  if(!back){let a=0;try{a=+localStorage['live-auto']}catch(x){}if(a)setLive(1,1)}
  LV.ready=1;setInterval(liveTick,1000);saveLive()}
 addEventListener('pagehide',()=>{if(!LV.noSave)saveSn();saveLive(1);LV.gone=1});addEventListener('pageshow',()=>{LV.gone=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(TOUCH)saveLive(1)}else{LV.json='';saveLive()}});
-async function liveRestart(why){if(LV.bye)return;LV.json='';saveLive();LV.bye=1;lvLog('Neustart: '+why);msg('🛡 '+why+' – starte neu …');
+async function liveRestart(why){if(LV.bye)return;LV.json='';saveLive();LV.bye=1;lvLog('Neustart: '+why);msg('⚠ '+why+' – starte neu …');
  const t0=performance.now();if(REC.on){recStop();while(REC.on&&performance.now()-t0<3000)await new Promise(r=>setTimeout(r,100))}
  setTimeout(()=>location.reload(),Math.max(0,1200-(performance.now()-t0)))}
 cv.addEventListener('webglcontextlost',ev=>{ev.preventDefault();liveRestart('Grafikkarte hat neu gestartet')});
@@ -2465,7 +2466,7 @@ cv.addEventListener('webglcontextlost',ev=>{ev.preventDefault();liveRestart('Gra
 // ---- Sicherer Look: bekannter, ruhiger Zustand (Prisma Legacy, Grundwerte) ----
 function safeLook(why){LFOS.forEach((l,k)=>{if(l.d>=0)setLd(k,-1)});evo=0;evN.fill(0);evS.fill(0);paused=0;fxOff();RS.on=0;SC.ap=0;SC.apS(0);SC.pend=-1;SC.until=0;pT=0;p=0;stH=0;pbD=pbU=0;noteSrc=0;editM=1;OB.on=OB.so=0;LV.bk=0;drops.length=0;clearW();
  startFade(1.5);if(mode!=5)setMode(5,1);PR.forEach((q,i)=>{if(i<56||i==65)setP(i,q[1])});COL[5].forEach((x,i)=>setP(9+i,x));for(const k in DEF[5])setP(+k,DEF[5][k]);gr=2;grT=tm+3;curP=-1;markP();
- if(why)liveWarn('🛡 Sicherer Look ('+why+')');else msg('Sicherer Look')}
+ if(why)liveWarn('⚠ Sicherer Look ('+why+')');else msg('Sicherer Look')}
 function fixP(q){if(!isFinite(v[q]))setP(q,PR[q][1]);if(!isFinite(s[q]))s[q]=v[q];if(!isFinite(evS[q]))evS[q]=0;if(!isFinite(evN[q]))evN[q]=0;
  [AE,SE].forEach(o=>{for(const k of['pk','bAvg','k','sn'])if(typeof o[k]=='number'&&!isFinite(o[k]))o[k]=.05});for(const a of[AE.o,AE.pk,AE.fl,AE.fm,AE.fv,SE.raw,SE.val])a.forEach((x,i)=>{if(!isFinite(x))a[i]=.01});e[q]=PR[q][1]}
 // Ist das Wellenfeld kaputt (NaN/unendlich)? Ein paar Punkte asynchron zurücklesen, damit nichts stockt.
@@ -2518,8 +2519,8 @@ const lgB=btn('info','Protokoll kopieren',null,'',lvG);lgB.title='Letzte Störun
 ['Bild','Speicher','Audio','Kamera','MIDI','iPad','Strom','Offline'].forEach(k=>{const d=el('div','',k,lvC);lvR[k]=d});
 {let a=0;try{a=+localStorage['live-auto']}catch(x){}const T=tog('Startet direkt im Live-Modus',a,x=>{T.set(x);try{localStorage['live-auto']=x?1:0}catch(q){}})}
 function setLock(x){LV.lock=x?1:0;lfoArm=-1;ui.classList.remove('arm');lfoUI.forEach(u=>u.b.classList.remove('on'));if(lrn){const l=LV.lock;LV.lock=0;setLrn(0);LV.lock=l}setSave(0);ssM=0;scM.style.display='none';lkSync();lkB.innerHTML=ico(LV.lock?'lock':'unlock')+`<span>${LV.lock?'Gesperrt (halten)':'Live-Sperre'}</span>`;lkB.classList.toggle('on',!!LV.lock)}
-{let t=0,held=0,t0=0;const free=()=>{clearTimeout(t);held=1;setLock(0);msg('🔓 Live-Sperre gelöst')};lkB.onpointerdown=ev=>{held=0;t0=ev.timeStamp;try{lkB.setPointerCapture(ev.pointerId)}catch(x){}if(LV.lock)t=setTimeout(free,900)};lkB.onpointercancel=()=>clearTimeout(t);lkB.onpointerup=ev=>{clearTimeout(t);if(LV.lock&&!held&&ev.timeStamp-t0>850)free()};
- lkB.onclick=()=>{if(held){held=0;return}if(LV.lock)return lockMsg();setLock(1);msg('🔒 Live-Sperre an: Löschen, Überschreiben, Learn und Einstellungen sind gesperrt')}}
+{let t=0,held=0,t0=0;const free=()=>{clearTimeout(t);held=1;setLock(0);msg('Live-Sperre gelöst')};lkB.onpointerdown=ev=>{held=0;t0=ev.timeStamp;try{lkB.setPointerCapture(ev.pointerId)}catch(x){}if(LV.lock)t=setTimeout(free,900)};lkB.onpointercancel=()=>clearTimeout(t);lkB.onpointerup=ev=>{clearTimeout(t);if(LV.lock&&!held&&ev.timeStamp-t0>850)free()};
+ lkB.onclick=()=>{if(held){held=0;return}if(LV.lock)return lockMsg();setLock(1);msg('Live-Sperre an: Löschen, Überschreiben, Learn und Einstellungen sind gesperrt')}}
 const aqU=()=>aqT.set(LV.aq);aqU();aqB.onclick=()=>{LV.aq=LV.aq?0:1;try{localStorage['live-aq']=LV.aq}catch(x){}aqU();LV.hold=0;if(!LV.aq&&LV.q&&!REC.on)setQ(0,performance.now());msg(LV.aq?'Auto-Leistung an':'Auto-Leistung aus: feste Auflösung')};
 lgB.onclick=()=>{const t=LV.log.join('\n')||'Keine Störungen.';navigator.clipboard.writeText(t).then(()=>msg('Protokoll kopiert ('+LV.log.length+' Einträge)'),()=>msg('Kopieren nicht erlaubt'))};
 const lvS=(k,c,t)=>{const d=lvR[k],x=k+': '+t;if(d.textContent!==x){d.textContent=x;d.title=x}if(d.className!==c)d.className=c};
@@ -2577,7 +2578,7 @@ function lvTick(){if(!LV.live)return;const n=performance.now(),cu=camUp(),st=stE
  lqa('.lsg button').forEach(b=>b.classList.toggle('on',CAM.dm==+b.dataset.d||(CAM.dm==2&&b.dataset.d=='1')));lcF.set(v[lcI()]);laF.set(AE.amt);lvF.forEach(q=>{q.F.set(v[q.i]);set(q.F.nm,(ALTM[mode]&&ALTM[mode][q.i])||q.n)});
  lqa('.lvu i').forEach((q,i)=>q.style.setProperty('--p',Math.round(AE.o[i]*100)+'%'));lqa('#md2 button').forEach(b=>b.classList.toggle('on',+b.dataset.mo==mode));
  const r=lq('[data-a=rec]');r.classList.toggle('on',!!REC.on);set(r.lastChild,REC.on?fmtT((n-REC.t0)/1000):'Aufnahme');
- if(st!==lvM){lvM=st;lvMt=n}const w=n-lvMt<5000,L=lq('.lst'),b=bpmNow();set(L.firstChild,w?st:Math.round(LV.rate)+' fps · '+MN[mode]+(b?' · '+Math.round(b)+' BPM':'')+(LV.free!=null?' · '+(LV.free/1e9).toFixed(0)+' GB frei':'')+(RC.dc?' · iPad verbunden':'')+(LV.midi.length?' · MIDI':'')+(TOUCH?'':' · Maus ruhig = Leiste verschwindet'));L.classList.toggle('w',w&&/⚠|weg|fehlt|🛡/.test(st))}
+ if(st!==lvM){lvM=st;lvMt=n}const w=n-lvMt<5000,L=lq('.lst'),b=bpmNow();set(L.firstChild,w?st:Math.round(LV.rate)+' fps · '+MN[mode]+(b?' · '+Math.round(b)+' BPM':'')+(LV.free!=null?' · '+(LV.free/1e9).toFixed(0)+' GB frei':'')+(RC.dc?' · iPad verbunden':'')+(LV.midi.length?' · MIDI':'')+(TOUCH?'':' · Maus ruhig = Leiste verschwindet'));L.classList.toggle('w',w&&/⚠|weg|fehlt/.test(st))}
 setInterval(lvTick,150);
 if(mode!==5)setMode(5);liveBoot();LV.raf=requestAnimationFrame(frame);onmousemove();{let q='live';try{q=localStorage.rl51p}catch(x){}showPg(PG[q]?q:'live')}layout();modeUp();upA();setInterval(()=>mdTidy(performance.now()),5000);
 </script><script>if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
