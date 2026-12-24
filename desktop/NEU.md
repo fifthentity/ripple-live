@@ -1,5 +1,7 @@
 Deine Videos werden Teil der Welt, und die Vorschau läuft immer
 
+- Behoben: Clips bleiben am Ende nicht mehr stehen. Steht doch einer, schiebt die App ihn selbst wieder an
+- Behoben: Takt und Kicks bleiben genau, auch wenn das Bild gerade schwer rechnet
 - Behoben: Die Vorschau im Kontrollfenster läuft jetzt immer, auch wenn das Kontrollfenster das Hauptfenster verdeckt, im Live-Modus und nach dem erneuten Öffnen
 - Neu: Clips als Bilder unter Quellen. Antippen blendet weich hinüber, neue Clips kommen dazu statt die alten zu ersetzen
 - Neu: „Landschaft“, gemacht für Drohnenaufnahmen. Wellen, Licht und Höhenlinien laufen über das Gelände

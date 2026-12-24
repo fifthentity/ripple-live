@@ -2786,20 +2786,25 @@ function aeDraw(){const c=aeC,x=c.getContext('2d'),w=c.width,h=c.height,L=['Bass
  for(let j=0;j<3;j++){const X=j*(bw+12)+6,v=AE.o[j];x.fillStyle='#ffffff12';x.fillRect(X,6,bw,h-12);x.fillStyle=C[j];x.fillRect(X,h-6-(h-12)*v,bw,(h-12)*v);x.fillStyle='#fffa';x.font='20px system-ui';x.fillText(L[j],X+8,28)}
  x.fillStyle=`rgba(255,255,255,${.12+.88*AE.k})`;x.beginPath();x.arc(w-96,30,14,0,7);x.fill();x.fillStyle=`rgba(79,216,255,${.12+.88*AE.sn})`;x.beginPath();x.arc(w-46,30,14,0,7);x.fill();
  x.fillStyle='#fffc';x.font='22px system-ui';x.fillText(AE.bpm?Math.round(AE.bpm)+' BPM':'– BPM',w-124,h-14)}
+// Hören und Zeichnen getrennt: Rechnet das Bild gerade schwer, hört die App dazwischen weiter, damit Kick, Snare und Tempo genau bleiben
+let aeZt=0;const aeH=[0,0,0];
+setInterval(()=>{const t=performance.now(),d=t-aeZt;if(!AE.on||!AE.an||!AE.ac||d<24)return;try{aeHoer(Math.min(d,250)/1000,t);aeH[2]=1}catch(x){}},12);
 function audTick(dt,t){AE.k*=Math.exp(-dt*7);AE.sn*=Math.exp(-dt*9);
  if(!AE.on||!AE.an){for(let j=0;j<3;j++)AE.o[j]*=Math.exp(-dt*4)}
- else{const an=AE.an,fd=AE.fd,pv=AE.pv,hz=AE.ac.sampleRate/an.fftSize,N=fd.length;pv.set(fd);an.getByteFrequencyData(fd);
+ else{const zw=performance.now()-aeZt;if(!aeH[2])aeHoer(dt,t);else if(zw>=12)aeHoer(zw/1000,t);aeH[2]=0;
+  if(aeH[0]){AE.k=1;obBeat(2,t);sAct(AE.kick,aeH[0]);aeH[0]=0}if(aeH[1]){AE.sn=1;aeH[1]=0;sAct(AE.snare,.7)}
+  const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*1.6*AE.amt})}
+ if(pgK=='mod'&&aeD.open&&!LV.live&&!ui.classList.contains('h')&&!ui.classList.contains('edit'))aeDraw()}
+function aeHoer(dt,t){aeZt=performance.now();const an=AE.an,fd=AE.fd,pv=AE.pv,hz=AE.ac.sampleRate/an.fftSize,N=fd.length;pv.set(fd);an.getByteFrequencyData(fd);
   const gn=.6+.9*AE.sens,ex=1.5-AE.sens;
   for(let j=0;j<3;j++){const i0=Math.max(1,Math.round(AE.B[j][0]/hz)),i1=Math.min(N-1,Math.max(i0,Math.round(AE.B[j][1]/hz)));let v=0;for(let i=i0;i<=i1;i++)v+=fd[i];v/=(i1-i0+1)*255;if(v>0)LV.sig=t;
    if(AE.fl[j]<0)AE.fl[j]=v;AE.fl[j]=v<AE.fl[j]?AE.fl[j]+(v-AE.fl[j])*(1-Math.exp(-dt*14)):AE.fl[j]+dt*.02;AE.pk[j]=Math.max(v,AE.pk[j]-dt*.02,AE.fl[j]+.08);
    const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=Math.pow(n,j?ex:ex*1.9);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?10:11)))}
   for(let f=0;f<2;f++){const i0=Math.max(1,Math.round(AE.F[f][0]/hz)),i1=Math.min(N-1,Math.round(AE.F[f][1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;if(!f)aeBpm(t,fx);AE.fp[f]=Math.max(fx,AE.fp[f]*Math.exp(-dt/4));
    const thr=AE.fm[f]+(1.2+1.6*(1-AE.sens))*Math.sqrt(AE.fv[f])+.012,a=1-Math.exp(-dt/.6);
-   if(fx>thr&&fx>AE.fp[f]*.42){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;AE.k=1;obBeat(2,t);sAct(AE.kick,Math.min(1,.4+AE.o[0]*.6))}
-    else if(f==1&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;AE.sn=1;sAct(AE.snare,.7)}}
-   const dm=Math.min(fx,thr)-AE.fm[f];AE.fm[f]+=dm*a;AE.fv[f]=Math.max(1e-6,AE.fv[f]+(dm*dm-AE.fv[f])*a)}
-  const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*1.6*AE.amt})}
- if(pgK=='mod'&&aeD.open&&!LV.live&&!ui.classList.contains('h')&&!ui.classList.contains('edit'))aeDraw()}
+   if(fx>thr&&fx>AE.fp[f]*.42){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;aeH[0]=Math.min(1,.4+AE.o[0]*.6)}
+    else if(f==1&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;aeH[1]=1}}
+   const dm=Math.min(fx,thr)-AE.fm[f];AE.fm[f]+=dm*a;AE.fv[f]=Math.max(1e-6,AE.fv[f]+(dm*dm-AE.fv[f])*a)}}
 // VIDEO BENDING ENGINE: eigene Clips als Textur, von der Wellensimulation gebogen
 const vidT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,vidT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.generateMipmap(gl.TEXTURE_2D);
@@ -2845,14 +2850,18 @@ const vNm=c=>c.n.replace(/\.\w+$/,''),vNow=()=>VID.nw?VID.nw.c:VID.idx>=0?VID.li
 VID.P=[0,1].map(i=>{const el=document.createElement('video'),p={el,i,c:null,ok:0,fr:0,go:0,w:0,h:0,up:0,ta:1.78,ug:[0,1,1],t:gl.createTexture()};el.muted=true;el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('muted','');el.preload='auto';
  el.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(el);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,p.t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
  el.onloadeddata=()=>{if(!p.c)return;p.ok=1;p.fr=1;p.w=el.videoWidth||1280;p.h=el.videoHeight||720;VID.bad=0;if(p.go&&(VID.x>=1||!VID.ready))vidGo(p)};
- el.onended=()=>{if(p.i==VID.k&&!VID.pz&&!(VID.nw&&VID.nw.ok)){try{el.currentTime=0}catch(x){}el.play().catch(()=>{})}};
+ el.onended=()=>{if(p.i==VID.k&&!VID.pz)vidEnd(p)};
  el.onerror=()=>{if(!p.c)return;const c=el.error&&el.error.code,q=p.c;p.c=null;p.ok=0;if(VID.nw==p)VID.nw=null;if(!VID.ready||p.i==VID.k)VID.ready=0;const i=VID.list.indexOf(q);msg('⚠ „'+vNm(q)+'“: '+(c==4?'Format wird nicht unterstützt (MP4/H.264 oder H.265 nutzen)':'Datei konnte nicht gelesen werden'));q.bad=1;vUI();VID.bad=(VID.bad||0)+1;if(VID.list.length>1&&VID.bad<VID.list.length&&!p.arm)setTimeout(()=>{const j=vOk(i+1);if(j>=0&&!VID.nw&&(j!=VID.idx||!VID.ready))playVid(j)},600)};
  if('requestVideoFrameCallback' in el){VID.rvfc=1;const cb=()=>{p.fr=1;el.requestVideoFrameCallback(cb)};el.requestVideoFrameCallback(cb)}return p});VID.el=VID.P[0].el;
-const vPlay=el=>{const p=el.play();if(p&&p.catch)p.catch(x=>{if(!x||x.name!='NotAllowedError')return;msg('Clip bereit – irgendwo tippen zum Starten');const go=()=>{el.play().catch(()=>{});removeEventListener('pointerdown',go,true)};addEventListener('pointerdown',go,true)})};
+const vPlay=el=>{const p=el.play();if(p&&p.catch)p.catch(x=>{if(!x||x.name!='NotAllowedError')return;if(!VID.na)msg('Clip bereit – irgendwo tippen zum Starten');VID.na=1;const go=()=>{VID.na=0;el.play().catch(()=>{});removeEventListener('pointerdown',go,true)};addEventListener('pointerdown',go,true)})};
 // Clip auf den freien Abspieler legen. go: gleich hinüberblenden, sonst nur bereitstellen
 function vidArm(i,go,T){const n=VID.list.length;i=(i%n+n)%n;const c=VID.list[i];const p=VID.P[VID.ready?1-VID.k:VID.k];// Läuft noch eine Blende, bleibt vom Alten das letzte Bild stehen und sie endet zügig
- if(VID.x<1)VID.xd=Math.min(VID.xd,.6);p.c=c;p.n=i;p.ok=0;p.T=T;p.go=go?1:0;p.arm=go?0:1;p.el.loop=false;p.el.src=c.u;try{p.el.playbackRate=VID.rate}catch(x){}VID.nw=p;if(go)vPlay(p.el)}
+ if(VID.x<1)VID.xd=Math.min(VID.xd,.6);p.c=c;p.n=i;p.ok=0;p.t0=null;p.T=T;p.go=go?1:0;p.arm=go?0:1;p.el.loop=false;p.el.src=c.u;try{p.el.playbackRate=VID.rate}catch(x){}VID.nw=p;if(go)vPlay(p.el)}
 function vidGo(p){VID.nw=null;p.arm=p.go=0;p.fr=1;const first=!VID.ready,o=VID.P[1-p.i];if(!first)o.fr=1;VID.a0=VID.ar;VID.a1=p.w/p.h||16/9;VID.k=p.i;VID.el=p.el;VID.idx=p.n;VID.x=first?1:0;VID.xd=Math.max(.05,p.T==null?1.2:p.T);if(first)VID.ar=VID.a1;VID.ready=1;VID.pz=0;p.el.loop=!!p.c.lp&&vidNx()==p.n;if(p.el.paused)vPlay(p.el);if(CAM.on)p.el.pause();try{localStorage.rl58c=p.c.id||''}catch(x){}vUI()}
+// Am Ende angekommen: liegt der nächste bereit, hinüber; sonst denselben von vorn. Nie stehen bleiben
+function vidEnd(p){const n=VID.nw;if(n&&n.ok&&n.arm){n.T=.3;vPlay(n.el);return vidGo(n)}if(n&&n.ok)return;try{p.el.currentTime=0}catch(x){}vPlay(p.el)}
+// Wächter: Steht ein Clip, der laufen sollte (Ende verpasst, vom System angehalten, lädt nicht), wird er angeschoben, notfalls neu geladen
+function vidWach(el){const n=performance.now(),c=el.currentTime,w=VID.nw;if(w&&w.go&&!w.ok){if(w.t0==null)w.t0=n;else if(n-w.t0>12000){w.t0=null;VID.nw=null}}if(!VID.ready||VID.pz||CAM.on||VID.na||c!==VID.wc){VID.wc=c;VID.wn=n;if(c!==VID.w1)VID.wz=0;VID.w1=c;return}if(n-VID.wn<1200||w&&w.go)return;VID.wn=n;VID.wz=(VID.wz||0)+1;const E=el.ended||el.duration-c<.15;if(VID.wz%3==1&&!E)vPlay(el);else if(VID.wz%3)vidEnd(VID.P[VID.k]);else{lvLog('Clip stand still und wurde neu geladen');vidArm(VID.idx,1,.4)}}
 // Der nächste spielbare Clip; Dateien mit Fehler werden übersprungen
 const vOk=i=>{const n=VID.list.length;for(let k=0;k<n;k++){const j=((i+k)%n+n)%n;if(!VID.list[j].bad)return j}return-1},vidNx=()=>{if(!VID.nx||VID.hold||VID.list.length<2)return VID.idx;const j=vOk(VID.idx+1);return j<0?VID.idx:j};
 function playVid(i,T,hold){const n=VID.list.length;if(!n)return;i=(i%n+n)%n;VID.hold=hold?1:0;const c=VID.list[i];if(VID.nw&&VID.nw.arm)VID.nw=null;if(!VID.nw&&VID.ready&&VID.idx==i&&!c.bad){VID.pz=0;VID.el.loop=!!c.lp&&vidNx()==i;if(VID.el.paused)vPlay(VID.el);return vUI()}vidArm(i,1,T);if(!hold)msg('Clip: '+vNm(c));vUI()}
@@ -2900,10 +2909,10 @@ function vidDraw(){const A=VID.P[VID.k],B=VID.P[1-VID.k],two=VID.x<1&&(B.up||B.f
  gl.viewport(0,0,w,h);gl.useProgram(pVD);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,two&&B.up?B.t:A.t);const x=two&&B.up?VID.x:1;
  gl.uniform1f(Lc(pVD,'uX'),x*x*(3-2*x));gl.uniform1f(Lc(pVD,'uAr'),ar);gl.uniform1f(Lc(pVD,'uAa'),A.ta);gl.uniform1f(Lc(pVD,'uAb'),B.ta);gl.uniform3f(Lc(pVD,'uGa'),...A.ug);gl.uniform3f(Lc(pVD,'uGb'),...B.ug);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidT);gl.generateMipmap(gl.TEXTURE_2D)}
-function vidStep(dt){const p=VID.P[VID.k],el=p.el;
+function vidStep(dt){const p=VID.P[VID.k],el=p.el;vidWach(el);
  if(VID.x<1){VID.x=Math.min(1,VID.x+dt/VID.xd);const y=VID.x*VID.x*(3-2*VID.x);VID.ar=VID.a0+(VID.a1-VID.a0)*y;if(VID.x>=1){const o=VID.P[1-VID.k];o.up=0;const n=VID.nw;if(n!=o)o.el.pause();else if(n.go&&n.ok)vidGo(n)}}
  // Vor dem Ende den nächsten Clip (oder denselben von vorn) bereitlegen und hinüberblenden
- else if(VID.ready&&!VID.pz&&!CAM.on&&!el.loop&&!el.paused){const d=el.duration;if(isFinite(d)&&d>.6){const L=Math.min(1.6*VID.rate,d*.25),r=d-el.currentTime,n=VID.nw;if(!n&&r<L+1.6*VID.rate)vidArm(vidNx(),0,L/VID.rate);else if(n&&n.arm&&r<L&&n.ok){n.T=L/VID.rate;vPlay(n.el);vidGo(n)}}}}
+ else if(VID.ready&&!VID.pz&&!CAM.on&&!el.loop&&(!el.paused||el.ended)){const d=el.duration;if(isFinite(d)&&d>.6){const L=Math.min(1.6*VID.rate,d*.25),r=d-el.currentTime,n=VID.nw;if(!n&&r<L+1.6*VID.rate)vidArm(vidNx(),0,L/VID.rate);else if(n&&n.arm&&r<L&&n.ok){n.T=L/VID.rate;vPlay(n.el);vidGo(n)}}}}
 // ---- Clips als Bilder: antippen blendet hinüber ----
 let vdG=null;function vUI(){if(!vdG)return;const cur=vNow(),L=VID.list;vLbl.style.display=L.length&&!CAM.on?'none':'';if(!CAM.on&&!L.length)vLbl.textContent='Drohnenflüge, Loops, alles was sich bewegt. Auch per Ziehen aufs Fenster.';vdG.style.display=L.length?'':'none';while(vdG.children.length>L.length)vdG.lastChild.remove();
  L.forEach((c,i)=>{let b=vdG.children[i];if(!b){b=el('button','',`<em></em><u title="Entfernen">${ico('trash')}</u>`,vdG);b.onclick=ev=>{const q=VID.list[[...vdG.children].indexOf(b)];if(!q)return;if(ev.target.closest('u'))return vDel(q);if(CAM.on){camStop(1);const p=VID.P[VID.k];if(p.w)VID.ar=p.w/p.h}if(v[56]<.05)setP(56,.85);if(q==vNow()&&VID.ready)vToggle();else playVid(VID.list.indexOf(q))}}

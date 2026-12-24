@@ -11,12 +11,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # Startet die App auf einem echten Mac und prüft Bild, Aufnahme, MIDI, Fenster.
-  # Zwei getrennte Rechner-Gruppen, denn zeitweise sind bei GitHub stundenlang keine Apple-Silicon-Macs frei.
+  # Zwei Rechner-Gruppen, denn zeitweise ist lange kein Apple-Silicon-Mac frei. Die Intel-Rechner bei GitHub können nicht prüfen: ihrer Grafik fehlen Fließkomma-Bilder.
   selbsttest:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-latest, macos-15-intel]
+        mac: [macos-latest, macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -54,7 +54,7 @@ jobs:
             sips -s format jpeg -Z 900 "$RIPPLE_SELFTEST_DIR/bildschirm.png" --out /tmp/b.jpg > /dev/null || true
             echo SCHIRM_ANFANG; base64 -i /tmp/b.jpg | fold -w 1000; echo SCHIRM_ENDE
             # Ein Rechner ohne Grafik kann nichts prüfen: weder bestanden noch durchgefallen. Zum Veröffentlichen muss ein anderer bestehen.
-            if grep -q '"webgl2":false' "$RIPPLE_SELFTEST_DIR/start.json"; then echo "::warning::Dieser Rechner hat kein WebGL2 – nichts geprüft"; echo "ohne=1" >> "$GITHUB_OUTPUT"; exit 1; fi
+            if grep -qE '"(webgl2|fliess)":false' "$RIPPLE_SELFTEST_DIR/start.json"; then echo "::warning::Diesem Rechner fehlt die nötige Grafik – nichts geprüft"; echo "ohne=1" >> "$GITHUB_OUTPUT"; exit 1; fi
           fi
           cp ~/Movies/"Ripple Live"/* "$RIPPLE_SELFTEST_DIR"/ || true
           cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
@@ -109,7 +109,7 @@ jobs:
       - name: Urteil
         id: urteil
         if: always()
-        run: echo "${{ matrix.mac == 'macos-latest' && 'arm' || 'intel' }}=${{ job.status == 'success' && 'ja' || steps.test.outputs.ohne == '1' && 'ohne' || 'nein' }}" >> "$GITHUB_OUTPUT"
+        run: echo "${{ matrix.mac == 'macos-latest' && 'neu' || 'alt' }}=${{ job.status == 'success' && 'ja' || steps.test.outputs.ohne == '1' && 'ohne' || 'nein' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -117,8 +117,8 @@ jobs:
           path: selbsttest
     outputs:
       # Ein Rechner, der nie frei wurde, schreibt nichts; ein echter Fehler schreibt „nein“, ein Rechner ohne Grafik „ohne“.
-      arm: ${{ steps.urteil.outputs.arm }}
-      intel: ${{ steps.urteil.outputs.intel }}
+      neu: ${{ steps.urteil.outputs.neu }}
+      alt: ${{ steps.urteil.outputs.alt }}
   macos:
     # Universal-App (Apple Silicon + Intel); gebaut auf der weniger gefragten Rechner-Gruppe
     runs-on: macos-15-intel
@@ -188,8 +188,8 @@ jobs:
     # Mindestens ein Mac hat bestanden, keiner hat einen echten Fehler gemeldet
     if: >-
       always() && github.ref == 'refs/heads/tauri' && needs.macos.result == 'success'
-      && (needs.selbsttest.outputs.arm == 'ja' || needs.selbsttest.outputs.intel == 'ja')
-      && needs.selbsttest.outputs.arm != 'nein' && needs.selbsttest.outputs.intel != 'nein'
+      && (needs.selbsttest.outputs.neu == 'ja' || needs.selbsttest.outputs.alt == 'ja')
+      && needs.selbsttest.outputs.neu != 'nein' && needs.selbsttest.outputs.alt != 'nein'
     runs-on: ubuntu-latest
     permissions:
       contents: write
