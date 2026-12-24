@@ -35,9 +35,9 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Kla
 | `mapping` | Flächen und Objekte, ihre Lagen, die Mapping-Speicher, Bildformat, Foto der Wand |
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler |
-| `reaktion` | Audio- und Sensor-Reaktion |
+| `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
-| `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile |
+| `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
 | `controller` | MIDI-Zuordnung und eigene Belegung der Controller |
 | `parameter` | alle Reglernamen, zum Nachschlagen |
 | `medien` | Liste der Bilder und Clips |
@@ -69,7 +69,7 @@ Fehlt das Feld, sind alle Modi an.
 - `regler` haben Namen statt Nummern und gehen von 0 bis 1. Fehlt einer, gilt sein Werkswert. Werte außerhalb werden begrenzt.
 - `mischung` ist die zweite Seite des Crossfaders, `anteil` ihre Stärke. Nur bei gemischten Szenen.
 - `clip` ist die Kennung des Clips (Medium der Art `quelle`), der mit der Szene erscheint, `einblenden` die Art: `landschaft`, `wasser`, `wolke`, `tropfen`, `mischen`, `screen`, `overlay`, `differenz`, `hell-key` oder `dunkel-key`. Beides ist optional: Ohne Angabe läuft der Clip weiter, der gerade zu sehen ist.
-- `stil` und `tiefe` gehören zum Clip und sind optional: `"stil": "neon"`, `"tiefe": { "himmel": 0.4, "nebel": 0.2, "lichtwelle": 0, "traum": 0.9 }`.
+- `stil` und `tiefe` gehören zum Clip und sind optional: `"stil": "neon"`, `"tiefe": { "himmel": 0.4, "nebel": 0.2, "lichtwelle": 0, "traum": 0.9, "schweben": 0.5 }`.
   Mitgelieferte Stile: `neon`, `oel`, `tiefsee`, `mond`, `abend`, `welle`, `sterne`, `kandinsky`. Was die KI aus einem Clip berechnet, steht nicht in der Datei: Jeder Rechner macht das einmal selbst.
 - Optional: `schnell`, `lfo`, `mapping` mit `mappingSchalter` (wenn die Szene ihr eigenes Mapping mitbringt), `bild`.
 

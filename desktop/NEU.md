@@ -1,10 +1,9 @@
-Tiefe & Traum: Deine Flüge werden zur Landschaft, in der die Visuals leben
+Stille & Einmessen: Das Bild hört zu, wenn nichts zu hören ist, und die App findet die Flächen an deiner Wand
 
-- Neu: „Himmel“. Die App misst, was in deinem Clip nah und was fern ist, und lässt die Visuals hinter Bäumen und Bergen aufgehen
-- Neu: „Nebel“ zieht durch die Täler, die nahen Baumkronen bleiben frei
-- Neu: „Lichtwelle“ läuft auf jeden Schlag über das Gelände bis zum Horizont
-- Neu: „Traum“ malt deinen Clip in einem Stil neu und lässt die Bilder ineinanderfließen. Acht Stile, dazu eigene: aus einem Bild oder aus dem, was gerade zu sehen ist
-- Neu: Bewegungen. Regler und Effekte live mitschneiden, sie wiederholen sich im Takt. Acht Plätze, auch in der Projektdatei
-- Alles rechnet auf deinem Mac, ohne Internet. Im Live-Modus ruht die KI, dann laufen nur fertige Bilder
-- Clips einmal vorher vorbereiten: Quellen → Tiefe & Traum → „Alle Clips vorbereiten“
-- Video-Aufnahme liegt jetzt ganz unten im Setup, die Live-Seite gehört den Bewegungen
+- Neu: „Stille“. Verstummt die Musik, zieht sich alles zu einer feinen Linie zusammen und atmet. Mit dem ersten Ton entfaltet sich das Bild wieder. Einschalten unter Reaktion, oder jederzeit von Hand mit der Taste #
+- Neu: „Einmessen“. Der Beamer wirft Streifen, die Kamera schaut zu, danach schlägt die App Fenster, Türen, Nischen und Pfeiler als Flächen vor. Antippen, anlegen, fertig. Wahlweise gleich mit Augen darin
+- Beim Einmessen lässt sich die Kamera wählen, auch ein iPhone. Der Beamer zeigt die gefundenen Umrisse direkt an der Wand
+- „Flächen vorschlagen“ geht auch mit einem geladenen Wandfoto
+- Neu: Regler „Schweben“ bei Tiefe & Traum. Der Flug wird räumlich, im Break steht das Bild und die Kamera gleitet hindurch, beim Drop fliegt es weiter
+- Neu: Schalter „Im Takt der Musik“ bei Clips. Schleifen beginnen auf der Eins, im Break fliegt der Clip langsam
+- Die Taktzählung verliert keine Schläge mehr, wenn der Rechner kurz ins Stocken gerät
