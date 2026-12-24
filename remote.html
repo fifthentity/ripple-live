@@ -6,12 +6,12 @@
 <title>Ripple Remote</title>
 <meta name="claude:search" content="Ripple Remote turns an iPad into a touch controller and motion sensor for Ripple Live running on a Mac: faders, pads, drawing waves, tilt and microphone, connected directly over the local network.">
 <style>
-:root{--a:#4cc3ff;--bg:#07090e;--p:#12151d;--l:#222836;--t:#e8ecf4;--d:#8b95a8;--ink:#0a0c12}
+:root{--a:#4cc3ff;--a2:var(--a);--bg:#0a0b0e;--p:#16181e;--l:#262a33;--t:#eceef3;--d:#8f95a3;--ink:#0a0c12;--sf:#ffffff26;--sf:color-mix(in srgb,var(--a) 22%,#16181e)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 input{accent-color:var(--a)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:14px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;font-weight:500;color:var(--t);background:var(--p);border:0;border-radius:12px;padding:10px 12px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-button.on{background:var(--a);color:var(--ink)}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}button:disabled{opacity:.35}
+button.on{background:var(--sf);color:var(--a)}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}button:disabled{opacity:.35}
 button:active{filter:brightness(1.4)}
 .hide{display:none!important}
 /* pairing */
@@ -51,7 +51,7 @@ button:active{filter:brightness(1.4)}
 #tabs{display:flex;gap:5px;overflow-x:auto;flex:none;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{padding:7px 10px;font-size:12px;white-space:nowrap;flex:none;letter-spacing:.05em}
 #fds{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px;-webkit-overflow-scrolling:touch}
 .fd{position:relative;height:50px;flex:none;border-radius:12px;background:var(--p);overflow:hidden;touch-action:pan-y}
-.fd i{position:absolute;left:0;top:0;bottom:0;background:#ffffff26;background:color-mix(in srgb,var(--a) 38%,transparent);border-right:2px solid var(--a);box-sizing:border-box;pointer-events:none}
+.fd i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--a),var(--a2));opacity:.42;border-right:3px solid #fff;box-sizing:border-box;pointer-events:none}
 .fd span{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;text-shadow:0 1px 3px #000;font-weight:600}
 .fd em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;pointer-events:none;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
 .fd.act{outline:1px solid var(--a);outline-offset:-1px}
@@ -69,7 +69,9 @@ button:active{filter:brightness(1.4)}
 #mods .mb{font-size:16px;font-weight:600;padding:16px 8px;background:#1a1f2b;flex-direction:column;gap:3px}#mods .mb small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}#mods .mb.on{background:var(--a)}#mods .mb.er{background:#5a1620;color:#fff}
 #mods .sg{display:flex;gap:4px}#mods .sg button{flex:1;padding:8px 2px;font-size:12px}
 #ctl.live #tabs,#ctl.live #sen,#ctl.live #tools,#ctl.live #cw,#ctl.live #cm,#ctl.live #pd>.xt{display:none}#ctl.live #pd{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#ctl.live #pd>button{padding:12px 4px}#ctl.live #fds .fd{height:auto;flex:1;min-height:54px;max-height:120px}
-#pd button.lit{background:var(--a);color:var(--ink)}#pd button.lit[data-k=rec]{background:#d92b3f;color:#fff}
+#pd button.lit{background:var(--sf);color:#fff;box-shadow:inset 0 0 0 1.5px var(--a)}#pd [data-k=black].lit{background:#fff;color:#000}
+#mos{display:grid;grid-template-columns:repeat(3,1fr) 1.7fr;gap:8px;grid-column:1/-1}#pd #mos button{font-size:15px;font-weight:650;min-height:58px;color:#fff;position:relative;overflow:hidden;flex-direction:row;touch-action:manipulation;filter:saturate(.75) brightness(.7)}#pd #mos button.cur{filter:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--a)}#mos .m0{background:linear-gradient(150deg,#3d5672,#171a21 75%)}#mos .m1{background:radial-gradient(circle at 80% 40%,#ffe2a6 0 9%,#ffb25c 17%,transparent 46%),linear-gradient(165deg,#ff7a59,#c43d72 55%,#4a1f55)}#mos .m2{background:linear-gradient(103deg,transparent 60%,#ff3b30 63%,#7a120f 67%,transparent 78%),linear-gradient(180deg,#2a2e36,#08090b 75%)}#pd #mos .ten{filter:none;touch-action:none;background:var(--p)}#pd #mos .ten.on{background:linear-gradient(90deg,var(--a),var(--a2));color:var(--ink)}
+@media(max-width:760px){#mos{grid-template-columns:repeat(3,1fr)}#pd #mos .ten{grid-column:1/-1}}#pd button.lit[data-k=rec]{background:#d92b3f;color:#fff}
 #lost{position:fixed;inset:auto 0 0 0;padding:14px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom));background:#2a0d10ee;display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 #msg{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:#000c;border:1px solid var(--l);padding:6px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
 </style></head><body>
@@ -100,11 +102,11 @@ button:active{filter:brightness(1.4)}
 const $=s=>document.querySelector(s);
 const IC={live:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',pause:'M9 5v14M15 5v14',clr:'M5 15l8-8 6 6-6 6H9zM13 19h7',wall:'M4 6h16v12H4zM4 12h16M10 6v6M14 12v6',wave:'M3 9c3 0 3-3 6-3s3 3 6 3 3-3 6-3M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3',undo:'M9 7l-4 4 4 4M5 11h9a5 5 0 0 1 0 10h-2',
  fx0:'M12 4v2M12 18v2M4 12h2M18 12h2M6.500 6.500l1.400 1.400M16.100 16.100l1.400 1.400M17.500 6.500l-1.400 1.400M7.900 16.100l-1.400 1.400M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',fx1:'M13 3L6 14h5l-1 7 8-12h-5z',fx2:'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16',fx3:'M4 7h10M17 7h3M4 12h4M11 12h9M4 17h12',fx4:'M12 4v16M9 7l-5 10h5zM15 7l5 10h-5z',fx5:'M5 11a6 6 0 1 0 12 0a6 6 0 1 0-12 0M16 16l4 4M11 8v6M8 11h6',fx6:'M20 12a8 8 0 1 1-3-6.200M20 4v4h-4M12 8v4l3 2',fx7:'M5 5h14v14H5zM10 9v6M14 9v6',
- black:'M4 5h16v14H4zM4 5l16 14',safe:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',drop:'M12 4c4 5 6 7.500 6 10.500a6 6 0 0 1-12 0C6 11.500 8 9 12 4z',tap:'M8 20h8L14 5h-4zM12 15l5-8',round:'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',obj:'M2.500 12S6 6 12 6s9.500 6 9.500 6S18 18 12 18 2.500 12 2.500 12zM9.500 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',blink:'M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2',chain:'M10 14l4-4M9 11l-2.500 2.500a3 3 0 0 0 4.200 4.200L13 15M15 13l2.500-2.500a3 3 0 0 0-4.200-4.200L11 9',stasis:'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9',rec:'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0'};
+ black:'M4 5h16v14H4zM4 5l16 14',safe:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',drop:'M12 4c4 5 6 7.500 6 10.500a6 6 0 0 1-12 0C6 11.500 8 9 12 4z',tap:'M8 20h8L14 5h-4zM12 15l5-8',round:'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',obj:'M2.500 12S6 6 12 6s9.500 6 9.500 6S18 18 12 18 2.500 12 2.500 12zM9.500 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',blink:'M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2',chain:'M10 14l4-4M9 11l-2.500 2.500a3 3 0 0 0 4.200 4.200L13 15M15 13l2.500-2.500a3 3 0 0 0-4.200-4.200L11 9',stasis:'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9',ten:'M5 4l7 7 7-7M12 11v9M8 20h8',rec:'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0'};
 const ic=k=>IC[k]?'<svg class="i" viewBox="0 0 24 24"><path d="'+IC[k].replace(/(\.\d*?)0+(?=\D|$)/g,'$1')+'"/></svg>':'';
 document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=ic(b.dataset.i)+'<span>'+b.textContent+'</span>');
-const held=new Set();setInterval(()=>held.forEach(k=>send({t:'f',k,v:2})),500);
-const HOLD=k=>k=='stasis'||/^fx\d$/.test(k);
+let moB=[],moC=0;const held=new Set();setInterval(()=>held.forEach(k=>send({t:'f',k,v:2})),500);
+const HOLD=k=>k=='stasis'||k=='ten'||/^fx\d$/.test(k);
 let pc=null,dc=null,cfg=null,ans='',mode=0,vals=[],tool=0,curG=null,lastSt=0;
 const hold=new Map();// param -> time until which incoming values are ignored (finger on fader)
 const say=t=>{const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1800)};
@@ -155,13 +157,13 @@ function wire(ch){dc=ch;
  ch.onopen=()=>{clearTimeout(jT);pst('Verbunden');$('#pair').classList.add('hide');$('#ctl').classList.remove('hide');$('#lost').classList.add('hide');wake();sizeXY()};
  ch.onclose=lost;
  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(m.t=='cfg'){cfg=m;build();send({t:'hi',ver:51})}
+  if(m.t=='cfg'){cfg=m;build();moC=-1;send({t:'hi',ver:52})}
   else if(m.t=='st'){lastSt=performance.now();$('#dot').classList.add('ok');$('#lost').classList.add('hide');
    if(m.m!=mode){mode=m.m;markModes();buildTabs()}
    if(m.ar&&Math.abs(m.ar-(cfg.ar||0))>.01){cfg.ar=m.ar;sizeXY()}
    vals=m.v.map(x=>x/1000);updFaders();
    $('#pz').classList.toggle('on',!!m.pz);if(pB.evo)pB.evo.classList.toggle('lit',!!m.evo);
-   prB.forEach((b,i)=>{const h=m.pr.includes(i),n=(m.pn&&m.pn[i])||(h?'Szene '+(i+1):'leer');b.classList.toggle('has',h);b.classList.toggle('cur',m.cp===i);b.disabled=!h;if(b.lastChild.textContent!==n)b.lastChild.textContent=n});if(m.b!=null){const q=m.b?m.b+' BPM':'– BPM';if($('#bpm').textContent!==q)$('#bpm').textContent=q;[...$('#bts').children].forEach((x,i)=>x.classList.toggle('on',i==m.bt))}updMods(m)}
+   prB.forEach((b,i)=>{const h=m.pr.includes(i),n=(m.pn&&m.pn[i])||(h?'Szene '+(i+1):'leer');b.classList.toggle('has',h);b.classList.toggle('cur',m.cp===i);b.disabled=!h;if(b.lastChild.textContent!==n)b.lastChild.textContent=n});if(m.mo!=null&&m.mo!==moC){moC=m.mo;moB.forEach((b,i)=>b.classList.toggle('cur',i==moC));markModes()}if(m.b!=null){const q=m.b>0?m.b+' BPM':m.b?'~'+-m.b+' BPM':'– BPM';if($('#bpm').textContent!==q)$('#bpm').textContent=q;[...$('#bts').children].forEach((x,i)=>x.classList.toggle('on',i==m.bt))}updMods(m)}
   else if(m.t=='msg')say(m.s)}}
 setInterval(()=>{if(dc&&dc.readyState=='open'&&performance.now()-lastSt>2500)$('#dot').classList.remove('ok')},1000);
 
@@ -180,16 +182,16 @@ const pB={},prB=[],mB={};let fdEls=[];
 function build(){
  const md=$('#md');md.innerHTML='';cfg.modes.forEach(([i,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>send({t:'m',m:i});md.appendChild(b);mB[i]=b});
  cfg.grp=[];let g='';cfg.PR.forEach((q,i)=>{if(q[1])g=q[1];cfg.grp[i]=g});
- const pd=$('#pd');pd.innerHTML='';const sc=document.createElement('div');sc.id='scn';pd.appendChild(sc);const fr=document.createElement('div');fr.id='fxr';pd.appendChild(fr);
+ const pd=$('#pd');pd.innerHTML='';const mo=document.createElement('div');mo.id='mos';moB=(cfg.mds||[]).map((q,i)=>{const b=document.createElement('button');b.className='m'+i;b.textContent=q[0];b.onclick=()=>send({t:'f',k:'md'+i});mo.appendChild(b);return b});if(moB.length)pd.appendChild(mo);const sc=document.createElement('div');sc.id='scn';pd.appendChild(sc);const fr=document.createElement('div');fr.id='fxr';pd.appendChild(fr);
  for(let i=0;i<16;i++){const b=document.createElement('button');b.innerHTML='<i>'+(i+1)+'</i><span></span>';b.onclick=()=>{send({t:'pr',n:i});hit(b)};sc.appendChild(b);prB[i]=b}
- cfg.BT.forEach(([n,k])=>{const b=document.createElement('button');b.innerHTML=ic(k)+'<span></span>';b.lastChild.textContent=n;b.dataset.k=k;const fx=/^fx\d$/.test(k);if(!fx&&!LVP.includes(k))b.className='xt';pB[k]=b;
+ cfg.BT.forEach(([n,k])=>{if(/^md\d$/.test(k))return;const b=document.createElement('button');b.innerHTML=ic(k)+'<span></span>';b.lastChild.textContent=n;b.dataset.k=k;const fx=/^fx\d$/.test(k);if(!fx&&!LVP.includes(k))b.className='xt';pB[k]=b;
   // Halten-Tasten: jeder Finger zählt für sich, Loslassen kommt auch bei Abbruch an
   if(HOLD(k)){let id=null;const up=e=>{if(e.pointerId!==id)return;id=null;held.delete(k);send({t:'f',k,v:0});b.classList.remove('on')};b.onpointerdown=e=>{if(id!=null)return;id=e.pointerId;try{b.setPointerCapture(id)}catch(x){}held.add(k);send({t:'f',k,v:1});b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up}
-  else b.onclick=()=>{send({t:'f',k});hit(b)};(fx?fr:pd).appendChild(b)});if(!fr.children.length)fr.remove();
+  else b.onclick=()=>{send({t:'f',k});hit(b)};if(k=='ten')b.className='ten';(k=='ten'?mo:fx?fr:pd).appendChild(b)});if(!fr.children.length)fr.remove();
  {const b=document.createElement('button');b.innerHTML=ic('rec')+'<span>Aufnahme</span>';b.dataset.k='rec';pB.rec=b;let t=0;b.onclick=()=>{if(!ST.rec)return send({t:'mod',k:'rec',v:1});const n=performance.now();if(n-t<2500){t=0;send({t:'mod',k:'rec',v:0})}else{t=n;say('Nochmal tippen beendet die Aufnahme')}};pd.appendChild(b)}
  markModes();lvw();sizeXY()}
 const hit=b=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
-function markModes(){const c=cfg&&cfg.acc&&cfg.acc[mode];if(c)document.documentElement.style.setProperty('--a',c);Object.entries(mB).forEach(([i,b])=>b.classList.toggle('on',+i==mode))}
+function markModes(){const c=cfg&&(moC>0&&cfg.mds&&cfg.mds[moC][2]||cfg.acc&&cfg.acc[mode]);if(c){document.documentElement.style.setProperty('--a',c);document.documentElement.style.setProperty('--a2',moC==1?'#ff5f8f':moC==2?'#8d99ad':c)}Object.entries(mB).forEach(([i,b])=>b.classList.toggle('on',+i==mode))}
 const relOf=()=>{const r=cfg.rel[mode]||[];return r.length?r:cfg.PR.map((_,i)=>i).filter(i=>!cfg.dead.includes(i))};
 function buildTabs(){if(!cfg)return;if(LVW)return buildFaders(cfg.PR[65]?[65,5,7,8,61]:[5,7,8,61]);const rel=relOf(),gs=[...new Set(rel.slice().sort((a,b)=>a-b).map(i=>cfg.grp[i]))];
  if(!gs.includes(curG))curG=gs.includes('WELLE & FARBE')?'WELLE & FARBE':gs[0];
