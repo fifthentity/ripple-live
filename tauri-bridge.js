@@ -222,6 +222,12 @@
       rcL.after(b);
       b.onclick = () => inv('rec_reveal').catch(er => say('Ordner: ' + er));
     }
+    // Die Hinweise der Web-App sprechen vom Browser-Speicher; hier liegt die Datei schon auf der Platte.
+    const rcSt = document.getElementById('rcSt');
+    if (rcSt) new MutationObserver(() => {
+      const t = rcSt.textContent, n = t.replace(/Unten mit „Sichern“ auf die Festplatte holen\./, 'Liegt in Filme → Ripple Live.');
+      if (n !== t) rcSt.textContent = n;
+    }).observe(rcSt, { childList: true, characterData: true, subtree: true });
     // Nur Formate anbieten, die dieser WebView wirklich aufnehmen kann (macOS: MP4 ja, MKV nein).
     try {
       const sel = document.getElementById('rcM');
