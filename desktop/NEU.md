@@ -6,6 +6,7 @@ Set & Forget: Evolve führt durch den Abend, der Laptop lässt sich sperren, und
 - Neu in der Klangskulptur: „Teilung“ (eine Form, zwei, vier oder acht), „Kristall“ und „Muster“. In Prisma Legacy vier Gestalten
 - Neu und ab Werk aus: „Aura“, ein Zusatz zur Skulptur. Eingeschaltet wachsen Waben im Takt über ihre Oberfläche („Haut“), und die Form atmet und strömt („Trance“). Ausgeschaltet bleibt alles, wie es war, auch bei Evolve
 - Zerfall über 4, 8, 16 oder 32 Takte. Lange Umläufe fressen sich langsam durch die Form
+- Neu: „Spannung“ sammelt die Skulptur. Solange du hältst, verschmelzen mehrere Körper zu einem, und Staub zieht sich zur Mitte zusammen. Beim Drop springt alles auseinander. Bisher wurde das Bild dabei nach einigen Sekunden fast schwarz
 - Neu: Videos, Bilder und jetzt auch GIFs einfach ins Fenster ziehen, als Clip oder als Objekt auf die Bühne
 - Neu: Launchpad Mini MK3, APC40 mkII und Launch Control XL als Zeichnung im MIDI-Setup. Taste anklicken, Funktion wählen, Farbe wählen. Auf Wunsch läuft das Bild auf den Pads mit
 - Der Mauszeiger ist auf dem Beamer unsichtbar

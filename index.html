@@ -1634,6 +1634,8 @@ function mdTick(){const t=performance.now(),dk=SP.on&&SP.c&&SP.c.m;for(const d o
  if(!M.length)continue;if(d.id=='apc')M.forEach(m=>mdSend(d,m));else if(d.id=='lpm')mdSend(d,[240,0,32,41,2,13,3,...M.flat(),247]);else mdSend(d,[240,0,32,41,2,d.hd,120,8,...M.flat(),247])}}
 // ---- Zeichnen ----
 const puBog=(r,x)=>{const a=-225*Math.PI/180,b=a+Math.max(.001,x)*270*Math.PI/180,p=w=>(r*Math.cos(w)).toFixed(1)+' '+(r*Math.sin(w)).toFixed(1);return`M${p(a)}A${r} ${r} 0 ${x>.667?1:0} 1 ${p(b)}`},puTx=(s,n)=>s.length>n?s.slice(0,n-1).trim()+'…':s,
+ // Echte Breite einer Beschriftung bei Schriftgröße 1, damit sie in jede Taste passt
+ puMb=(()=>{let c;return t=>{c=c||document.createElement('canvas').getContext('2d');c.font='600 20px Inter,system-ui,sans-serif';return c.measureText(t).width/20}})(),
  puKz=(q,d,k)=>{if(!q)return'';const a=q.slice(2);return q[0]=='s'?+q.slice(1)+1+'':q[0]=='a'&&{one:'Eins',rec:'Aufnahme',prev:'Zurück',next:'Vor',shift:'Umschalt',up:'1–8',dn:'9–16',nm:'Bremsen',np:'Anschub',A:'Seite A',B:'Seite B'}[a]||{'f:gsn':'Gestalt','f:zfd':'Dauer','f:ten':'Spannung','f:blink':'Auslösen','f:obj':'Objekte','f:chain':'Kette','f:safe':'Sicher','f:xon':'X-Fader'}[q]||mdNm(q)};
 function puZeich(d,gr){const G=PUG[d.id];let H=`<svg class="pu${gr?' gr':''}" viewBox="0 0 ${G.w} ${G.h}"><rect class=bo x=3 y=3 width=${G.w-6} height=${G.h-6} rx=34 />${gr?G.z:''}`;for(const{k,t,x,y,w,h}of G.L){H+=`<g class="e ${t}" data-k="${k}" transform="translate(${x.toFixed(1)} ${y})">`;
   if(t=='p'||t=='b')H+=`<rect class=q x=${-w/2} y=${-h/2} width=${w} height=${h} rx=${t=='p'?9:8} />`+(gr?'<text class=n></text>':'');
@@ -1646,7 +1648,7 @@ function puMal(R,d,t,gr){if(!R)return;const G=PUG[d.id],nl=gr&&t-PU.lt>400;if(nl
   if(e.t=='p'||e.t=='b'){const c=mdKann(d,r.k)<0?'':mdAus(d,r.k,t)[1];if(c!==r.c){r.c=c;r.q.style.fill=c;const m=/\d+,\d+,\d+/.exec(c),y=m?m[0].split(',').reduce((a,x,j)=>a+x*[.3,.59,.11][j],0):0;r.g.classList.toggle('he',y>120);r.g.classList.toggle('le',!!c)}}
   else{const q=mdTg(d,r.k),C=d.C[r.k],x=!q?0:C&&C.x!=null&&!d.enc(r.k)&&!d.rel(r.k)?C.x:mdV(q);if(Math.abs(x-r.x)>.003){r.x=x;if(r.ri){r.ri.setAttribute('d',puBog(e.w,x));r.zg.setAttribute('transform',`rotate(${(-135+270*x).toFixed(1)})`)}else{const T=e.t=='x'?`translate(${((x-.5)*(e.w-50)).toFixed(1)} 0)`:`translate(0 ${((.5-x)*(e.h-58)).toFixed(1)})`;r.cp.setAttribute('transform',T);r.ck.setAttribute('transform',T)}}
    if(d.L&&r.q){const an=q&&C&&C.p&&C.q===q,c=!q?'':an?'g':'';if(c!==r.c){r.c=c;r.g.classList.toggle('gf',!!c)}}}
-  if(nl){const q=puRoh(d,r.k),m=mdTg(d,r.k),s=!m&&q[0]!='-'&&!q?(e.t=='b'?e.a:''):puKz(m||'',d,r.k),ta=e.t=='p'||e.t=='b',z=ta?Math.floor((e.w-6)/5.600):15,T=e.t=='b'&&e.w<60&&s.length>2&&e.a?e.a:puTx(s,z);if(T!==r.t){r.t=T;r.n.textContent=T;const za=/^\d{1,2}$/.test(T)&&!!m;r.g.classList.toggle('za',za);if(ta)r.n.style.fontSize=za?'':Math.min(14,(e.w-6)/Math.max(1,T.length*.56)).toFixed(1)+'px'}r.g.classList.toggle('lr',!m)}
+  if(nl){const q=puRoh(d,r.k),m=mdTg(d,r.k),s=!m&&q[0]!='-'&&!q?(e.t=='b'?e.a:''):puKz(m||'',d,r.k),ta=e.t=='p'||e.t=='b',z=ta?Math.floor((e.w-6)/5.600):15,T=e.t=='b'&&e.w<60&&s.length>2&&e.a?e.a:puTx(s,z);if(T!==r.t){r.t=T;r.n.textContent=T;const za=/^\d{1,2}$/.test(T)&&!!m;r.g.classList.toggle('za',za);if(ta)r.n.style.fontSize=za?'':Math.min(14,(e.w-6)/Math.max(1,puMb(T))).toFixed(1)+'px'}r.g.classList.toggle('lr',!m)}
   if(gr){r.g.classList.toggle('on',PU.s.includes(r.k));r.g.classList.toggle('dr',PU.dr===r.k||!!(d.C[r.k]&&d.C[r.k].h))}})}
 // ---- Belegen ----
 // Rohes Ziel einer Taste in der gewählten Ebene: eigene Zuordnung, sonst ab Werk. '-' heißt: bewusst nichts
@@ -2263,7 +2265,7 @@ function ksLine(T,V,x,o){let P=KS.p;const w=T.w,h=T.h,U=n=>Lc(P,n),ar=w/h,tn=o.s
 const ksDep=T=>{if(T.d)return;T.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,T.w,T.h);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.d)};
 const ksRo=a=>a>1.35?Math.PI/2:0,ksPxH=s=>{const P=s.p,A=cv.width/cv.height,d=(a,b)=>Math.hypot((P[a][0]-P[b][0])*A,P[a][1]-P[b][1]);return Math.min(1.25,Math.max(d(3,0),d(2,1)))*cv.height};
 // Werte des Modus „Klang“ aus den gemeinsamen Reglern
-const ksMo=()=>{const a=cv.width/cv.height,z=2**((e[31]-.5)*12);return{am:4**((e[7]-.5)*2),ln:(1+e[19]*6.7)*(a>1.35?1.25:1),zo:(a>1.35?2.75:2.15)*z*2**((e[15]-.5)*3),lw:.45+2.6*e[12],tw:(e[48]-.5)*4*Math.abs(e[48]-.5)*2,fm:KS.fm,ev:KS.ev,ro:ksRo(a)+e[16]*Math.PI,wa:.16*e[39]**7*(1-p),wz:z,gs:ksG(e[72]),z:e[73]>.02||KS.zh||KS.zu||KS.zg?KS.z:0,te:e[75]>.02?ksTe(e[75]):null,tr:ksTr(e[76]),kr:ksKr(e[77],e[78]),ht:e[79]>.004?e[79]:0,rd:.8*sst(.1,.9,e[76])}};
+const ksMo=()=>{const a=cv.width/cv.height,z=2**((e[31]-.5)*12);return{am:4**((e[7]-.5)*2),ln:(1+e[19]*6.7)*(a>1.35?1.25:1),zo:(a>1.35?2.75:2.15)*z*2**((e[15]-.5)*3),lw:.45+2.6*e[12],tw:(e[48]-.5)*4*Math.abs(e[48]-.5)*2,fm:KS.fm,ev:KS.ev,ro:ksRo(a)+e[16]*Math.PI,wa:.16*e[39]**7*(1-p),wz:z,gs:ksG(e[72]),z:e[73]>.02||KS.zh||KS.zu||KS.zg?KS.z:0,te:(x=>x>.02?ksTe(x):null)(e[75]*(1-KS.su)),tr:ksTr(e[76]),kr:ksKr(e[77],e[78]),ht:e[79]>.004?e[79]:0,rd:.8*sst(.1,.9,e[76])}};
 // HAUT (79): Auf der Oberfläche der Skulptur wächst ein Wabenmuster. Jeder Schlag bringt an der Klangkante eine neue Reihe Zellen hervor; laute Töne werden zu großen Waben,
 // Nachbarn stecken sich an und verschmelzen, um sie herum laufen feine Echo-Linien. Gezeichnet werden nur Umrisse, Vorderes verdeckt Hinteres. Bei 0 wird nichts davon gerechnet.
 // Zelle = [Größe, Glut]. Quer liegt die Tonhöhe, längs das Alter: Die Haut merkt sich die letzten Takte.
@@ -2338,7 +2340,9 @@ const ksDa=x=>4<<Math.round(Math.min(1,Math.max(0,x||0))*3);
 function ksZs(k,quiet){KS.zk=k;KS.zn=0;KS.zf=0;KS.zv=0;if(quiet)return;if(ksDa(KS.zd)>4)KS.zv=1;else ksVw()}
 // Beim Drop: Was ganz ist, zerspringt. Was schon Staub ist, fügt sich schlagartig zusammen
 function ksZd(){if(KS.za<.02)return;KS.zv=0;if(KS.zl>.5&&!KS.zh){KS.zk=0;KS.zn=ksDa(KS.zd)>4?0:1e9;KS.zw=1;KS.zf=1}else{KS.zw=0;ksZs(Math.min(1,.55+KS.za*.6),1);if(ksDa(KS.zd)>4)KS.zw=6}}
-function ksZt(dt,n){const a=KS.za,L=4*ksDa(KS.zd),lg=L>16,
+// SOG: folgt der gehaltenen Spannung, erst nach gut einer Sekunde. Loslassen gibt schnell, aber nicht sprunghaft wieder frei
+KS.su=0;
+function ksZt(dt,n){{const g=sst(.35,.95,MO.tn);KS.su=g>KS.su?g:KS.su+(g-KS.su)*(1-Math.exp(-dt*7));if(!(KS.su>.002))KS.su=0}const a=KS.za,L=4*ksDa(KS.zd),lg=L>16,
   // Lange Umläufe rechnen in Schlägen statt in Bildern: So sind sie auch auf einem langsamen Rechner zur Eins fertig
   dq=BK.bp-KS.bv,db=dq>0&&dq<4?Math.min(2,dq):0;KS.bv=BK.bp;KS.za=0;
  if(n!==KS.zb){const d=n-KS.zb;KS.zb=n;KS.zn+=d>0&&d<9?d:0;const eins=((n%16)+16)%16==0;
@@ -2358,10 +2362,11 @@ function ksZt(dt,n){const a=KS.za,L=4*ksDa(KS.zd),lg=L>16,
  if(KS.zl<=0){if(KS.zy){KS.zy=0;KS.zs=(KS.zs+2.399)%40}KS.zf=KS.zu=0;KS.zg=KS.zr?1:0}
  // Kurz: Die Striche fliegen auseinander. Lang: Sie treiben langsam, und die Strömung wandert weiter, damit nie etwas stillsteht
  else if(lg&&!KS.zw&&!KS.zh&&!KS.zr){KS.zy=Math.min(1,KS.zy+db*(.3+.7*KS.zl)/(L*.55));KS.zs+=dt*.021}else KS.zy=Math.min(1,KS.zy+dt*(.1+.25*KS.zl));
- if(KS.zr)KS.zg=1;KS.z=sst(0,1,KS.zl)}
+ if(KS.su)KS.zy=Math.min(KS.zy,1-.75*KS.su);if(KS.zr)KS.zg=1;KS.z=sst(0,1,KS.zl)}
 // KS.zr: Evolve zieht den Staub wie einen Vorhang vor, während sich dahinter die Form ändert
 const ksDrop=()=>{if(!rgDrop())ksVw();ksZd()};
 // Gehalten von Hand: Taste, Fernbedienung, MIDI
+const ks9=()=>XF.act?[0,1].reduce((a,i)=>a+(XF.S[i]&&XF.S[i].m==9?i?XF.w:1-XF.w:0),0):mode==9?1:0;
 function ksZh(on){if(on&&!((XF.act?XF.k9:mode==9)||KS.L.length||KS.zh))msg('Zerfall wirkt auf die Klangskulptur');KS.zh=on?1:0;KS.zf=0;if(!on)KS.zu=1}
 // Beim Drop zur nächsten Gestalt, am Ende denselben Weg zurück. Höchstens alle vier Sekunden
 try{KS.vw=localStorage.rl60v=='1'?1:0;ksV.set(KS.vw)}catch(x){}
@@ -2373,7 +2378,7 @@ function ksRun(dt,t,stm){if(KS.bad>9)return;try{
  const M=(XF.act?XF.k9:mode==9)&&!OB.sk,L=KS.L;L.length=0;let ey=0;if(OB.a>.004)for(const s of OB.L){const o=s.o;if(s.en===0||!(o.al*(s.lv??1)>.004))continue;if(o.k==32)L.push(s);else if(o.kl>.01&&KSE[o.k])ey=Math.max(ey,ksPxH(s)*KSE[o.k][3]*(1.1+3.6*o.kl))}
  const vis=M||L.length||ey;ksTick(dt,t,stm,vis);
  if(KS.T.size&&t-(KS.tf||0)>2000){KS.tf=t;const n=performance.now();for(const[k,T]of KS.T)if(n-T.use>6000&&k!='th'){ksFree(T);KS.T.delete(k)}for(const[k,q]of KS.m)if(n-q.use>6000)KS.m.delete(k)}
- ksTrT(paused?0:dt*Math.min(1,stm+.25));if(e[79]>.004){const q=paused?0:dt*Math.min(1,stm);htTick(q,q*500/BK.per,e[79])}if(!vis||!ksPrg(M))return;ksUp();const D=paused?0:dt*Math.min(1,stm+.25);ksZt(paused?0:dt,BK.n);
+ ksTrT(paused?0:dt*Math.min(1,stm+.25));if(e[79]>.004){const q=paused?0:dt*Math.min(1,stm);htTick(q,q*500/BK.per,e[79])}if(!vis)KS.su=0;if(!vis||!ksPrg(M))return;ksUp();const D=paused?0:dt*Math.min(1,stm+.25);ksZt(paused?0:dt,BK.n);
  if(M)xfAll(c=>{if(e[73]>=KS.za){KS.za=e[73];KS.zd=e[74]}const f=Math.min(3,e[51]*3.99|0),ev=e[55]>.5&&ksEvOk()?1:0;if(f!=KS.fm||ev!=KS.ev){if(KS.fm>=0&&xf>=1&&!XF.act)startFade(1.2);KS.fm=f;KS.ev=ev}
   const k=Math.min(1,2560/Math.max(cv.width,cv.height)),x=ksCam(KS.V,D,e[40],e[45],e[17],2*e[5],ksG(e[72]));ksLine(ksTg('mo'+c,Math.round(cv.width*k),Math.round(cv.height*k)),KS.V,x,ksMo())},9);
  // Objekte mit gleichen Werten teilen sich ein Bild; höchstens acht verschiedene
@@ -2603,7 +2608,7 @@ function fxDraw(dt,t){if(!FX.act)return;const P=FX.p;try{
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P);const T=(u,x)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x)};T(5,FX.nT||mdNo.t);T(10,tex[cur]);T(12,FX.g?FX.g[1].t:mdNo.t);gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D_ARRAY,FX.zA);T(0,FX.t);
  // Strobe im Takt, aber nie schneller als 10 Blitze pro Sekunde
  let dv=4;while(dv>1&&dv*1000/BK.per>10)dv/=2;const bf=((BK.bp%1)+1)%1,a=FX.a,u=(n,x)=>gl.uniform1f(Lc(P,n),x);
- gl.uniform4f(Lc(P,'uA'),a[0],a[1],a[2],a[3]);gl.uniform4f(Lc(P,'uB'),a[4],a[5],a[6],FX.nOk?a[7]:0);gl.uniform4f(Lc(P,'uMa'),MO.a[1],MO.a[2],MO.gr,Math.max(MO.br,MO.tn));gl.uniform4f(Lc(P,'uMb'),MO.k,MO.sw,MO.tn,MO.dr);gl.uniform4f(Lc(P,'uMc'),MO.dt,(((BK.bp/(MO.m==1?64:4))%1)+1)%1,(t/40|0)%97,MO.m);u('uTo',MO.to);u('uAm',FX.amt);u('uT',tv%1000);u('uBt',bf);u('uK',Math.exp(-bf*4));u('uAs',cv.width/cv.height);u('uZi',FX.zI);u('uZn',FX.a[6]>.003&&FX.zA?FX.zN:0);u('uFl',Math.min(1,FX.fl*(.4+.9*FX.amt)));u('uSt',(bf*dv)%1<.42?1:0);gl.uniform2f(Lc(P,'uZt'),2**((e[31]-.5)*12),e[32]);gl.drawArrays(gl.TRIANGLES,0,3);FX.bad=0}
+ gl.uniform4f(Lc(P,'uA'),a[0],a[1],a[2],a[3]);gl.uniform4f(Lc(P,'uB'),a[4],a[5],a[6],FX.nOk?a[7]:0);gl.uniform4f(Lc(P,'uMa'),MO.a[1],MO.a[2],MO.gr,Math.max(MO.br,MO.tn));gl.uniform4f(Lc(P,'uMb'),MO.k,MO.sw,MO.tn*(1-KS.su*(.24+.31*KS.z)*ks9()),MO.dr);gl.uniform4f(Lc(P,'uMc'),MO.dt,(((BK.bp/(MO.m==1?64:4))%1)+1)%1,(t/40|0)%97,MO.m);u('uTo',MO.to);u('uAm',FX.amt);u('uT',tv%1000);u('uBt',bf);u('uK',Math.exp(-bf*4));u('uAs',cv.width/cv.height);u('uZi',FX.zI);u('uZn',FX.a[6]>.003&&FX.zA?FX.zN:0);u('uFl',Math.min(1,FX.fl*(.4+.9*FX.amt)));u('uSt',(bf*dv)%1<.42?1:0);gl.uniform2f(Lc(P,'uZt'),2**((e[31]-.5)*12),e[32]);gl.drawArrays(gl.TRIANGLES,0,3);FX.bad=0}
  catch(x){if(++FX.bad==10)lvLog('Master-Effekte abgeschaltet: '+x.message);FX.act=0}}
 addEventListener('blur',()=>{FX.h.fill(0);tenOff(1)});document.addEventListener('visibilitychange',()=>{if(document.hidden){FX.h.fill(0);tenOff(1)}});
 // STIMMUNGEN: Farbfilter, Verhalten zum Takt und eigene Szenen in einem Griff.
