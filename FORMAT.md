@@ -36,7 +36,7 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Au
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler. `festGesperrt`: von Hand gesperrte, die auch Evolve in Ruhe lässt |
 | `evolve` | Set & Forget: `w` Welt (`0` nur Klangskulptur, `1` nur Prisma Legacy, `2` beide), `f` Farben wandern mit, `e` eigene Szenen kommen vor (jeweils `1` oder `0`) |
-| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`) |
+| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`). `aura`: Zusatz zur Skulptur an (`1`) oder aus (`0`, ab Werk) |
 | `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
 | `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
@@ -77,8 +77,8 @@ Fehlt das Feld, sind alle Modi an.
 
 `start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).
 
-Neu seit Version 0.61 sind bei der Klangskulptur `Zerfallsdauer` (0, ⅓, ⅔, 1 für 4, 8, 16, 32 Takte), `Teilung`, `Trance`, `Kristall` und `Muster`.
-Fehlen sie, sieht eine Szene genauso aus wie vorher.
+Neu seit Version 0.61 sind bei der Klangskulptur `Zerfallsdauer` (0, ⅓, ⅔, 1 für 4, 8, 16, 32 Takte), `Teilung`, `Kristall` und `Muster`, dazu mit eingeschalteter Aura `Haut` und `Trance`. Eine Szene, die ohne Aura gesichert wurde, enthält `Haut` und `Trance` nicht und lässt beide beim Laden, wie sie sind.
+Fehlen die anderen, sieht eine Szene genauso aus wie vorher.
 
 ### Controller
 
