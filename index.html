@@ -366,7 +366,7 @@ vec3 post(vec3 c,vec2 vu){if(uTp>.5)return tpat(vu);
 `;
 const FS_STEP=`#version 300 es
 precision highp float;precision highp int;
-uniform sampler2D uS,uM;uniform float uD,uC,uK,uBh;uniform vec4 uSrc[9],uW1;uniform vec2 uW2;out vec4 o;
+uniform sampler2D uS,uM;uniform float uD,uC,uK,uBh,uR;uniform vec4 uSrc[9],uW1;uniform vec2 uW2;out vec4 o;
 float G(ivec2 q,ivec2 mx){return texelFetch(uS,clamp(q,ivec2(0),mx),0).x;}
 void main(){
  ivec2 p=ivec2(gl_FragCoord.xy),mx=textureSize(uS,0)-1;
@@ -377,7 +377,7 @@ void main(){
        t=texelFetch(uS,clamp(p+ivec2(0,1),ivec2(0),mx),0).x;
  float m=texelFetch(uM,p,0).r;
  float bh=0.;if(uBh>0.)bh=20.*u-8.*(l+r+d+t)+2.*(G(p+ivec2(1,1),mx)+G(p+ivec2(-1,1),mx)+G(p+ivec2(1,-1),mx)+G(p+ivec2(-1,-1),mx))+G(p+ivec2(2,0),mx)+G(p+ivec2(-2,0),mx)+G(p+ivec2(0,2),mx)+G(p+ivec2(0,-2),mx);
- float n=2.*u-s.y+uC*(l+r+d+t-4.*u)-uBh*bh;
+ float n=2.*u-s.y+uC*(l+r+d+t-4.*u)-uBh*bh;if(uR!=1.)n+=(uR-1.)*(u-s.y);
  float e=float(min(min(p.x,p.y),min(mx.x-p.x,mx.y-p.y)));
  float k=max(0.,1.-e/40.);
  n*=1.-uD-.12*k*k*uK;
@@ -1249,10 +1249,10 @@ function mkSim(f,fm){tex.forEach(t=>gl.deleteTexture(t));fb.forEach(x=>gl.delete
 function sizeCv(){const dp=Math.min(devicePixelRatio||1,2);const ar=aspect(),aw=Math.min(innerWidth,innerHeight*ar),ah=aw/ar,sc=Math.min(dp*[1,1,1.5,2][aaM]*rsM*aqS,4096/Math.max(aw,ah));let nw=Math.round(aw*sc),nh=Math.round(ah*sc);const rL=window.recL;if(rL){if(ar>=1){nw=rL;nh=Math.round(rL/ar/2)*2}else{nh=rL;nw=Math.round(rL*ar/2)*2}}cv.style.width=aw+'px';cv.style.height=ah+'px';if(pv)pv.height=Math.round(pv.width/ar);if(scT&&nw==cv.width&&nh==cv.height)return;cv.width=nw;cv.height=nh;
  if(scT){gl.deleteTexture(scT);gl.deleteFramebuffer(scF)}scT=mkTex(gl.RGBA8,cv.width,cv.height,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);scF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,scF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,scT,0);
  if(!snT){snT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,snT);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE))}gl.bindTexture(gl.TEXTURE_2D,snT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);if(bdT){gl.deleteTexture(bdT);gl.deleteFramebuffer(bdF)}bdT=mkTex(gl.RGBA8,cv.width,cv.height,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);bdF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,bdF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,bdT,0)}
-function init(){
+const WZ={q:0,y:0,h:0,m:0};function init(){
  {const b=[432,648,864,1080][Q],ar=aspect();H=Math.round(Math.sqrt(b*b*16/9/ar));W=Math.round(H*ar);simAr=ar}sizeCv();
  tex.forEach(t=>gl.deleteTexture(t));if(medT)gl.deleteTexture(medT);
- const f32=LIN==gl.LINEAR;mkSim(f32?gl.RG32F:gl.RG16F,gl.RG);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)mkSim(f32?gl.RGBA32F:gl.RGBA16F,gl.RGBA);
+ const f32=LIN==gl.LINEAR;WZ.h=f32?0:1;mkSim(f32?gl.RG32F:gl.RG16F,gl.RG);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)mkSim(f32?gl.RGBA32F:gl.RGBA16F,gl.RGBA);
  RS.dirty=1;RS.buf=null;medT=mkTex(gl.R8,W,H,gl.RED,gl.UNSIGNED_BYTE,gl.LINEAR);med=new Uint8Array(W*H).fill(255);dirty=1;clearW()}
 const upMed=()=>{gl.bindTexture(gl.TEXTURE_2D,medT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED,gl.UNSIGNED_BYTE,RS.buf&&RS.buf.length==med.length?RS.buf:med)};
 function clearW(){fb.forEach(f=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)})}
@@ -1442,7 +1442,7 @@ function startFade(sec){gl.bindFramebuffer(gl.FRAMEBUFFER,FX.act?FX.f:null);gl.a
 // Die Shader rechnen mit 32 Bit: Nach vielen Stunden würden die Uhren zu grob und die Bewegung ruckeln.
 // Deshalb regelmäßig zurücksetzen – versteckt in einer Überblendung (Moduswechsel, sonst einmal pro Stunde) oder im Blackout.
 function clkZero(){tv=Math.random()*20;tcl=Math.random()*20;wo[0]=wo[1]=0}
-function setMode(m,keep){if(m==mode)return;xfSolo();LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));if(tv>300)clkZero();mode=m;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:m==9?.5:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(m==9&&!AE.on?'KLANG · Audio-Reaktion einschalten (U)':MN[m]);modeUp()}
+function setMode(m,keep){if(m==mode)return;xfSolo();LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));if(tv>300)clkZero();mode=m;WZ.m=1;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:m==9?.5:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(m==9&&!AE.on?'KLANG · Audio-Reaktion einschalten (U)':MN[m]);modeUp()}
 function modeUp(){XF.key='';mb.forEach((b,i)=>b.className=i==mode?'on':'');[document.documentElement,pw&&!pw.closed?pw.document.documentElement:0].forEach(d=>{if(!d)return;const a=MDF[MO.m].a||ACC[mode];d.style.setProperty('--a',a);d.style.setProperty('--a2',MDF[MO.m].a2||a)});applyRel();if(window.lkU_)lkU_()}
 function fire(k,vel){if(k!='still'&&k!='black'&&k!='tap'&&!TK.au)stGriff();tkFire(k,vel);flash(k);if(k.slice(0,2)=='tk')return k=='tk'?tkRec():tkHit(+k[2]);if(k.slice(0,2)=='fx')return fxHit(+k[2]);
  if(/^(random|obj|chain|evo|evn|xon|zfd|gsn)$/.test(k))lvMerk();
@@ -4191,7 +4191,7 @@ function rgGross(drop){const st=rgS(),n=BK.n,D=drop?4:DID[st];if(!rgKan(mode)&&!
 function rgHin(L,D,drop){const T=drop?Math.max(.12,BK.per/2000):Math.min(40,Math.max(1.2,D*BK.per/1000)),a=[...v];for(const i in L.v)if(rgFrei(+i))a[i]=L.v[i];if(L.m==9&&!('31'in L.v))a[31]=DI.z0;const f=DIF.find(q=>q[0]==DI.fn);if(L.m!=mode&&DI.f&&[9,10,11].every(rgFrei)){const c=L.c||rgFw();for(let k=0;k<3;k++)a[9+k]=c[k]}
  a[34]=L.m==9?Math.min(.2,a[34]):Math.max(.3,a[34]);DI.G.clear();DI.C=null;KS.zr=0;SC.T=T;SC.t0=tm;SC.until=tm+T*1.5;
  if(XF.on){const q=xfLook({m:L.m,v:a,f:fast},-1);if(L.b&&mOk(L.b.m)){const y=[...a];for(const i in L.b.v)y[i]=L.b.v[i];y[34]=.35;const C=rgFw();for(let k=0;k<3;k++)y[9+k]=C[k]*.6;q.b={m:L.b.m,v:y,f:0,n:''};q.x=L.x}xfGo(q,T)}
- else{startFade(Math.min(8,T));setMode(L.m,1);a.forEach((x,i)=>{if(!NOP.has(i))setP(i,x)});s[23]=v[23];s[18]=v[18]}
+ else{startFade(Math.min(8,T));setMode(L.m,1);xd=Math.min(8,T);a.forEach((x,i)=>{if(!NOP.has(i))setP(i,x)});s[23]=v[23];s[18]=v[18]}
  for(const i of DIA)DI.W[i]=v[i];markP()}
 // ---- Ablauf ----
 function rgOn(){DI.on=1;DI.G.clear();DI.D=[];DI.C=null;DI.W.fill(NaN);DI.H.fill(0);DI.B={m:mode,v:[...v]};DI.nm='';DI.z0=v[31];DI.wi=0;DI.rs=DI.dk=DI.hl=0;const n=Math.ceil(BK.n/4+.01)*4;DI.n=BK.n;DI.ns=n;DI.tl=n-16;DI.nb=n+4*DIP[rgS()];if(SC.ap){SC.ap=0;SC.apS(0)}for(const i of DIA)DI.W[i]=v[i];DI.nx=rgKan(mode)||rgWelt().length?rgNeu():null}
@@ -4270,16 +4270,18 @@ function frame(t){
  gl.uniform4f(Lc(P,'uW1'),e[2]*W,e[3]*H,Math.cos(wa),Math.sin(wa));gl.uniform2f(Lc(P,'uW2'),hl,e[22]*hl*.7);
  gl.uniform1f(Lc(P,'uD'),(e[6]*e[6]*.02+p*p*.04)*k);gl.uniform1f(Lc(P,'uC'),.4*k*k);gl.uniform1f(Lc(P,'uK'),k);gl.uniform1f(Lc(P,'uBh'),.007*e[39]*k*k)
  gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,medT);
+ let wzR=1,wzZ=1;if(!paused&&simOn()){const zl=T/T0;if(!(WZ.q>0))WZ.q=T0;const q0=WZ.q;WZ.q=T0>=q0||WZ.m?T0:T0*Math.exp(Math.log(q0/T0)*Math.exp(-dt/2.5));WZ.m=0;if(WZ.q<T0*1.0005)WZ.q=T0;wzZ=zl*T0/WZ.q;if(Math.abs(wzZ-1)<1e-9)wzZ=1;const y=wzZ/n;wzR=WZ.y?y/WZ.y*Math.min(1,WZ.q/q0):1;if(!(wzR>0&&wzR<1e4)||Math.abs(wzR-1)<1e-9||WZ.h&&wzR>1)wzR=1;WZ.y=y}
  for(let j=0;j<n&&!paused&&simOn();j++){
+  gl.uniform1f(Lc(P,'uR'),j?1:wzR);
   S.forEach((o,i)=>{
    if(o.att){o.env+=(o.on-o.env)*Math.min(1,sd*30);if(o.env>o.on*.95)o.att=0}else o.env*=Math.exp(-sd/tau);
    const lvl=bgS?0:Math.max(o.env,i<N?e[13]:0)*(1-p),fi=f*o.mul,ang=i*6.2832/(i<N?N:8)+th;
    o.ph+=6.2832*fi*k;const sn=Math.sin(o.ph+i*e[16]*.8);
    U[i*4]=ex+rad*Math.cos(ang);U[i*4+1]=ey+rad*Math.sin(ang);
-   U[i*4+2]=3*fi*k*lvl*sn;U[i*4+3]=r});
+   U[i*4+2]=3*fi*k*lvl*sn*wzZ;U[i*4+3]=r});
   const d=mouse.b==0?null:drops.shift();
-  if(d){U[32]=d.x;U[33]=d.y;U[34]=(XF.act?xfW(m=>m==5?.3:.5):mode==5?.3:.5)*d.a;U[35]=4}
-  else{U[32]=mouse.x;U[33]=mouse.y;U[34]=mouse.b==0?(mouse.s?-.05:.05)*k*(1-p):0;U[35]=5}
+  if(d){U[32]=d.x;U[33]=d.y;U[34]=(XF.act?xfW(m=>m==5?.3:.5):mode==5?.3:.5)*d.a*wzZ;U[35]=4}
+  else{U[32]=mouse.x;U[33]=mouse.y;U[34]=mouse.b==0?(mouse.s?-.05:.05)*k*(1-p)*wzZ:0;U[35]=5}
   gl.uniform4fv(Lc(P,'uSrc'),U);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[1-cur]);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur}
  rsRun(dt,t);fxTick(dt,t);spTick(dt);pbTick(dt,t);obQueue(t);
@@ -4364,7 +4366,7 @@ cv.addEventListener('webglcontextlost',ev=>{ev.preventDefault();liveRestart('Gra
 
 // ---- Sicherer Look: bekannter, ruhiger Zustand (Prisma Legacy, Grundwerte) ----
 function safeLook(why){if(!why)lvMerk();tkAll();ST.on=0;ST.no=ST.q?1:0;xfSolo();LFOS.forEach((l,k)=>{if(l.d>=0)setLd(k,-1)});evo=0;evN.fill(0);evS.fill(0);paused=0;fxOff();RS.on=0;SC.ap=0;SC.apS(0);SC.pend=-1;SC.until=0;MO.th=MO.pd=MO.br=0;MO.tn=MO.dr=MO.bo=0;if(MO.m)setMood(0);pT=0;p=0;stH=0;pbD=pbU=0;noteSrc=0;editM=1;OB.on=OB.so=0;LV.bk=0;drops.length=0;clearW();
- startFade(1.5);const m=mOk(5)?5:MA()[0];if(mode!=m)setMode(m,1);PR.forEach((q,i)=>{if(i<56||i==65||i>66)setP(i,q[1])});COL[m].forEach((x,i)=>setP(9+i,x));if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=2;grT=tm+3;curP=-1;xfReset();markP();
+ startFade(1.5);const m=mOk(5)?5:MA()[0];if(mode!=m)setMode(m,1);xd=1.5;PR.forEach((q,i)=>{if(i<56||i==65||i>66)setP(i,q[1])});COL[m].forEach((x,i)=>setP(9+i,x));if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=2;grT=tm+3;curP=-1;xfReset();markP();
  if(why)liveWarn('⚠ Sicherer Look ('+why+')');else msg('Sicherer Look')}
 function fixP(q){if(!isFinite(v[q]))setP(q,PR[q][1]);if(!isFinite(s[q]))s[q]=v[q];if(!isFinite(evS[q]))evS[q]=0;if(!isFinite(evN[q]))evN[q]=0;
  [AE,SE].forEach(o=>{for(const k of['pk','bAvg','k','sn'])if(typeof o[k]=='number'&&!isFinite(o[k]))o[k]=.05});for(const a of[AE.o,AE.pk,AE.fl,AE.fm,AE.fv,SE.raw,SE.val])a.forEach((x,i)=>{if(!isFinite(x))a[i]=.01});e[q]=PR[q][1]}
