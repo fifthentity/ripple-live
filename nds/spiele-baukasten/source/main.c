@@ -32,9 +32,9 @@ static inline int iabs(int v) { return v < 0 ? -v : v; }
 static u32 rngState = 0xC0FFEE;
 static inline u32 rnd(void) { rngState = rngState * 1664525u + 1013904223u; return rngState >> 8; }
 
-enum { T_EMPTY, T_GROUND, T_BRICK, T_PLATFORM, T_SPIKES, T_COIN, T_SPRING, T_ENEMY, T_START, T_GOAL, T_COUNT };
+enum { T_EMPTY, T_GROUND, T_BRICK, T_PLATFORM, T_SPIKES, T_COIN, T_SPRING, T_ENEMY, T_START, T_GOAL, T_ICE, T_LAVA, T_COUNT };
 static const char* tileNames[T_COUNT] = {
-	"RADIERER", "ERDE", "STEIN", "PLATTFORM", "STACHELN", "M\x82NZE", "FEDER", "GEGNER", "START", "ZIEL"
+	"RADIERER", "ERDE", "STEIN", "PLATTFORM", "STACHELN", "M\x82NZE", "FEDER", "GEGNER", "START", "ZIEL", "EIS", "LAVA"
 };
 #define T_GRASS T_COUNT       // extra graphic: ground with grass on top
 
@@ -102,6 +102,41 @@ static void drawTextCentered(u16* b, int cx, int y, const char* s, u16 c, int sc
 // ---------------------------------------------------------------------------
 static u16 tileGfx[T_COUNT + 1][TS * TS];   // 0 = transparent
 static s16 hillFar[512], hillNear[512];
+#define THEMES 6
+enum { TH_MEADOW, TH_EVENING, TH_NIGHT, TH_SNOW, TH_CAVE, TH_RETRO };
+static const char* themeNames[THEMES] = { "WIESE", "ABEND", "NACHT", "SCHNEE", "H\x81HLE", "RETRO 80" };
+typedef struct { u8 top[3], bot[3]; u16 cloudA, cloudB, hillFar, hillNear, grassHi, grass; bool clouds; } Theme;
+static const Theme themes[THEMES] = {
+	{ {8,16,29}, {20,26,31}, C(31,31,31), C(26,28,31), C(12,22,22), C(7,18,12), C(14,28,8), C(6,22,5), true },
+	{ {10,6,20}, {31,16,8}, C(31,20,14), C(26,12,14), C(16,8,16), C(9,4,10), C(16,20,6), C(8,14,4), true },
+	{ {1,2,8}, {6,8,18}, C(8,10,18), C(6,7,14), C(4,6,12), C(2,4,8), C(4,14,8), C(2,10,5), true },
+	{ {16,22,30}, {28,30,31}, C(31,31,31), C(26,28,31), C(24,28,31), C(20,24,28), C(31,31,31), C(26,28,31), true },
+	{ {3,2,2}, {8,6,5}, 0, 0, C(10,8,7), C(6,5,4), C(10,16,6), C(6,10,4), false },
+	{ {2,0,8}, {24,4,20}, 0, 0, C(12,0,20), C(6,0,12), C(31,6,24), C(20,2,18), false },
+};
+static int theme = 0;
+#define TH (&themes[theme])
+static void themeExtras(void) {
+	u32 save = rngState; rngState = 99;
+	if (theme == TH_NIGHT || theme == TH_RETRO)
+		for (int i = 0; i < 70; i++) { int x = rnd() % W, y = rnd() % 100, b = 14 + rnd() % 18; sky[y * W + x] = C(b, b, 31); }
+	if (theme == TH_NIGHT)
+		for (int y = -10; y <= 10; y++) for (int x = -10; x <= 10; x++)
+			if (x * x + y * y <= 100 && (x - 4) * (x - 4) + (y - 2) * (y - 2) > 64) pset(sky, 206 + x, 30 + y, C(30, 30, 22));
+	if (theme == TH_RETRO)
+		for (int y = -36; y <= 36; y++) {
+			if (y > 0 && ((y >> 2) & 1)) continue;
+			int hw = 0; while ((hw + 1) * (hw + 1) + y * y <= 36 * 36) hw++;
+			u16 c = C(31, 28 - (y + 36) * 20 / 72, 6 + (y + 36) * 14 / 72);
+			for (int x = -hw; x <= hw; x++) pset(sky, 128 + x, 96 + y, c);
+		}
+	if (theme == TH_CAVE)
+		for (int k = 0; k < 18; k++) {
+			int x0 = k * 15 + rnd() % 8, len = 12 + rnd() % 34, w = 4 + rnd() % 5;
+			for (int y = 0; y < len; y++) { int hw = w - (y * w) / len; for (int x = -hw; x <= hw; x++) pset(sky, x0 + x, y, C(12, 9, 7)); }
+		}
+	rngState = save;
+}
 
 static void gpix(int t, int x, int y, u16 c) { if ((unsigned)x < TS && (unsigned)y < TS) tileGfx[t][y * TS + x] = c; }
 
@@ -116,7 +151,7 @@ static void buildGraphics(void) {
 			gpix(T_GROUND, x, y, dirt);
 			// grass top
 			int blade = 3 + ((x * 7 + 3) % 3);
-			u16 g = y < blade ? (y == 0 ? C(14, 28, 8) : C(6, 22, 5)) : (y == blade ? C(4, 14, 3) : dirt);
+			u16 g = y < blade ? (y == 0 ? TH->grassHi : TH->grass) : (y == blade ? scaleCol(TH->grass, 140) : dirt);
 			gpix(T_GRASS, x, y, g);
 			// bricks with mortar
 			int row = y / 8, off = (row & 1) ? 4 : 0;
@@ -164,9 +199,26 @@ static void buildGraphics(void) {
 	}
 	gpix(T_GOAL, 8, 6, C(31, 31, 31)); gpix(T_GOAL, 7, 6, C(31, 31, 31)); gpix(T_GOAL, 8, 5, C(31, 31, 31)); gpix(T_GOAL, 8, 7, C(31, 31, 31));
 
+	// ice: light blue with shine
+	for (int y = 0; y < TS; y++)
+		for (int x = 0; x < TS; x++) {
+			u16 c = C(18, 26, 31);
+			if (((x + y) % 7) == 0 && x > 1 && x < 14 && y > 1 && y < 10) c = C(30, 31, 31);
+			if (y == 0) c = C(28, 31, 31);
+			if (y == 15 || x == 15) c = C(10, 18, 26);
+			gpix(T_ICE, x, y, c);
+		}
+	// lava: glowing with bubbles
+	for (int y = 0; y < TS; y++)
+		for (int x = 0; x < TS; x++) {
+			int wave = (x / 4) & 1;
+			u16 c = y < 2 + wave ? 0 : (y < 5 ? C(31, 22, 2) : C(28, 8 + ((x * 3 + y * 5) % 7), 0));
+			if ((x == 4 && y == 8) || (x == 11 && y == 11) || (x == 7 && y == 13)) c = C(31, 28, 10);
+			gpix(T_LAVA, x, y, c);
+		}
 	// sky gradient + clouds
 	for (int y = 0; y < H; y++) {
-		u16 c = C(8 + (y * 12) / H, 16 + (y * 10) / H, 29 + (y * 2) / H);
+		u16 c = C(TH->top[0] + (TH->bot[0] - TH->top[0]) * y / H, TH->top[1] + (TH->bot[1] - TH->top[1]) * y / H, TH->top[2] + (TH->bot[2] - TH->top[2]) * y / H);
 		for (int x = 0; x < W; x++) sky[y * W + x] = c;
 	}
 	static const s16 clouds[][3] = { { 30, 22, 14 }, { 52, 18, 10 }, { 140, 40, 16 }, { 162, 36, 11 }, { 220, 16, 12 }, { 96, 60, 8 } };
@@ -174,8 +226,9 @@ static void buildGraphics(void) {
 		int cx = clouds[i][0], cy = clouds[i][1], r = clouds[i][2];
 		for (int y = -r; y <= r; y++)
 			for (int x = -2 * r; x <= 2 * r; x++)
-				if (x * x + 4 * y * y <= 4 * r * r) pset(sky, cx + x, cy + y / 2, y < 0 ? C(31, 31, 31) : C(26, 28, 31));
+				if (TH->clouds && x * x + 4 * y * y <= 4 * r * r) pset(sky, cx + x, cy + y / 2, y < 0 ? TH->cloudA : TH->cloudB);
 	}
+	themeExtras();
 	// parallax hill profiles (512 px repeating)
 	for (int x = 0; x < 512; x++) {
 		int a = x * 64;                                   // 512 px = 1 full circle
@@ -260,8 +313,8 @@ static void renderScene(u16* b, u8 (*map)[LW], int camX, bool editor) {
 	memcpy(b, sky, sizeof(sky));
 	for (int x = 0; x < W; x++) {
 		int hf = hillFar[(x + camX / 4) & 511], hn = hillNear[(x + camX / 2) & 511];
-		for (int y = H - hf; y < H; y++) b[y * W + x] = C(12, 22, 22);
-		for (int y = H - hn; y < H; y++) b[y * W + x] = C(7, 18, 12);
+		for (int y = H - hf; y < H; y++) b[y * W + x] = TH->hillFar;
+		for (int y = H - hn; y < H; y++) b[y * W + x] = TH->hillNear;
 	}
 	int c0 = camX / TS, ox = camX % TS;
 	for (int r = 0; r < LH; r++)
@@ -289,7 +342,7 @@ static void renderScene(u16* b, u8 (*map)[LW], int camX, bool editor) {
 
 static u16 tileMapColor(int t) {
 	static const u16 cols[T_COUNT] = { 0, C(17, 9, 4), C(26, 11, 6), C(27, 18, 9), C(22, 22, 26), C(31, 27, 4),
-		C(31, 6, 6), C(22, 6, 28), C(8, 31, 10), C(4, 28, 31) };
+		C(31, 6, 6), C(22, 6, 28), C(8, 31, 10), C(4, 28, 31), C(20, 28, 31), C(31, 10, 0) };
 	return cols[t];
 }
 
@@ -315,6 +368,7 @@ static bool dirty = false;
 static bool slotUsed[SLOTS];
 static u8 preview[LH][LW];
 static bool previewOk = false;
+static int fileTheme = 0;
 
 static void slotPath(int s, char* out) { sprintf(out, SAVE_DIR "/level%d.lvl", s + 1); }
 
@@ -325,6 +379,7 @@ static bool readLevelFile(int s, u8 (*dst)[LW]) {
 	u8 hdr[8];
 	bool ok = fread(hdr, 1, 8, f) == 8 && !memcmp(hdr, "DSBK", 4) && hdr[4] == 1 && hdr[5] == LW && hdr[6] == LH;
 	if (ok) ok = fread(dst, 1, LW * LH, f) == LW * LH;
+	if (ok) fileTheme = hdr[7] < THEMES ? hdr[7] : 0;
 	fclose(f);
 	if (ok) for (int r = 0; r < LH; r++) for (int c = 0; c < LW; c++) if (dst[r][c] >= T_COUNT) dst[r][c] = T_EMPTY;
 	return ok;
@@ -334,7 +389,7 @@ static bool writeLevelFile(int s) {
 	char path[64]; slotPath(s, path);
 	FILE* f = fopen(path, "wb");
 	if (!f) return false;
-	u8 hdr[8] = { 'D', 'S', 'B', 'K', 1, LW, LH, 0 };
+	u8 hdr[8] = { 'D', 'S', 'B', 'K', 1, LW, LH, (u8)theme };
 	bool ok = fwrite(hdr, 1, 8, f) == 8 && fwrite(level, 1, LW * LH, f) == LW * LH;
 	fclose(f);
 	return ok;
@@ -405,6 +460,44 @@ static int camX = 0, editX = 0;
 static int coins, coinsTotal, deaths, playFrames, deathTimer;
 static int springAnimTimer, springTx, springTy;
 static bool springBoost;
+static bool onIce;
+
+// --- sound effects (PSG square + noise channels) ---
+enum { SFX_NONE, SFX_JUMP, SFX_COIN, SFX_STOMP, SFX_SPRING, SFX_DEATH, SFX_WIN, SFX_CLICK };
+static int sfxType = SFX_NONE, sfxT = 0, sfxId = -1, sfxNoiseId = -1;
+static void sfx(int type) {
+	if (sfxId >= 0) { soundKill(sfxId); sfxId = -1; }
+	if (sfxNoiseId >= 0) { soundKill(sfxNoiseId); sfxNoiseId = -1; }
+	sfxType = type; sfxT = 0;
+}
+static void sfxTone(int hz, int vol, DutyCycle duty) {
+	if (hz <= 0 || vol <= 0) { if (sfxId >= 0) { soundKill(sfxId); sfxId = -1; } return; }
+	if (sfxId < 0) sfxId = soundPlayPSG(duty, hz * 8, vol, 64);      // PSG tone = timer rate / 8
+	else { soundSetFreq(sfxId, hz * 8); soundSetVolume(sfxId, vol); }
+}
+static void sfxNoiseVol(int vol) {
+	if (vol <= 0) { if (sfxNoiseId >= 0) { soundKill(sfxNoiseId); sfxNoiseId = -1; } return; }
+	if (sfxNoiseId < 0) sfxNoiseId = soundPlayNoise(12000, vol, 64);
+	else soundSetVolume(sfxNoiseId, vol);
+}
+static void sfxUpdate(void) {
+	int t = sfxT++;
+	switch (sfxType) {
+		case SFX_JUMP:   if (t < 9) sfxTone(320 + t * 60, 70 - t * 6, DutyCycle_25); else sfxType = SFX_NONE; break;
+		case SFX_COIN:   if (t < 4) sfxTone(988, 70, DutyCycle_50); else if (t < 16) sfxTone(1319, 70 - (t - 4) * 5, DutyCycle_50); else sfxType = SFX_NONE; break;
+		case SFX_STOMP:  if (t < 8) { sfxNoiseVol(80 - t * 10); sfxTone(220 - t * 15, 60 - t * 7, DutyCycle_50); } else sfxType = SFX_NONE; break;
+		case SFX_SPRING: if (t < 18) sfxTone(200 + t * 70, 70 - t * 3, DutyCycle_12); else sfxType = SFX_NONE; break;
+		case SFX_DEATH:  if (t < 36) sfxTone(700 - t * 17, 80 - t * 2, DutyCycle_50); else sfxType = SFX_NONE; break;
+		case SFX_WIN: {
+			static const u16 notes[] = { 523, 659, 784, 1047, 784, 1047 };
+			if (t < 48) sfxTone(notes[t / 8], t < 40 ? 70 : 70 - (t - 40) * 8, DutyCycle_25); else sfxType = SFX_NONE;
+			break;
+		}
+		case SFX_CLICK:  if (t < 2) sfxTone(1800, 40, DutyCycle_50); else sfxType = SFX_NONE; break;
+		default: break;
+	}
+	if (sfxType == SFX_NONE) { sfxTone(0, 0, DutyCycle_50); sfxNoiseVol(0); }
+}
 
 static void spawnParticles(int x, int y, int n, u16 col, int speed) {
 	for (int i = 0, k = 0; i < MAXP && k < n; i++) {
@@ -440,11 +533,12 @@ static inline int tileAt(int tx, int ty) {
 	if (ty < 0 || ty >= LH) return T_EMPTY;
 	return play[ty][tx];
 }
-static inline bool isSolid(int t) { return t == T_GROUND || t == T_BRICK || t == T_SPRING; }
+static inline bool isSolid(int t) { return t == T_GROUND || t == T_BRICK || t == T_SPRING || t == T_ICE; }
 
 static void killPlayer(void) {
 	if (deathTimer) return;
 	deathTimer = 45;
+	sfx(SFX_DEATH);
 	deaths++;
 	spawnParticles((pl.x >> 8) + PW / 2, (pl.y >> 8) + PH / 2, 24, C(6, 22, 26), 700);
 	spawnParticles((pl.x >> 8) + PW / 2, (pl.y >> 8) + PH / 2, 8, C(31, 6, 6), 500);
@@ -494,7 +588,7 @@ static void updatePlayer(u32 held, u32 down) {
 	if (down & (KEY_A | KEY_B | KEY_UP)) pl.jumpBuf = 6; else if (pl.jumpBuf) pl.jumpBuf--;
 	bool jumpHeld = held & (KEY_A | KEY_B | KEY_UP);
 	int maxV = (held & KEY_Y) ? 820 : 560;
-	int acc = pl.ground ? 48 : 32;
+	int acc = pl.ground ? (onIce ? 14 : 48) : 32;
 	if (held & KEY_LEFT) {
 		pl.facing = -1;
 		if (pl.vx > -maxV) { pl.vx -= acc; if (pl.vx < -maxV) pl.vx = -maxV; }
@@ -505,19 +599,20 @@ static void updatePlayer(u32 held, u32 down) {
 		else { pl.vx -= 24; if (pl.vx < maxV) pl.vx = maxV; }
 	}
 	else {
-		int fr = pl.ground ? 40 : 10;
+		int fr = pl.ground ? (onIce ? 3 : 40) : 10;
 		if (pl.vx > fr) pl.vx -= fr; else if (pl.vx < -fr) pl.vx += fr; else pl.vx = 0;
 	}
 	pl.coyote = pl.ground ? 6 : (pl.coyote ? pl.coyote - 1 : 0);
-	if (pl.jumpBuf && pl.coyote) { pl.vy = -1400; pl.jumpBuf = 0; pl.coyote = 0; pl.ground = false; }
+	if (pl.jumpBuf && pl.coyote) { pl.vy = -1400; pl.jumpBuf = 0; pl.coyote = 0; pl.ground = false; sfx(SFX_JUMP); }
 	if (pl.vy >= 0) springBoost = false;
 	pl.vy += ((jumpHeld || springBoost) && pl.vy < 0) ? 70 : 120;
 	if (pl.vy > 1536) pl.vy = 1536;
 
 	bool wall;
 	int landed = moveBox(&pl.x, &pl.y, &pl.vx, &pl.vy, PW, PH, &pl.ground, &wall);
+	onIce = pl.ground && landed == T_ICE;
 	if (landed == T_SPRING) {
-		pl.vy = -2300; pl.ground = false; pl.coyote = 0; springBoost = true;
+		pl.vy = -2300; pl.ground = false; pl.coyote = 0; springBoost = true; sfx(SFX_SPRING);
 		springAnimTimer = 10;
 	}
 	if (pl.ground && pl.vx) pl.walk++;
@@ -527,14 +622,14 @@ static void updatePlayer(u32 held, u32 down) {
 	for (int ty = topY >> 4; ty <= bottom >> 4; ty++)
 		for (int tx = left >> 4; tx <= right >> 4; tx++) {
 			int t = tileAt(tx, ty);
-			if (t == T_SPIKES && bottom >= ty * TS + 9) killPlayer();
+			if ((t == T_SPIKES && bottom >= ty * TS + 9) || (t == T_LAVA && bottom >= ty * TS + 4)) killPlayer();
 			else if (t == T_COIN) {
 				int cx = tx * TS + 8, cy = ty * TS + 8;
 				if (cx >= left - 3 && cx <= right + 3 && cy >= topY - 3 && cy <= bottom + 3) {
-					play[ty][tx] = T_EMPTY; coins++;
+					play[ty][tx] = T_EMPTY; coins++; sfx(SFX_COIN);
 					spawnParticles(cx, cy, 8, C(31, 28, 8), 400);
 				}
-			} else if (t == T_GOAL && !deathTimer) { state = ST_WIN; spawnParticles(left + 5, topY, 30, C(4, 28, 31), 900); }
+			} else if (t == T_GOAL && !deathTimer) { state = ST_WIN; sfx(SFX_WIN); spawnParticles(left + 5, topY, 30, C(4, 28, 31), 900); }
 		}
 	if (topY > H + 8) killPlayer();
 }
@@ -550,7 +645,7 @@ static void updateEnemies(void) {
 		int front = e->vx > 0 ? (e->x >> 8) + EW : (e->x >> 8) - 1;
 		int midY = (e->y >> 8) + EH / 2, footY = (e->y >> 8) + EH;
 		int ft = tileAt(front >> 4, midY >> 4), below = tileAt(front >> 4, footY >> 4);
-		if (e->ground && (isSolid(ft) || ft == T_SPIKES || (!isSolid(below) && below != T_PLATFORM))) e->vx = -e->vx;
+		if (e->ground && (isSolid(ft) || ft == T_SPIKES || ft == T_LAVA || (!isSolid(below) && below != T_PLATFORM))) e->vx = -e->vx;
 		s32 dir = e->vx;
 		bool wall;
 		moveBox(&e->x, &e->y, &e->vx, &e->vy, EW, EH, &e->ground, &wall);
@@ -562,7 +657,7 @@ static void updateEnemies(void) {
 		int ex = e->x >> 8, ey = e->y >> 8;
 		if (pLeft + PW > ex && pLeft < ex + EW && pTop + PH > ey && pTop < ey + EH) {
 			if (prevPlayerBottom <= ey + 6) {
-				e->alive = false; e->squash = 25;
+				e->alive = false; e->squash = 25; sfx(SFX_STOMP);
 				pl.vy = -1000;
 				spawnParticles(ex + EW / 2, ey + 4, 10, C(22, 8, 28), 500);
 			} else killPlayer();
@@ -698,16 +793,16 @@ static void renderEditorTop(void) {
 	static const char* hints[T_COUNT] = {
 		"ENTFERNT BL\x81" "CKE", "BODEN MIT GRAS", "FESTER BLOCK", "VON UNTEN DURCHSPRINGBAR",
 		"VORSICHT, SPITZ!", "EINSAMMELN", "KATAPULTIERT NACH OBEN", "L\x80UFT HIN UND HER",
-		"HIER STARTET BIT", "LEVEL GESCHAFFT"
+		"HIER STARTET BIT", "LEVEL GESCHAFFT", "RUTSCHIG!", "HEISS! NICHT ANFASSEN"
 	};
 	drawText(top, 74, 100, hints[curTile], C(20, 22, 26), 1);
-	drawText(top, 74, 114, "L/R ODER A: WECHSELN", C(14, 16, 22), 1);
+	{ char th[32]; sprintf(th, "THEMA: %s (X)", themeNames[theme]); drawText(top, 74, 114, th, C(14, 16, 22), 1); }
 
 	if (msgTimer > 0) { msgTimer--; drawTextCentered(top, W / 2, 136, msg, C(31, 28, 8), 1); }
 
 	static const char* help[] = {
 		"STIFT: MALEN      < >: SCROLLEN",
-		"B: R\x82" "CKG\x80NGIG    Y: RADIERER",
+		"B: R\x82" "CKG\x80NGIG  Y: RADIERER  X: THEMA",
 		"START: TESTEN     SELECT: SPEICHERN/LADEN",
 	};
 	for (int i = 0; i < 3; i++) drawText(top, 4, 152 + i * 12, help[i], C(16, 18, 24), 1);
@@ -794,7 +889,7 @@ static void menuAction(int m) {
 		case M_LOAD:
 			if (!fatOk || !slotUsed[slot]) { setMsg("DIESER PLATZ IST LEER"); break; }
 			pushUndo();
-			if (readLevelFile(slot, level)) { loadedSlot = slot; dirty = false; editX = 0; sprintf(tmp, "LEVEL %d GELADEN", slot + 1); setMsg(tmp); state = ST_EDIT; }
+			if (readLevelFile(slot, level)) { loadedSlot = slot; dirty = false; editX = 0; theme = fileTheme; buildGraphics(); sprintf(tmp, "LEVEL %d GELADEN", slot + 1); setMsg(tmp); state = ST_EDIT; }
 			else setMsg("FEHLER BEIM LADEN");
 			break;
 		case M_NEW:
@@ -808,7 +903,7 @@ static void menuAction(int m) {
 			break;
 		case M_EXAMPLE:
 			pushUndo();
-			buildExample(); loadedSlot = -1; dirty = false; editX = 0;
+			buildExample(); theme = 0; buildGraphics(); loadedSlot = -1; dirty = false; editX = 0;
 			setMsg("BEISPIEL-LEVEL GELADEN");
 			state = ST_EDIT;
 			break;
@@ -866,6 +961,10 @@ static void editorInput(u32 down, u32 held) {
 	if (down & KEY_SELECT) { scanSlots(); state = ST_MENU; return; }
 	if (down & KEY_A) { state = ST_PALETTE; return; }
 	if (down & KEY_B) popUndo();
+	if (down & KEY_X) {
+		theme = (theme + 1) % THEMES; buildGraphics(); dirty = true;
+		char m[32]; sprintf(m, "THEMA: %s", themeNames[theme]); setMsg(m);
+	}
 	if (down & KEY_Y) {
 		if (curTile == T_EMPTY) curTile = lastTile; else { lastTile = curTile; curTile = T_EMPTY; }
 	}
@@ -887,6 +986,7 @@ static void editorInput(u32 down, u32 held) {
 int main(void) {
 	videoInit();
 	buildGraphics();
+	soundEnable();
 	fatOk = fatInitDefault();
 	if (fatOk) mkdir(SAVE_DIR, 0777);
 	buildExample();
@@ -952,6 +1052,7 @@ int main(void) {
 				break;
 			}
 		}
+		sfxUpdate();
 		present();
 	}
 	return 0;

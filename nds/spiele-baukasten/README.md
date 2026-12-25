@@ -5,6 +5,10 @@ Auf dem Touchscreen baust du Level, mit START spielst du sie sofort. Levels werd
 
 ![Vorschau](preview.png)
 
+![Themen](themes.png)
+
+Soundeffekte für Sprung, Münze, Feder, Gegner, Tod und Ziel kommen aus den Rechteck- und Rauschkanälen des DS.
+
 ## Installation
 
 1. `spiele-baukasten.nds` auf die microSD-Karte der R4 kopieren.
@@ -28,6 +32,8 @@ Beim Start ist ein **Beispiel-Level** geladen: einfach START drücken und losspi
 | Gegner | „Blubb“ läuft hin und her; von oben draufspringen besiegt ihn |
 | Start | hier startet die Spielfigur „Bit“ (nur einmal pro Level) |
 | Ziel | Fahne berühren und das Level ist geschafft |
+| Eis | fester Block, aber rutschig |
+| Lava | Berührung kostet einen Versuch |
 
 Ein Level ist 128 Blöcke breit (etwa 8 Bildschirme) und 12 Blöcke hoch.
 
@@ -43,6 +49,7 @@ Ein Level ist 128 Blöcke breit (etwa 8 Bildschirme) und 12 Blöcke hoch.
 | A | Block-Auswahl auf dem Touchscreen |
 | B | Rückgängig (bis zu 24 Schritte) |
 | Y | Radierer an/aus |
+| X | Hintergrund-Thema wechseln (Wiese, Abend, Nacht, Schnee, Höhle, Retro 80) |
 | START | Level testen |
 | SELECT | Speichern / Laden (6 Speicherplätze, Neu, Beispiel-Level) |
 
@@ -61,7 +68,7 @@ Ein Level ist 128 Blöcke breit (etwa 8 Bildschirme) und 12 Blöcke hoch.
 Gespeicherte Levels liegen auf der SD-Karte unter `/baukasten/level1.lvl` bis `level6.lvl`.
 Diese Dateien kannst du kopieren, tauschen und auf einer anderen R4 in denselben Ordner legen.
 
-Dateiformat (1544 Byte): `DSBK`, Version `1`, Breite `128`, Höhe `12`, ein Leerbyte, danach 128 × 12 Bytes (Zeile für Zeile, 0 = leer … 9 = Ziel).
+Dateiformat (1544 Byte): `DSBK`, Version `1`, Breite `128`, Höhe `12`, das Thema (0–5), danach 128 × 12 Bytes (Zeile für Zeile, 0 = leer … 9 = Ziel, 10 = Eis, 11 = Lava).
 
 ## Selbst bauen
 
