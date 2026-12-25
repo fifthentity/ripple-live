@@ -73,7 +73,7 @@ jobs:
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
-          i=0; for f in leben-gehirn leben-gehirn-zerfall leben-neuronen leben-dna leben-dna-zerfall leben-geteilt leben-haelften evolve aura spannung; do
+          i=0; for f in kontrolle-ganz kontrolle-kaputt kontrolle-welle gamepad glitch-5 glitch-9 leben-gehirn-zerfall leben-dna evolve spannung; do
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" n$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i n%d.png -vf tile=5x2 -frames:v 1 -q:v 6 uebersicht2.jpg || true
           echo BILD2_ANFANG; base64 -i uebersicht2.jpg | fold -w 1000; echo BILD2_ENDE
