@@ -404,6 +404,7 @@ fn open_project(app: &AppHandle, path: &Path) {
 }
 
 mod lock;
+mod pad;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod update;
@@ -663,6 +664,7 @@ pub fn run() {
             lock::set_locked,
             lock::pulse,
             lock::pointer,
+            pad::gamepad,
             lock::bio_info,
             lock::bio_ask,
             lock::bio_cancel,
@@ -697,6 +699,8 @@ pub fn run() {
             selftest::selftest_mouse,
             #[cfg(feature = "selftest")]
             selftest::selftest_launchpad,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_pad,
             #[cfg(feature = "selftest")]
             selftest::selftest_marke
         ])
@@ -771,6 +775,8 @@ pub fn run() {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || midi_watch(h)));
                 thread::sleep(Duration::from_secs(3));
             });
+
+            pad::watch(app.handle().clone());
 
             // Bildschirm während des Auftritts wach halten (macOS).
             #[cfg(target_os = "macos")]

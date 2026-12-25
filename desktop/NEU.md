@@ -1,14 +1,14 @@
-Ein Gehirn, das in seine Nervenzellen zerfällt, DNA bis auf die Basenpaare und eine Bibliothek voller Naturgesetze fürs Mapping
+Die Form gehorcht dir: Kaputt, Reparieren und Energiewellen von Hand, am MIDI-Controller oder wie ein Spiel mit dem Xbox-Controller
 
-- Encephalon: ein Gehirn aus feinen Linien, die den echten Hirnwindungen folgen. Mit „Zerfall“ lösen sich die Rindenfelder und jedes entfaltet sich zu einer Nervenzelle. Das dauert gut drei Schläge, damit man es sieht, und beim Loslassen findet alles ebenso ruhig zurück. Dazu die Ansichten Im Kopf, Hälften, Neuronen, Bahnen und drei Zellarten: Pyramidal, Purkinje und Sternzelle. Hörrinde, Bewegungsrinde, Sehrinde und Kleinhirn leuchten mit der Musik
-- Klangskulptur: neue Formen „DNA“ und „Neuron“. Die Doppelhelix stimmt bis zum einzelnen Atom-Ring: rechtsgängig, gut zehn Paare je Windung, A mit T über zwei Brücken, G mit C über drei. Mit „Zerfall“ löst sie sich in ihre Basenpaare auf
-- „Teilung“ stellt die neuen Formen als ganze Kopien nebeneinander, Gehirne spiegeln sich
-- Mapping, Wesen: Gehirn, Neuron und DNA, jeweils mit eigenem Regler für den Zerfall oder die Drehung
-- Mapping, Effekt: Magnetfeld, Orbital, Schwarzes Loch, Galaxie, Polarlicht, Entladung, Blasenkammer, Attraktor, Klangfigur, Wellen und Raumzeit. Jedes ist aus der echten Formel gerechnet und reagiert auf Musik
-- Mapping, Licht: „Amplitude“ zeichnet die laufende Musik als Wellenform wie im DJ-Programm, jeder Balken in der Farbe seines Klangs: Rot für Bass, Rosa für Mitten, Violett für Höhen, Creme für den vollen Schlag. Als Balken, Hüllkurve, Punkte oder Kreis, laufend oder im Takt stehend. Dazu Spektrallinien, Laserfächer, Beugung, Faden und Moiré
-- Die bisherigen Effekte und Lichter sind alle noch da, eingeklappt unter den neuen
-- Viele Objekte zeigen ihre Varianten jetzt als kleine Bilder
-- Behoben: Die Lupe im Mapping zeigte ein verpixeltes Wandfoto, während die Bühne schwarz war. Beide zeigen jetzt immer dasselbe. Ein gespeichertes Wandfoto ist nach diesem Update einmal ausgeschaltet und lässt sich mit dem Bild-Knopf über der Bühne wieder einblenden
-- Behoben: „Sicherer Look“ kommt auch dann nach anderthalb Sekunden, wenn der Rechner gerade überlastet ist
-- Evolve kennt die neuen Formen
-- Die Hirnlinien sind aus der gemittelten Hirnvorlage ICBM 152 berechnet. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University
+- Nichts zerfällt mehr von selbst. Ab Werk bleibt die Form ganz, bis du es anders willst
+- Kaputt und Reparieren: ein Schritt je Druck, gehalten läuft es weiter. Der Zustand bleibt genau dort stehen, wo du loslässt. „Ganz“ setzt alles auf einmal zusammen. Pfeiltasten hoch, runter und links
+- Energiewelle: eine Front aus Licht läuft durch die Form, rundum oder aus jeder Richtung. Pfeiltaste rechts, die Richtung stellst du am kleinen Rad ein. Die Welle kann nur leuchten, die Form zerlegen, sie heilen oder abwechselnd beides
+- Automatik auf Wunsch: Welle jeden Takt, alle vier Takte oder bei Drops. Zerfall bei Drops oder im Takt wie bisher
+- Neu: Xbox-Controller. Stick links dreht die Form, Stick rechts schickt Wellen in jede Richtung, gehalten auf jeden Schlag. RT zerlegt und LT repariert, so schnell wie du drückst. A Welle, B Spannung und Drop, X Glitch, Y Blitz, LB und RB wechseln die Form, das Steuerkreuz nudgt und wechselt Szenen. In Prisma Legacy malt der linke Stick Wellen
+- Der Controller wirkt auch, wenn ein anderes Fenster vorn ist, und lässt sich im MIDI-Setup an der Zeichnung umbelegen
+- Launchpad: eine Reihe für acht Stufen Kaputt, darunter acht Richtungen für die Welle. Die Welle läuft als Licht über die Pads
+- APC40: Nudge − und + reparieren und zerlegen, die Clip-Stop-Tasten schicken Wellen aus acht Richtungen
+- Launch Control XL: Schieber 5 ist Kaputt, die rechte Hälfte der unteren Reihe steuert die Form. Am kleinen Launch Control liegen dort die vier Pfeile
+- Was vorher auf diesen Tasten lag, liegt jetzt auf Umschalt. Eigene Belegungen bleiben, wie sie sind
+- Behoben: Glitch war kaum zu sehen und stand bei Stasis und Zeitlupe still. Er läuft jetzt immer in echter Zeit
+- Behoben: Wurde ein Controller bei gedrückter Taste abgezogen, blieb der Effekt hängen

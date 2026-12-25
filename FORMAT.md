@@ -36,8 +36,8 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Au
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler. `festGesperrt`: von Hand gesperrte, die auch Evolve in Ruhe lässt |
 | `evolve` | Set & Forget: `w` Welt (`0` nur Klangskulptur, `1` nur Prisma Legacy, `2` beide), `f` Farben wandern mit, `e` eigene Szenen kommen vor (jeweils `1` oder `0`) |
-| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`). `aura`: Zusatz zur Skulptur an (`1`) oder aus (`0`, ab Werk) |
-| `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an |
+| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`). `aura`: Zusatz zur Skulptur an (`1`) oder aus (`0`, ab Werk). `gamepad`: `o` Gamepad benutzen, `r` Zittern (jeweils `1` oder `0`) |
+| `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an. `kontrolle`: `au` Zerfall von selbst (`0` aus, `1` bei Drops, `2` im Takt), `wt` Welle von selbst (`0` aus, `1` jeden Takt, `2` alle vier Takte, `3` bei Drops), `wa` Wirkung der Welle (`0` Energie, `1` bricht, `2` heilt, `3` Wechsel), `wd` Richtung (`-1` rundum, sonst `0` bis `1` gegen den Uhrzeiger, `0` von rechts) |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
 | `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
 | `controller` | MIDI-Zuordnung, eigene Belegung und eigene Farben der Controller, siehe unten |
@@ -83,6 +83,8 @@ Fehlen die anderen, sieht eine Szene genauso aus wie vorher.
 Neu seit Version 0.62 sind `Zeit` (0,5 = normal, 0 = 64-mal langsamer, 1 = 4-mal schneller), `Figur` (0 = klassische Skulptur, dann in Schritten von 1/31 die Formen Schleier, Globus, Turm, Reif, Blüte, Horn, Tropfen, Band, Tunnel, Zellen, Glocke, Nerv, Schwinge, Auge und Argus; im Encephalon die Köpfe) und `Dichte` (0,5 = normal). Fehlen sie, bleibt alles wie vorher.
 
 Seit Version 0.63 geht `Figur` weiter: in der Klangskulptur DNA (16/31) und Neuron (17/31), im Encephalon Gehirn, Im Kopf, Hälften, Neuronen, Bahnen, Pyramidal, Purkinje und Sternzelle (6/31 bis 13/31). Im Mapping sind die Objektarten 43 bis 62 dazugekommen: Gehirn, Neuron, DNA, Magnetfeld, Orbital, Schwarzes Loch, Galaxie, Polarlicht, Entladung, Blasenkammer, Attraktor, Klangfigur, Wellen, Amplitude, Spektrallinien, Laserfächer, Beugung, Faden, Raumzeit und Moiré. Die bisherigen Nummern gelten unverändert.
+
+Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regler `Zerfall` wirkt nur noch, wenn `kontrolle.au` nicht `0` ist. In `belegung` und `farben` steht `xb` für Gamepads: `n0` bis `n16` Tasten, `c0` und `c1` Abzüge, `j0` und `j1` Sticks.
 
 ### Controller
 

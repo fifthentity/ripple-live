@@ -121,6 +121,18 @@ pub async fn selftest_lock(app: AppHandle) -> serde_json::Value {
     serde_json::json!({ "zu": super::lock::LOCKED.load(Ordering::SeqCst), "fenster": windows, "bildschirm": screen, "system": system })
 }
 
+/// Liest der Weg über GameController richtig? Geprüft mit einem nachgebildeten Controller.
+#[tauri::command]
+pub async fn selftest_pad(app: AppHandle) -> String {
+    #[cfg(target_os = "macos")]
+    return super::lock::on_main(&app, super::pad::mac::probe).unwrap_or_else(|| "keine Antwort".into());
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        "nur Mac".into()
+    }
+}
+
 /// Mauszeiger auf eine Stelle eines Fensters setzen (0–1, von oben links).
 #[tauri::command]
 pub async fn selftest_mouse(app: AppHandle, label: String, x: f64, y: f64) -> bool {

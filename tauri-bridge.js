@@ -14,6 +14,8 @@
     bioKann: () => inv('bio_info'), bioAus: () => inv('bio_cancel'), bio: (kind, reason) => inv('bio_ask', { kind, reason }).then(r => r === 'ja' || r),
     // Mauszeiger: 0 normal, 1 über dem Bild unsichtbar, 2 überall unsichtbar
     zeiger: mode => inv('pointer', { mode }),
+    // Gamepad: macOS liest mit, egal welches Fenster vorn ist. Auf anderen Systemen kommt null, dann fragt die Web-App den Browser.
+    gamepad: cb => Promise.resolve(listen('gamepad', e => cb(e.payload))).then(() => inv('gamepad')).then(p => p && cb(p)).catch(() => {}),
   };
   document.documentElement.classList.add('tauri');
 
