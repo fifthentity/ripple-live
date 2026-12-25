@@ -9,6 +9,8 @@ Homebrew-App (`.nds`) für den Nintendo DS (Lite) mit Flashkarte (z. B. R4).
 
 ![Musik](musik.png)
 
+![Gegner](gegner.png)
+
 ## Installation
 
 1. `zeichenwelt.nds` auf die microSD-Karte der R4 kopieren.
@@ -24,7 +26,7 @@ Ohne SD-Zugriff funktioniert alles, aber deine Welt bleibt nur bis zum Ausschalt
 | Spielen | Abenteuer: alle 3 Level der Welt hintereinander |
 | Level bauen | Level-Editor für die 3 Level |
 | Held malen | 4 Bilder: Stehen, Laufen 1, Laufen 2, Springen |
-| Gegner malen | 2 Bilder für die Laufanimation |
+| Gegner malen | 3 Gegnertypen mit je 2 Bildern: Blubb (läuft), Flieger (fliegt in Wellen), Hüpfer (springt dir entgegen) |
 | Blöcke malen | 14 Blöcke: Gras, Erde, Stein, Plattform, Stacheln, Münze, Feder, Ziel, Eis, Lava, Fahne und 3 Deko-Blöcke |
 | Wurf malen | dein Wurfgeschoss (8 × 8 Pixel) |
 | Fähigkeiten | Spielregeln für deinen Helden |
@@ -44,6 +46,7 @@ Unten malst du mit dem Stift, oben siehst du dein Bild groß, als Animation und 
   - X: Standard-Bild wiederherstellen
   - Y: Gitter an/aus
   - SELECT: das Bild davor kopieren, praktisch für Animationen
+  - Steuerkreuz: ganzes Bild verschieben (läuft am Rand rundherum)
   - START: zurück zum Menü
 
 Die Trefferfläche des Gegners richtet sich nach deiner Zeichnung. Ein großer Gegner ist also auch schwerer zu überspringen.
@@ -100,6 +103,8 @@ Besondere Blöcke:
 - **Lava** und Abgründe kosten alle Herzen.
 - An der **Fahne** (Checkpoint) geht es nach einem Fehlversuch weiter.
 - **Deko-Blöcke** sind nur zum Anschauen; man läuft vor ihnen vorbei.
+- **Flieger** gleiten in Wellen hin und her und ignorieren Abgründe.
+- **Hüpfer** warten kurz und springen dann in deine Richtung.
 
 ## Spielen
 
@@ -122,7 +127,7 @@ Eine Datei enthält alles: Zeichnungen, Farben, Fähigkeiten und alle 3 Level. D
 - **Standard** stellt die mitgelieferte Welt wieder her.
 - Beide fragen zur Sicherheit nach: einmal tippen, dann noch einmal tippen.
 
-Dateiformat Version 2 (17 640 Byte, little endian). Dateien der Version 1 (17 592 Byte, ohne Musik) lassen sich weiter laden.
+Dateiformat Version 3 (19 688 Byte, little endian). Ältere Dateien lassen sich weiter laden: Version 1 (17 592 Byte, ohne Musik) und Version 2 (17 640 Byte, ohne Flieger und Hüpfer).
 
 
 | Inhalt | Größe |
@@ -133,6 +138,9 @@ Dateiformat Version 2 (17 640 Byte, little endian). Dateien der Version 1 (17 59
 | Held 4 × 16 × 24, Gegner 2 × 16 × 16, Wurf 8 × 8, Blöcke 17 × 16 × 16 Pixel; je Pixel 2 Byte, 0 = durchsichtig | 13 056 Byte |
 | 3 Level × 12 × 128 Blöcke | 4 608 Byte |
 | Musik: Song-Nummer je Level, Lautstärke, Tempo, Klang, 32 Melodie-Schritte, 10 Reservebytes | 48 Byte |
+| Flieger und Hüpfer, je 2 × 16 × 16 Pixel | 2 048 Byte |
+
+Im Level stehen die Blöcke als Zahlen: 0–15 wie in der Block-Auswahl, 18 = Flieger, 19 = Hüpfer.
 
 ## Selbst bauen
 

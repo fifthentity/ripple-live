@@ -41,6 +41,11 @@ static const char* tileNames[T_COUNT] = {
 #define T_GRASS    T_COUNT        // extra graphic: ground with grass on top
 #define NTILES     (T_COUNT + 1)
 #define T_CHECK_ON (T_COUNT + 1)  // play map only: activated checkpoint
+#define T_FLYER    (T_COUNT + 2)  // flying enemy (added in version 3)
+#define T_HOPPER   (T_COUNT + 3)  // jumping enemy (added in version 3)
+#define T_IDS      (T_COUNT + 4)
+static inline bool validTile(int t) { return t < T_COUNT || t == T_FLYER || t == T_HOPPER; }
+static const char* tileName(int t) { return t < T_COUNT ? tileNames[t] : t == T_FLYER ? "FLIEGER" : "H\x82PFER"; }
 
 // sprite sizes
 #define HW 16                     // hero 16x24
@@ -66,8 +71,10 @@ typedef struct {
 	u16 tiles[NTILES][TS * TS];
 	u8 lvl[NLEV][LH][LW];
 	struct { u8 song[NLEV], vol, tempo, duty, mel[32], res[10]; } mus;   // added in version 2
+	u16 enemy2[2][EFRAMES][TS * TS];                                    // added in version 3: flyer, hopper
 } World;
 #define WORLD_V1_SIZE offsetof(World, mus)
+#define WORLD_V2_SIZE offsetof(World, enemy2)
 #define SONG_CUSTOM 100           // song number of the player's own melody
 static World wd;
 static int curLevel = 0;
@@ -394,10 +401,35 @@ static void buildDefaultTiles(void) {
 	grab(tileGfx[T_COIN], TS, TS);
 }
 
+// "Flatter" (flyer, wings up/down) and "Hopsi" (hopper, squashed/stretched)
+static void buildDefaultEnemy2(World* w) {
+	for (int f = 0; f < EFRAMES; f++) {
+		fillRect(top, 0, 0, TS, TS, 0);
+		for (int y = -5; y <= 5; y++) for (int x = -5; x <= 5; x++)
+			if (x * x + y * y <= 22) pset(top, 8 + x, 9 + y, y < -2 ? C(20, 30, 10) : C(10, 24, 6));
+		for (int k = 0; k < 5; k++) {
+			int wy = f == 0 ? 6 - k : 8 + k / 2;
+			fillRect(top, 1 + k / 2, wy, 3, 2, C(24, 28, 31)); fillRect(top, 12 - k / 2, wy, 3, 2, C(24, 28, 31));
+		}
+		fillRect(top, 8, 7, 4, 4, C(31, 31, 31)); fillRect(top, 10, 8, 2, 2, C(0, 0, 0));
+		pset(top, 13, 11, C(31, 20, 4)); pset(top, 14, 11, C(31, 20, 4));
+		grab(w->enemy2[0][f], TS, TS); outlineSprite(w->enemy2[0][f], TS, TS, C(2, 6, 2));
+		fillRect(top, 0, 0, TS, TS, 0);
+		int rx = f == 0 ? 6 : 4, ry = f == 0 ? 4 : 6, cy = f == 0 ? 10 : 8;
+		for (int y = -ry; y <= ry; y++) for (int x = -rx; x <= rx; x++)
+			if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry) pset(top, 8 + x, cy + y, (x < 0 && y < 0) ? C(31, 14, 12) : C(26, 4, 6));
+		fillRect(top, 4, cy + ry + 1, 3, 1, C(31, 24, 4)); fillRect(top, 10, cy + ry + 1, 3, 1, C(31, 24, 4));
+		fillRect(top, 6, cy - 1, 2, 2, C(31, 31, 31)); fillRect(top, 10, cy - 1, 2, 2, C(31, 31, 31));
+		pset(top, 7, cy, C(0, 0, 0)); pset(top, 11, cy, C(0, 0, 0));
+		grab(w->enemy2[1][f], TS, TS); outlineSprite(w->enemy2[1][f], TS, TS, C(8, 1, 2));
+	}
+}
+
 static void buildDefaultGraphics(void) {
 	buildDefaultTiles();
 	for (int f = 0; f < HFRAMES; f++) { drawKritzel(f); grab(wd.hero[f], HW, HH); outlineSprite(wd.hero[f], HW, HH, C(3, 2, 4)); }
 	for (int f = 0; f < EFRAMES; f++) { fillRect(top, 0, 0, TS, TS, 0); drawBlubb(top, 1, 6, f * 8); grab(wd.enemy[f], TS, TS); }
+	buildDefaultEnemy2(&wd);
 	for (int y = 0; y < SS; y++)              // projectile: a little star
 		for (int x = 0; x < SS; x++) {
 			int d = iabs(2 * x - 7) + iabs(2 * y - 7);
@@ -434,6 +466,7 @@ static void buildLevel1(void) {        // meadow: the basics
 	level[9][52] = T_CHECK;
 	setRow(7, 54, 58, T_BRICK); setRow(6, 54, 58, T_COIN);
 	level[9][61] = T_ENEMY;
+	level[4][88] = T_FLYER;
 	setRow(9, 64, 66, T_SPIKES); setRow(8, 63, 67, T_PLATFORM);
 	setCol(70, 8, 9, T_BRICK); setCol(73, 7, 9, T_BRICK);
 	setRow(6, 77, 81, T_COIN);
@@ -459,7 +492,8 @@ static void buildLevel2(void) {        // cave: ice and lava
 	level[9][60] = T_CHECK;
 	setRow(9, 64, 65, T_SPIKES);
 	gap(70, 72, T_LAVA);
-	level[9][78] = T_ENEMY; level[9][86] = T_ENEMY;
+	level[9][78] = T_ENEMY;
+	level[9][86] = T_HOPPER;
 	setRow(7, 88, 91, T_PLATFORM); setRow(6, 88, 91, T_COIN);
 	gap(96, 98, T_LAVA);
 	setRow(10, 100, 112, T_ICE); setRow(7, 102, 110, T_COIN);
@@ -480,7 +514,8 @@ static void buildLevel3(void) {        // evening: a path of platforms
 	level[9][44] = T_ENEMY;
 	level[9][50] = T_SPRING; setRow(4, 53, 56, T_PLATFORM); setRow(3, 53, 56, T_COIN);
 	setRow(9, 62, 63, T_SPIKES);
-	level[9][66] = T_ENEMY;
+	level[9][66] = T_HOPPER;
+	level[4][74] = T_FLYER; level[3][95] = T_FLYER;
 	setRow(8, 72, 73, T_PLATFORM); setRow(8, 75, 76, T_PLATFORM); setRow(6, 72, 76, T_COIN);
 	level[9][80] = T_CHECK;
 	level[9][85] = T_ENEMY;
@@ -498,7 +533,7 @@ static const u16 defaultPal[16] = {
 static const u8 defaultAbil[NABIL] = { 3, 3, 0, 0, 3, 0, 1, 1, 2, 0 };
 
 static void setHeader(void) {
-	memcpy(wd.magic, "ZWLT", 4); wd.ver = 2; wd.lw = LW; wd.lh = LH; wd.nl = NLEV;
+	memcpy(wd.magic, "ZWLT", 4); wd.ver = 3; wd.lw = LW; wd.lh = LH; wd.nl = NLEV;
 }
 static void defaultMusic(World* w) {
 	static const u8 mel[32] = { 6, 0, 7, 0, 8, 0, 9, 8, 7, 0, 6, 0, 4, 0, 0, 0, 6, 0, 7, 0, 8, 0, 10, 9, 8, 0, 7, 0, 6, 0, 0, 0 };
@@ -554,6 +589,8 @@ static void renderScene(u16* b, u8 (*map)[LW], int camX, bool editor) {
 				case T_GROUND: blitTile(b, tileGfx[(r == 0 || map[r - 1][c] != T_GROUND) ? T_GRASS : T_GROUND], sx, sy); break;
 				case T_COIN: blitTile(b, tileGfx[T_COIN], sx, sy + (editor ? 0 : (sinLerp((frameCount * 500 + c * 4000) & 32767) * 2 >> 12))); break;
 				case T_ENEMY: if (editor) blitSpr(b, wd.enemy[0], TS, TS, sx, sy, 1, false); break;
+				case T_FLYER: if (editor) blitSpr(b, wd.enemy2[0][0], TS, TS, sx, sy, 1, false); break;
+				case T_HOPPER: if (editor) blitSpr(b, wd.enemy2[1][0], TS, TS, sx, sy, 1, false); break;
 				case T_START: if (editor) blitTile(b, tileGfx[T_START], sx, sy); break;
 				case T_CHECK_ON: {
 					blitTile(b, tileGfx[T_CHECK], sx, sy);
@@ -581,7 +618,8 @@ static u16 avgCol(const u16* g, int n) {
 	return k ? C(r / k, gg / k, b / k) : C(16, 16, 16);
 }
 static void drawMinimap(u16* b, u8 (*map)[LW], int x0, int y0, int viewX) {
-	u16 cols[T_COUNT + 2];
+	u16 cols[T_IDS];
+	cols[T_FLYER] = avgCol(wd.enemy2[0][0], TS * TS); cols[T_HOPPER] = avgCol(wd.enemy2[1][0], TS * TS);
 	for (int t = 0; t < NTILES; t++) cols[t] = avgCol(tileGfx[t], TS * TS);
 	cols[T_ENEMY] = avgCol(wd.enemy[0], TS * TS);
 	cols[T_START] = C(8, 31, 10);
@@ -590,7 +628,7 @@ static void drawMinimap(u16* b, u8 (*map)[LW], int x0, int y0, int viewX) {
 	for (int r = 0; r < LH; r++)
 		for (int c = 0; c < LW; c++) {
 			int t = map[r][c];
-			u16 col = t ? cols[t < T_COUNT + 2 ? t : 0] : C(4, 7, 14);
+			u16 col = t ? cols[t < T_IDS ? t : 0] : C(4, 7, 14);
 			if (t == T_GROUND && (r == 0 || map[r - 1][c] != T_GROUND)) col = cols[T_GRASS];
 			fillRect(b, x0 + c * 2, y0 + r * 2, 2, 2, col);
 		}
@@ -633,15 +671,16 @@ static bool readWorldFile(int s, World* dst) {
 	size_t n = fread(dst, 1, sizeof(World), f);
 	fclose(f);
 	bool ok = n >= WORLD_V1_SIZE && !memcmp(dst->magic, "ZWLT", 4) && dst->lw == LW && dst->lh == LH && dst->nl == NLEV &&
-	          ((dst->ver == 1 && n == WORLD_V1_SIZE) || (dst->ver == 2 && n == sizeof(World)));
+	          ((dst->ver == 1 && n == WORLD_V1_SIZE) || (dst->ver == 2 && n == WORLD_V2_SIZE) || (dst->ver == 3 && n == sizeof(World)));
 	if (!ok) return false;
 	if (dst->ver == 1) defaultMusic(dst);          // older file: no music yet
+	if (dst->ver < 3) buildDefaultEnemy2(dst);     // older file: no flyer and hopper drawings yet
 	for (int l = 0; l < NLEV; l++) if (dst->mus.song[l] > SONG_CUSTOM) dst->mus.song[l] = 1;
 	dst->mus.vol = clampi(dst->mus.vol, 0, 4); dst->mus.tempo = clampi(dst->mus.tempo, 1, 9); dst->mus.duty %= 3;
 	for (int c = 0; c < 32; c++) if (dst->mus.mel[c] > 10) dst->mus.mel[c] = 0;
 	for (int l = 0; l < NLEV; l++) {
 		dst->theme[l] %= THEMES;
-		for (int r = 0; r < LH; r++) for (int c = 0; c < LW; c++) if (dst->lvl[l][r][c] >= T_COUNT) dst->lvl[l][r][c] = T_EMPTY;
+		for (int r = 0; r < LH; r++) for (int c = 0; c < LW; c++) if (!validTile(dst->lvl[l][r][c])) dst->lvl[l][r][c] = T_EMPTY;
 	}
 	return true;
 }
@@ -898,7 +937,7 @@ static void musicUpdate(int want) {
 #define MAXT 4
 
 typedef struct { s32 x, y, vx, vy; bool ground; int facing, coyote, jumpBuf, walk, jumpsLeft; } Player;
-typedef struct { s32 x, y, vx, vy; bool alive, ground; int squash; } Enemy;
+typedef struct { s32 x, y, vx, vy; bool alive, ground; int squash, type, t; s32 baseY; } Enemy;
 typedef struct { s32 x, y, vx, vy; int life; u16 col; } Particle;
 typedef struct { s32 x, y, vx; int life; } Throw;
 
@@ -915,7 +954,9 @@ static bool springBoost, onIce;
 static int hearts, invuln;
 static bool cpActive; static s32 cpX, cpY;
 static bool adventure; static int advCoins, advFrames;
-static int EW = 12, EH = 10, ebx = 1, eby = 6;     // enemy hitbox, measured from the drawing
+typedef struct { int w, h, bx, by; } EBox;
+static EBox ebox[3];                               // hitbox per enemy type, measured from the drawing
+static const u16* enemyFrame(int type, int f) { return type == 0 ? wd.enemy[f] : wd.enemy2[type - 1][f]; }
 
 static void spawnParticles(int x, int y, int n, u16 col, int speed) {
 	for (int i = 0, k = 0; i < MAXP && k < n; i++) {
@@ -927,24 +968,27 @@ static void spawnParticles(int x, int y, int n, u16 col, int speed) {
 	}
 }
 
-static void computeEnemyBox(void) {
+static void computeEnemyBox(int type) {
+	EBox* b = &ebox[type];
 	int x0 = TS, y0 = TS, x1 = -1, y1 = -1;
-	for (int f = 0; f < EFRAMES; f++)
+	for (int f = 0; f < EFRAMES; f++) {
+		const u16* g = enemyFrame(type, f);
 		for (int y = 0; y < TS; y++)
 			for (int x = 0; x < TS; x++)
-				if (wd.enemy[f][y * TS + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+				if (g[y * TS + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+	}
 	if (x1 < 0) { x0 = 2; x1 = 13; y0 = 6; y1 = 15; }   // empty drawing: invisible but still there
-	EW = x1 - x0 - 1; if (EW < 6) EW = 6;
-	ebx = (x0 + x1 + 1) / 2 - EW / 2;
-	eby = y0 + 1; if (y1 - eby + 1 < 6) eby = y1 - 5;
-	EH = y1 - eby + 1;
+	b->w = x1 - x0 - 1; if (b->w < 6) b->w = 6;
+	b->bx = (x0 + x1 + 1) / 2 - b->w / 2;
+	b->by = y0 + 1; if (y1 - b->by + 1 < 6) b->by = y1 - 5;
+	b->h = y1 - b->by + 1;
 }
 
 static int enemySpeed(void) { static const int s[4] = { 0, 120, 180, 260 }; return s[clampi(wd.abil[AB_ENEMY], 1, 3)]; }
 
 static void startPlay(void) {
 	memcpy(play, level, sizeof(play));
-	computeEnemyBox();
+	for (int k = 0; k < 3; k++) computeEnemyBox(k);
 	enemyCount = 0; coins = 0; coinsTotal = 0; playFrames = 0; deathTimer = 0; springAnimTimer = 0;
 	memset(parts, 0, sizeof(parts)); memset(throws, 0, sizeof(throws));
 	springBoost = false; onIce = false; cpActive = false; invuln = 0; throwCool = 0;
@@ -955,7 +999,12 @@ static void startPlay(void) {
 			int t = play[r][c];
 			if (t == T_START) { pl.x = (c * TS + 2) << 8; pl.y = (r * TS + TS - PH) << 8; play[r][c] = T_EMPTY; }
 			else if (t == T_ENEMY) {
-				if (enemyCount < MAXE) en[enemyCount++] = (Enemy){ (c * TS + (TS - EW) / 2) << 8, (r * TS + TS - EH) << 8, -enemySpeed(), 0, true, false, 0 };
+				if (enemyCount < MAXE) en[enemyCount++] = (Enemy){ (c * TS + (TS - ebox[0].w) / 2) << 8, (r * TS + TS - ebox[0].h) << 8, -enemySpeed(), 0, true, false, 0, 0, 0, 0 };
+				play[r][c] = T_EMPTY;
+			} else if (t == T_FLYER || t == T_HOPPER) {
+				int ty = t == T_FLYER ? 1 : 2;
+				s32 y = (r * TS + (ty == 1 ? (TS - ebox[1].h) / 2 : TS - ebox[2].h)) << 8;
+				if (enemyCount < MAXE) en[enemyCount++] = (Enemy){ (c * TS + (TS - ebox[ty].w) / 2) << 8, y, ty == 1 ? -enemySpeed() : 0, 0, true, false, 0, ty, (c * 13) % 70, y };
 				play[r][c] = T_EMPTY;
 			} else if (t == T_COIN) coinsTotal++;
 		}
@@ -1134,7 +1183,7 @@ static void updatePlayer(u32 held, u32 down) {
 
 static void defeatEnemy(Enemy* e) {
 	e->alive = false; e->squash = 25; sfx(SFX_STOMP);
-	spawnParticles((e->x >> 8) + EW / 2, (e->y >> 8) + 4, 10, avgCol(wd.enemy[0], TS * TS), 500);
+	spawnParticles((e->x >> 8) + ebox[e->type].w / 2, (e->y >> 8) + 4, 10, avgCol(enemyFrame(e->type, 0), TS * TS), 500);
 }
 
 static void updateEnemies(void) {
@@ -1143,17 +1192,30 @@ static void updateEnemies(void) {
 		Enemy* e = &en[i];
 		if (e->squash) { e->squash--; continue; }
 		if (!e->alive) continue;
-		e->vy += 100; if (e->vy > 1536) e->vy = 1536;
-		// turn at walls, spikes, lava and edges
-		int front = e->vx > 0 ? (e->x >> 8) + EW : (e->x >> 8) - 1;
-		int midY = (e->y >> 8) + EH / 2, footY = (e->y >> 8) + EH;
-		int ft = tileAt(front >> 4, midY >> 4), below = tileAt(front >> 4, footY >> 4);
-		if (e->ground && (isSolid(ft) || ft == T_SPIKES || ft == T_LAVA || (!isSolid(below) && below != T_PLATFORM))) e->vx = -e->vx;
-		s32 dir = e->vx;
-		bool wall;
-		moveBox(&e->x, &e->y, &e->vx, &e->vy, EW, EH, &e->ground, &wall);
-		e->vx = wall ? -dir : dir;
-		if ((e->y >> 8) > H + 16) { e->alive = false; continue; }
+		int EW = ebox[e->type].w, EH = ebox[e->type].h;
+		e->t++;
+		if (e->type == 1) {                  // flyer: glides back and forth on a wave, ignores gravity
+			int front = e->vx > 0 ? (e->x >> 8) + EW : (e->x >> 8) - 1;
+			if (isSolid(tileAt(front >> 4, ((e->y >> 8) + EH / 2) >> 4)) || e->t % 240 == 0) e->vx = -e->vx;
+			e->x += e->vx;
+			e->y = e->baseY + ((sinLerp((e->t * 280) & 32767) * 12) >> 4);
+		} else {
+			e->vy += 100; if (e->vy > 1536) e->vy = 1536;
+			if (e->type == 0) {               // walker: turn at walls, spikes, lava and edges
+				int front = e->vx > 0 ? (e->x >> 8) + EW : (e->x >> 8) - 1;
+				int midY = (e->y >> 8) + EH / 2, footY = (e->y >> 8) + EH;
+				int ft = tileAt(front >> 4, midY >> 4), below = tileAt(front >> 4, footY >> 4);
+				if (e->ground && (isSolid(ft) || ft == T_SPIKES || ft == T_LAVA || (!isSolid(below) && below != T_PLATFORM))) e->vx = -e->vx;
+			} else if (e->ground) {           // hopper: waits, then jumps towards the hero
+				e->vx = 0;
+				if (e->t % 80 == 0) { e->vy = -1300; e->vx = ((pl.x < e->x) ? -1 : 1) * (enemySpeed() + 40); e->ground = false; }
+			}
+			s32 dir = e->vx;
+			bool wall;
+			moveBox(&e->x, &e->y, &e->vx, &e->vy, EW, EH, &e->ground, &wall);
+			e->vx = wall ? -dir : dir;
+			if ((e->y >> 8) > H + 16) { e->alive = false; continue; }
+		}
 
 		if (deathTimer) continue;
 		int ex = e->x >> 8, ey = e->y >> 8;
@@ -1174,7 +1236,7 @@ static void updateThrows(void) {
 		for (int k = 0; k < enemyCount; k++) {
 			Enemy* e = &en[k];
 			int ex = e->x >> 8, ey = e->y >> 8;
-			if (e->alive && cx + 3 > ex && cx - 3 < ex + EW && cy + 3 > ey && cy - 3 < ey + EH) { defeatEnemy(e); t->life = 0; break; }
+			if (e->alive && cx + 3 > ex && cx - 3 < ex + ebox[e->type].w && cy + 3 > ey && cy - 3 < ey + ebox[e->type].h) { defeatEnemy(e); t->life = 0; break; }
 		}
 	}
 }
@@ -1200,9 +1262,11 @@ static void renderGame(void) {
 	}
 	for (int i = 0; i < enemyCount; i++) {
 		Enemy* e = &en[i];
-		int sx = (e->x >> 8) - ebx - camX, sy = (e->y >> 8) - eby;
-		if (e->alive) blitSpr(top, wd.enemy[((frameCount >> 3) + i) & 1], TS, TS, sx, sy, 1, e->vx < 0);
-		else if (e->squash) blitSquash(top, wd.enemy[0], sx, sy, e->vx < 0);
+		int sx = (e->x >> 8) - ebox[e->type].bx - camX, sy = (e->y >> 8) - ebox[e->type].by;
+		int f = e->type == 2 ? !e->ground : ((frameCount >> (e->type == 1 ? 2 : 3)) + i) & 1;
+		bool flip = e->type == 2 ? pl.x < e->x : e->vx < 0;
+		if (e->alive) blitSpr(top, enemyFrame(e->type, f), TS, TS, sx, sy, 1, flip);
+		else if (e->squash) blitSquash(top, enemyFrame(e->type, 0), sx, sy, flip);
 	}
 	if (!deathTimer && !((invuln >> 2) & 1))
 		blitSpr(top, wd.hero[heroFrame()], HW, HH, (pl.x >> 8) - 2 - camX, (pl.y >> 8) - 2, 1, pl.facing < 0);
@@ -1320,7 +1384,7 @@ static const u8 paintTiles[] = { T_GRASS, T_GROUND, T_BRICK, T_PLATFORM, T_SPIKE
 #define NPT ((int)sizeof(paintTiles))
 static const char* paintTileNames[] = { "GRAS", "ERDE", "STEIN", "PLATTFORM", "STACHELN", "M\x82NZE", "FEDER", "ZIEL", "EIS", "LAVA", "FAHNE", "DEKO 1", "DEKO 2", "DEKO 3" };
 static const char* heroFrameNames[HFRAMES] = { "STEHEN", "LAUFEN 1", "LAUFEN 2", "SPRINGEN" };
-static const char* enemyFrameNames[EFRAMES] = { "LAUFEN 1", "LAUFEN 2" };
+static const char* enemyFrameNames[6] = { "BLUBB 1", "BLUBB 2", "FLIEGER 1", "FLIEGER 2", "H\x82PFER 1", "H\x82PFER 2" };
 static const char* groupTitles[4] = { "HELD", "GEGNER", "WURF", "BL\x81" "CKE" };
 enum { TOOL_PEN, TOOL_FILL, TOOL_PICK, TOOL_ERASE };
 static int paintGroup = G_HERO, paintIdx = 0, tool = TOOL_PEN, selSlot = 4;
@@ -1328,11 +1392,11 @@ static bool mirror = false, gridOn = true;
 static int dragSlider = -1, lastPX = -1, lastPY = -1;
 static bool strokeOn = false;
 
-static int groupCount(int g) { return g == G_HERO ? HFRAMES : g == G_ENEMY ? EFRAMES : g == G_SHOT ? 1 : NPT; }
+static int groupCount(int g) { return g == G_HERO ? HFRAMES : g == G_ENEMY ? 6 : g == G_SHOT ? 1 : NPT; }
 static u16* assetPtr(int g, int i, int* w, int* h) {
 	switch (g) {
 		case G_HERO:  *w = HW; *h = HH; return wd.hero[i];
-		case G_ENEMY: *w = TS; *h = TS; return wd.enemy[i];
+		case G_ENEMY: *w = TS; *h = TS; return i < 2 ? wd.enemy[i] : wd.enemy2[(i - 2) / 2][i & 1];
 		case G_SHOT:  *w = SS; *h = SS; return wd.shot;
 		default:      *w = TS; *h = TS; return wd.tiles[paintTiles[i]];
 	}
@@ -1483,7 +1547,7 @@ static void renderPaintTop(void) {
 	int ax = 72;
 	fillRect(top, ax - 2, by - 2, 52, 76, C(4, 5, 10));
 	if (paintGroup == G_HERO) blitSpr(top, wd.hero[(frameCount >> 6) & 1 ? 1 + ((frameCount >> 3) & 1) : ((frameCount >> 4) & 3) == 3 ? 3 : 0], HW, HH, ax + 1, by, 3, false);
-	else if (paintGroup == G_ENEMY) blitSpr(top, wd.enemy[(frameCount >> 3) & 1], TS, TS, ax + 1, by + 12, 3, false);
+	else if (paintGroup == G_ENEMY) blitSpr(top, enemyFrame(paintIdx / 2, (frameCount >> 3) & 1), TS, TS, ax + 1, by + 12, 3, false);
 	else if (paintGroup == G_SHOT) blitSpr(top, wd.shot, SS, SS, ax + 1 + ((frameCount * 2) % 40), by + 24, 1, false);
 	else {
 		int t = paintTiles[paintIdx];
@@ -1501,13 +1565,23 @@ static void renderPaintTop(void) {
 	drawText(top, 130, 70, mirror ? "SPIEGELN: AN" : "SPIEGELN: AUS", C(20, 24, 28), 1);
 	if (paintGroup == G_HERO) drawText(top, 130, 82, "ANIMATION L\x80UFT MIT", C(14, 16, 22), 1);
 	drawMsg(top, 138);
-	static const char* help[6] = { "L/R: BILD WECHSELN", "X: STANDARD-BILD", "A: STIFT/RADIERER", "Y: GITTER", "B: R\x82" "CKG\x80NGIG", "SELECT: BILD DAVOR" };
-	for (int i = 0; i < 6; i++) drawText(top, 6 + (i & 1) * 128, 106 + (i >> 1) * 9, help[i], C(16, 18, 24), 1);
+	static const char* help[8] = { "L/R: BILD WECHSELN", "X: STANDARD-BILD", "A: STIFT/RADIERER", "Y: GITTER", "B: R\x82" "CKG\x80NGIG", "SELECT: BILD DAVOR", "STEUERKREUZ: BILD", "VERSCHIEBEN" };
+	for (int i = 0; i < 8; i++) drawText(top, i == 7 ? 6 + 18 * 6 : 6 + (i & 1) * 128, 100 + (i >> 1) * 8 + (i == 7 ? 0 : 0), help[i], C(16, 18, 24), 1);
 }
 
 static void openPaint(int g) { paintGroup = g; paintIdx = 0; strokeOn = false; dragSlider = -1; state = ST_PAINT; }
 
-static void paintInput(u32 down, u32 held) {
+static void shiftAsset(int dx, int dy) {
+	int w, h; u16* d = assetPtr(paintGroup, paintIdx, &w, &h);
+	static u16 tmp[HW * HH];
+	memcpy(tmp, d, w * h * 2);
+	for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) d[((y + dy + h) % h) * w + (x + dx + w) % w] = tmp[y * w + x];
+	dirty = true;
+}
+static void paintInput(u32 down, u32 held, u32 rep) {
+	if (down & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN)) pushPaintUndo();
+	if (rep & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN))
+		shiftAsset((rep & KEY_RIGHT) ? 1 : (rep & KEY_LEFT) ? -1 : 0, (rep & KEY_DOWN) ? 1 : (rep & KEY_UP) ? -1 : 0);
 	if ((down & KEY_START)) { state = ST_TITLE; return; }
 	if (down & KEY_B) popPaintUndo();
 	if (down & KEY_A) tool = tool == TOOL_ERASE ? TOOL_PEN : TOOL_ERASE;
@@ -1831,6 +1905,10 @@ static int wantedSong(void) {
 // Level editor
 // ---------------------------------------------------------------------------
 static int curTile = T_GROUND, lastTile = T_GROUND;
+static const u8 palList[] = { T_EMPTY, T_GROUND, T_BRICK, T_PLATFORM, T_ICE, T_SPIKES, T_LAVA, T_SPRING, T_COIN, T_CHECK,
+                              T_START, T_GOAL, T_ENEMY, T_FLYER, T_HOPPER, T_DECO1, T_DECO2, T_DECO3 };
+#define NPAL ((int)sizeof(palList))
+static int palIndex(int t) { for (int i = 0; i < NPAL; i++) if (palList[i] == t) return i; return 0; }
 #define UNDO_MAX 24
 static u8 undoBuf[UNDO_MAX][LH][LW];
 static int undoCount = 0, undoPos = 0;
@@ -1865,6 +1943,7 @@ static void tileIcon(u16* b, int t, int x, int y, int s) {
 		rectOutline(b, x, y, 16 * s, 16 * s, C(20, 8, 8));
 		for (int k = 0; k < 16 * s; k++) { pset(b, x + k, y + k, C(28, 8, 8)); pset(b, x + 16 * s - 1 - k, y + k, C(28, 8, 8)); }
 	} else if (t == T_ENEMY) blitSpr(b, wd.enemy[0], TS, TS, x, y, s, false);
+	else if (t == T_FLYER || t == T_HOPPER) blitSpr(b, wd.enemy2[t == T_HOPPER][0], TS, TS, x, y, s, false);
 	else blitSpr(b, tileGfx[t == T_GROUND ? T_GRASS : t], TS, TS, x, y, s, false);
 }
 
@@ -1879,14 +1958,14 @@ static void renderEditorTop(void) {
 	fillRect(top, 8, 72, 56, 56, C(1, 2, 5));
 	rectOutline(top, 8, 72, 56, 56, C(16, 28, 31));
 	tileIcon(top, curTile, 12, 76, 3);
-	drawTextShadow(top, 74, 78, tileNames[curTile], C(31, 31, 31), 2);
+	drawTextShadow(top, 74, 78, tileName(curTile), C(31, 31, 31), 2);
 	static const char* hints[T_COUNT] = {
 		"ENTFERNT BL\x81" "CKE", "BODEN MIT GRAS", "FESTER BLOCK", "VON UNTEN DURCHSPRINGBAR",
 		"KOSTET EIN HERZ", "EINSAMMELN", "KATAPULTIERT NACH OBEN", "DEIN GEMALTER GEGNER",
 		"HIER STARTET DEIN HELD", "LEVEL GESCHAFFT", "RUTSCHIG!", "HEISS! SOFORT VORBEI",
 		"CHECKPOINT ZUM WEITERSPIELEN", "NUR ZUM ANSCHAUEN", "NUR ZUM ANSCHAUEN", "NUR ZUM ANSCHAUEN"
 	};
-	drawText(top, 74, 98, hints[curTile], C(20, 22, 26), 1);
+	drawText(top, 74, 98, curTile < T_COUNT ? hints[curTile] : curTile == T_FLYER ? "FLIEGT HIN UND HER" : "SPRINGT DIR ENTGEGEN", C(20, 22, 26), 1);
 	drawText(top, 74, 110, "BL\x81" "CKE SELBST MALEN: IM MEN\x82", C(14, 16, 22), 1);
 	drawMsg(top, 136);
 	static const char* help[] = {
@@ -1897,17 +1976,19 @@ static void renderEditorTop(void) {
 	for (int i = 0; i < 3; i++) drawText(top, 4, 152 + i * 12, help[i], C(16, 18, 24), 1);
 }
 
-static Rect palRect(int t) { return (Rect){ 6 + (t % 4) * 62, 18 + (t / 4) * 43, 58, 41 }; }
+static Rect palRect(int i) { return (Rect){ 3 + (i % 5) * 50, 17 + (i / 5) * 43, 49, 42 }; }
+static const char* palLabel(int t) { return t == T_PLATFORM ? "BRETT" : t == T_EMPTY ? "WEG" : tileName(t); }
 static void renderPalette(void) {
 	renderScene(bot, level, editX, true);
 	darkenRect(bot, 0, 0, W, H, 70);
 	titleBar(bot, "BLOCK W\x80HLEN", "A/B: ZUR\x82" "CK");
-	for (int t = 0; t < T_COUNT; t++) {
-		Rect r = palRect(t);
+	for (int i = 0; i < NPAL; i++) {
+		int t = palList[i];
+		Rect r = palRect(i);
 		fillRect(bot, r.x, r.y, r.w, r.h, t == curTile ? C(6, 16, 24) : C(3, 4, 9));
 		rectOutline(bot, r.x, r.y, r.w, r.h, t == curTile ? C(16, 28, 31) : C(10, 14, 22));
-		tileIcon(bot, t, r.x + 13, r.y + 1, 2);
-		drawText(bot, r.x + (r.w - textWidth(tileNames[t], 1)) / 2, r.y + 33, tileNames[t], C(28, 28, 30), 1);
+		tileIcon(bot, t, r.x + 8, r.y + 1, 2);
+		drawText(bot, r.x + (r.w - textWidth(palLabel(t), 1)) / 2, r.y + 34, palLabel(t), C(28, 28, 30), 1);
 	}
 }
 
@@ -1928,8 +2009,8 @@ static void editorInput(u32 down, u32 held) {
 		char m[32]; sprintf(m, "THEMA: %s", themeNames[theme]); setMsg(m);
 	}
 	if (down & KEY_Y) { if (curTile == T_EMPTY) curTile = lastTile; else { lastTile = curTile; curTile = T_EMPTY; } }
-	if (down & KEY_R) { curTile = (curTile + 1) % T_COUNT; if (curTile) lastTile = curTile; }
-	if (down & KEY_L) { curTile = (curTile + T_COUNT - 1) % T_COUNT; if (curTile) lastTile = curTile; }
+	if (down & KEY_R) { curTile = palList[(palIndex(curTile) + 1) % NPAL]; if (curTile) lastTile = curTile; }
+	if (down & KEY_L) { curTile = palList[(palIndex(curTile) + NPAL - 1) % NPAL]; if (curTile) lastTile = curTile; }
 	if (down & KEY_UP) switchLevel(-1);
 	if (down & KEY_DOWN) switchLevel(1);
 	if (held & KEY_RIGHT) editX += 5;
@@ -2122,7 +2203,7 @@ int main(void) {
 				if (state == ST_TITLE) { renderTitleTop(); renderTitleBottom(); }
 				break;
 			case ST_PAINT:
-				paintInput(down, held);
+				paintInput(down, held, rep);
 				if (state == ST_PAINT) { renderPaintTop(); renderPaintBottom(); }
 				break;
 			case ST_MUSIC:
@@ -2144,8 +2225,8 @@ int main(void) {
 			case ST_PALETTE:
 				if (down & (KEY_A | KEY_B)) state = ST_EDIT;
 				if (down & KEY_TOUCH)
-					for (int t = 0; t < T_COUNT; t++)
-						if (inRect(palRect(t), tp.px, tp.py)) { curTile = t; if (t) lastTile = t; state = ST_EDIT; }
+					for (int i = 0; i < NPAL; i++)
+						if (inRect(palRect(i), tp.px, tp.py)) { curTile = palList[i]; if (curTile) lastTile = curTile; state = ST_EDIT; }
 				renderEditorTop();
 				renderPalette();
 				break;
