@@ -1,12 +1,13 @@
-Klarere Formen, Zeitlupe auf der Leertaste, abstrakte Wesen fürs Mapping und ein neuer Modus: Encephalon
+Ein Gehirn, das in seine Nervenzellen zerfällt, DNA bis auf die Basenpaare und eine Bibliothek voller Naturgesetze fürs Mapping
 
-- Neu: Die Formen der Klangskulptur sind jetzt kleine Vorschaubilder zum Antippen, im Look und in der Live-Ansicht. Jedes Bild steht für einen festen Satz Einstellungen, darum sieht die Form danach auch so aus. Farbe, Licht und Zeit bleiben dabei, wie sie sind
-- Neu: 15 klar gezeichnete Formen aus Linien und Punkten: Schleier, Globus, Turm, Reif, Blüte, Horn, Tropfen, Band, Tunnel, Zellen, Glocke, Nerv, Schwinge, Auge und Argus. Sie verwandeln sich weich ineinander und zerfallen wie die bisherigen
-- Neuer Modus „Encephalon“: ein Kopf aus Punkten, Linien, Netz, Maske, Schichten oder Staub, dessen Hinterkopf ausfranst und der ganz zerfallen kann
-- Leertaste antippen ist jetzt Zeitlupe, gedrückt halten macht alles schneller, solange du hältst. Echte Pause gibt es mit Umschalt + Leertaste. Der neue Regler „Zeit“ geht bis 64-mal langsamer
-- Neu: „Vor 1 Min.“ (Taste Ü) blendet weich zu dem zurück, was vor einer Minute zu sehen war. Nochmal drücken führt wieder ins Jetzt
-- Evolve kündigt an, was kommt: Die nächste Form ist gestrichelt umrandet
-- Mapping: zehn neue, abstrakte Wesen aus denselben Linien wie die Klangskulptur, allen voran „Blick“, ein stark reduziertes Auge in fünf Arten, dazu Argus, Antlitz, Glocke, Nerv, Zellen, Schwinge, Schleier, Blüte und Horn. Sie blinzeln, schauen sich um und reagieren auf Musik. Die bisherigen Wesen sind noch da, eingeklappt darunter
-- Behoben: Das Bild auf der Mapping-Bühne und in der Lupe blieb im Kontrollfenster schwarz. Vorschaubilder der Objekte sind jetzt sofort da
-- Behoben: Die Anzeige der Audio-Reaktion war verzogen, Auswahlfelder hatten den alten Mac-Glanz
-- Controller: Formen, Zeitlupe, „Schneller“ und „Vor 1 Min.“ lassen sich auf Tasten legen
+- Encephalon: ein Gehirn aus feinen Linien, die den echten Hirnwindungen folgen. Mit „Zerfall“ lösen sich die Rindenfelder und jedes entfaltet sich zu einer Nervenzelle. Dazu die Ansichten Im Kopf, Hälften, Neuronen, Bahnen und drei Zellarten: Pyramidal, Purkinje und Sternzelle. Hörrinde, Bewegungsrinde, Sehrinde und Kleinhirn leuchten mit der Musik
+- Klangskulptur: neue Formen „DNA“ und „Neuron“. Die Doppelhelix stimmt bis zum einzelnen Atom-Ring: rechtsgängig, gut zehn Paare je Windung, A mit T über zwei Brücken, G mit C über drei. Mit „Zerfall“ löst sie sich in ihre Basenpaare auf
+- „Teilung“ stellt die neuen Formen als ganze Kopien nebeneinander, Gehirne spiegeln sich
+- Mapping, Wesen: Gehirn, Neuron und DNA, jeweils mit eigenem Regler für den Zerfall oder die Drehung
+- Mapping, Effekt: Magnetfeld, Orbital, Schwarzes Loch, Galaxie, Polarlicht, Entladung, Blasenkammer, Attraktor, Klangfigur, Wellen und Raumzeit. Jedes ist aus der echten Formel gerechnet und reagiert auf Musik
+- Mapping, Licht: „Amplitude“ zeichnet die laufende Musik als Wellenform wie im DJ-Programm, jeder Balken in der Farbe seines Klangs: Rot für Bass, Rosa für Mitten, Violett für Höhen, Creme für den vollen Schlag. Als Balken, Hüllkurve, Punkte oder Kreis, laufend oder im Takt stehend. Dazu Spektrallinien, Laserfächer, Beugung, Faden und Moiré
+- Die bisherigen Effekte und Lichter sind alle noch da, eingeklappt unter den neuen
+- Viele Objekte zeigen ihre Varianten jetzt als kleine Bilder
+- Behoben: Die Lupe im Mapping zeigte ein verpixeltes Wandfoto, während die Bühne schwarz war. Beide zeigen jetzt immer dasselbe. Ein gespeichertes Wandfoto ist nach diesem Update einmal ausgeschaltet und lässt sich mit dem Bild-Knopf über der Bühne wieder einblenden
+- Evolve kennt die neuen Formen
+- Die Hirnlinien sind aus der gemittelten Hirnvorlage ICBM 152 berechnet. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University

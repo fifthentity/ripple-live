@@ -82,6 +82,8 @@ Fehlen die anderen, sieht eine Szene genauso aus wie vorher.
 
 Neu seit Version 0.62 sind `Zeit` (0,5 = normal, 0 = 64-mal langsamer, 1 = 4-mal schneller), `Figur` (0 = klassische Skulptur, dann in Schritten von 1/31 die Formen Schleier, Globus, Turm, Reif, Blüte, Horn, Tropfen, Band, Tunnel, Zellen, Glocke, Nerv, Schwinge, Auge und Argus; im Encephalon die Köpfe) und `Dichte` (0,5 = normal). Fehlen sie, bleibt alles wie vorher.
 
+Seit Version 0.63 geht `Figur` weiter: in der Klangskulptur DNA (16/31) und Neuron (17/31), im Encephalon Gehirn, Im Kopf, Hälften, Neuronen, Bahnen, Pyramidal, Purkinje und Sternzelle (6/31 bis 13/31). Im Mapping sind die Objektarten 43 bis 62 dazugekommen: Gehirn, Neuron, DNA, Magnetfeld, Orbital, Schwarzes Loch, Galaxie, Polarlicht, Entladung, Blasenkammer, Attraktor, Klangfigur, Wellen, Amplitude, Spektrallinien, Laserfächer, Beugung, Faden, Raumzeit und Moiré. Die bisherigen Nummern gelten unverändert.
+
 ### Controller
 
 ```json
