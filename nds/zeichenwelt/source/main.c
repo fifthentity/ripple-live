@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <stddef.h>
 #include "font.h"
 
 #ifndef SAVE_DIR
@@ -64,7 +65,10 @@ typedef struct {
 	u16 shot[SS * SS];
 	u16 tiles[NTILES][TS * TS];
 	u8 lvl[NLEV][LH][LW];
+	struct { u8 song[NLEV], vol, tempo, duty, mel[32], res[10]; } mus;   // added in version 2
 } World;
+#define WORLD_V1_SIZE offsetof(World, mus)
+#define SONG_CUSTOM 100           // song number of the player's own melody
 static World wd;
 static int curLevel = 0;
 #define level   (wd.lvl[curLevel])
@@ -72,7 +76,7 @@ static int curLevel = 0;
 
 static u8 play[LH][LW];           // working copy while playing
 
-enum { ST_TITLE, ST_EDIT, ST_PALETTE, ST_MENU, ST_PAINT, ST_ABIL, ST_PLAY, ST_WIN };
+enum { ST_TITLE, ST_EDIT, ST_PALETTE, ST_MENU, ST_PAINT, ST_ABIL, ST_MUSIC, ST_MELODY, ST_PLAY, ST_WIN };
 static int state = ST_TITLE;
 static int frameCount = 0;
 static bool dirty = false;        // world changed since last save/load
@@ -494,7 +498,14 @@ static const u16 defaultPal[16] = {
 static const u8 defaultAbil[NABIL] = { 3, 3, 0, 0, 3, 0, 1, 1, 2, 0 };
 
 static void setHeader(void) {
-	memcpy(wd.magic, "ZWLT", 4); wd.ver = 1; wd.lw = LW; wd.lh = LH; wd.nl = NLEV;
+	memcpy(wd.magic, "ZWLT", 4); wd.ver = 2; wd.lw = LW; wd.lh = LH; wd.nl = NLEV;
+}
+static void defaultMusic(World* w) {
+	static const u8 mel[32] = { 6, 0, 7, 0, 8, 0, 9, 8, 7, 0, 6, 0, 4, 0, 0, 0, 6, 0, 7, 0, 8, 0, 10, 9, 8, 0, 7, 0, 6, 0, 0, 0 };
+	memset(&w->mus, 0, sizeof(w->mus));
+	for (int l = 0; l < NLEV; l++) w->mus.song[l] = w->theme[l] == TH_CAVE ? 5 : w->theme[l] == TH_EVENING ? 2 : w->theme[l] == TH_NIGHT ? 3 : w->theme[l] == TH_SNOW ? 4 : w->theme[l] == TH_RETRO ? 6 : 1;
+	w->mus.vol = 3; w->mus.tempo = 5; w->mus.duty = 1;
+	memcpy(w->mus.mel, mel, 32);
 }
 static void buildDefaultWorld(void) {
 	memset(&wd, 0, sizeof(wd));
@@ -507,6 +518,7 @@ static void buildDefaultWorld(void) {
 	curLevel = 1; buildLevel2(); wd.theme[1] = TH_CAVE;
 	curLevel = 2; buildLevel3(); wd.theme[2] = TH_EVENING;
 	curLevel = keep;
+	defaultMusic(&wd);
 }
 static void blankLevels(void) {
 	for (int l = 0; l < NLEV; l++) {
@@ -618,10 +630,15 @@ static bool readWorldFile(int s, World* dst) {
 	char path[64]; slotPath(s, path);
 	FILE* f = fopen(path, "rb");
 	if (!f) return false;
-	bool ok = fread(dst, 1, sizeof(World), f) == sizeof(World);
+	size_t n = fread(dst, 1, sizeof(World), f);
 	fclose(f);
-	ok = ok && !memcmp(dst->magic, "ZWLT", 4) && dst->ver == 1 && dst->lw == LW && dst->lh == LH && dst->nl == NLEV;
+	bool ok = n >= WORLD_V1_SIZE && !memcmp(dst->magic, "ZWLT", 4) && dst->lw == LW && dst->lh == LH && dst->nl == NLEV &&
+	          ((dst->ver == 1 && n == WORLD_V1_SIZE) || (dst->ver == 2 && n == sizeof(World)));
 	if (!ok) return false;
+	if (dst->ver == 1) defaultMusic(dst);          // older file: no music yet
+	for (int l = 0; l < NLEV; l++) if (dst->mus.song[l] > SONG_CUSTOM) dst->mus.song[l] = 1;
+	dst->mus.vol = clampi(dst->mus.vol, 0, 4); dst->mus.tempo = clampi(dst->mus.tempo, 1, 9); dst->mus.duty %= 3;
+	for (int c = 0; c < 32; c++) if (dst->mus.mel[c] > 10) dst->mus.mel[c] = 0;
 	for (int l = 0; l < NLEV; l++) {
 		dst->theme[l] %= THEMES;
 		for (int r = 0; r < LH; r++) for (int c = 0; c < LW; c++) if (dst->lvl[l][r][c] >= T_COUNT) dst->lvl[l][r][c] = T_EMPTY;
@@ -688,6 +705,187 @@ static void sfxUpdate(void) {
 		default: break;
 	}
 	if (sfxType == SFX_NONE) { sfxTone(0, 0, DutyCycle_50); sfxNoiseVol(0); }
+}
+
+// ---------------------------------------------------------------------------
+// Music: chiptune songs, composed by the program from a song number,
+// or the player's own melody with automatic accompaniment.
+// Voices: lead, bass and arpeggio on square channels, drums on noise.
+// ---------------------------------------------------------------------------
+#define SONG_STEPS 64
+static const char* songNamed[7] = { "AUS", "SONNENWIESE", "ABENDROT", "STERNENLICHT", "SCHNEEFLOCKE", "TROPFSTEIN", "NEONNACHT" };
+static const char* songName(int id) {
+	static char buf[16];
+	if (id <= 6) return songNamed[id];
+	if (id == SONG_CUSTOM) return "MEINE MELODIE";
+	sprintf(buf, "SONG %d", id);
+	return buf;
+}
+// lead/bass/arp: 0 = rest, 1 = hold, otherwise MIDI note. drum: 0 none, 1 kick, 2 snare, 3 hi-hat
+typedef struct { u8 lead[SONG_STEPS], bass[SONG_STEPS], arp[SONG_STEPS], drum[SONG_STEPS]; int len, stepFrames, duty; } Song;
+static Song song;
+static int songId = -1, songStep = 0, stepTimer = 0, songBeats = 0;
+static int mLead = -1, mBass = -1, mArp = -1, mNoise = -1;
+static int envLead, envBass, envArp, envDrum, drumDecay, noteLead, noteBass, noteArp;
+static u16 midiHz[128];
+
+static void initMidi(void) {
+	float f = 8.1758f;
+	for (int n = 0; n < 128; n++) { midiHz[n] = (u16)(f + 0.5f); f *= 1.0594631f; }
+}
+
+static const s8 scales[4][7] = { { 0, 2, 4, 5, 7, 9, 11 }, { 0, 2, 3, 5, 7, 8, 10 }, { 0, 2, 3, 5, 7, 9, 10 }, { 0, 2, 4, 5, 7, 9, 10 } };
+typedef struct { u8 scale, tonic, frames, drums, arp, duty, penta; } Style;
+static const Style styles[6] = {
+	{ 0, 60, 8, 2, 1, 1, 0 },   // SONNENWIESE: major, bouncy
+	{ 3, 62, 10, 1, 0, 3, 0 },  // ABENDROT: mixolydian, relaxed
+	{ 1, 57, 11, 0, 1, 0, 0 },  // STERNENLICHT: minor, calm
+	{ 0, 65, 9, 1, 1, 0, 1 },   // SCHNEEFLOCKE: major pentatonic, bright
+	{ 2, 55, 10, 1, 0, 3, 0 },  // TROPFSTEIN: dorian
+	{ 1, 57, 7, 2, 1, 1, 0 },   // NEONNACHT: minor, fast
+};
+static int degMidi(const Style* st, int d) {
+	int o = d >= 0 ? d / 7 : -((-d + 6) / 7);
+	return st->tonic + scales[st->scale][d - o * 7] + 12 * o;
+}
+
+static void genSong(int id) {
+	memset(&song, 0, sizeof(song));
+	const Style* st = &styles[(id - 1) % 6];
+	u32 save = rngState; rngState = id * 7919u + 17;
+	static const s8 progMaj[4][4] = { { 0, 5, 3, 4 }, { 0, 3, 4, 0 }, { 0, 4, 5, 3 }, { 0, 3, 0, 4 } };
+	static const s8 progMin[4][4] = { { 0, 5, 6, 4 }, { 0, 6, 5, 6 }, { 0, 3, 6, 0 }, { 0, 5, 3, 4 } };
+	const s8* prog = (st->scale == 1 || st->scale == 2) ? progMin[rnd() % 4] : progMaj[rnd() % 4];
+	song.len = SONG_STEPS; song.stepFrames = st->frames; song.duty = st->duty;
+	// two rhythms; bars are played A B A C
+	bool rhy[2][16];
+	for (int k = 0; k < 2; k++)
+		for (int s = 0; s < 16; s++) {
+			int p = s == 0 ? 95 : (s % 4 == 0 ? 60 : (s % 2 == 0 ? 45 : 14));
+			if (st->frames <= 7 && s % 2 == 1) p += 10;
+			rhy[k][s] = (int)(rnd() % 100) < p;
+		}
+	int d = 7 + rnd() % 3;
+	for (int bar = 0; bar < 4; bar++) {
+		int root = prog[bar];
+		if (bar == 2) { memcpy(song.lead + 32, song.lead, 16); continue; }
+		const bool* r = rhy[bar == 1 ? 1 : 0];
+		int dur = 0;
+		for (int s = 0; s < 16; s++) {
+			int i = bar * 16 + s;
+			bool onset = r[s];
+			if (bar == 3 && s >= 8) onset = s == 8;
+			if (onset) {
+				if (bar == 3 && s == 8) d = 7;
+				else if (s % 4 == 0) {          // strong beat: a nearby chord tone, preferably a new one
+					int cand[8], nc = 0;
+					for (int t = d - 3; t <= d + 3 && nc < 8; t++) {
+						int rel = ((t - root) % 7 + 7) % 7;
+						if ((rel == 0 || rel == 2 || rel == 4) && t != d && t >= 3 && t <= 13) cand[nc++] = t;
+					}
+					if (nc) d = cand[rnd() % nc];
+				} else {
+					static const s8 steps[6] = { -2, -1, -1, 1, 1, 2 };
+					d += steps[rnd() % 6];
+				}
+				d = clampi(d, 3, 13);
+				if (st->penta && (((d % 7) + 7) % 7 == 3 || ((d % 7) + 7) % 7 == 6)) d++;
+				song.lead[i] = degMidi(st, d);
+				dur = bar == 3 && s == 8 ? 8 : 1 + rnd() % 3;
+			} else song.lead[i] = dur-- > 0 ? 1 : 0;
+		}
+	}
+	for (int bar = 0; bar < 4; bar++) {
+		int root = prog[bar];
+		int bn = degMidi(st, root) - 24, fifth = degMidi(st, root + 4) - 24;
+		for (int s = 0; s < 16; s++) {
+			int i = bar * 16 + s;
+			if (st->frames <= 7) song.bass[i] = s % 2 == 0 ? ((s / 2) % 2 ? bn + 12 : bn) : 0;
+			else if (st->drums == 0) song.bass[i] = (s == 0 || s == 8) ? bn : (s % 8 < 6 ? 1 : 0);
+			else song.bass[i] = s == 0 ? bn : s == 8 ? fifth : s == 12 ? bn : (s % 4 == 1 || s % 4 == 2 ? 1 : 0);
+			if (st->arp) {
+				static const s8 at[4] = { 0, 2, 4, 7 };
+				song.arp[i] = s % 2 == 0 ? degMidi(st, root + at[(s / 2) % 4]) : 0;
+			}
+			int dr = 0;
+			if (st->drums == 2) dr = (s == 0 || s == 8 || (s == 10 && bar % 2)) ? 1 : (s == 4 || s == 12) ? 2 : (s % 2 == 0 ? 3 : 0);
+			else if (st->drums == 1) dr = s == 0 ? 1 : s == 8 ? 2 : (s == 4 || s == 12) ? 3 : 0;
+			else dr = (s == 0 || s == 8) ? 3 : 0;
+			song.drum[i] = dr;
+		}
+	}
+	rngState = save;
+}
+
+// the player's own melody: 32 steps, rows 1..10 on a pentatonic scale
+static void genCustom(void) {
+	int keepStep = songStep;
+	memset(&song, 0, sizeof(song));
+	song.len = 32; song.stepFrames = 14 - clampi(wd.mus.tempo, 1, 9); song.duty = wd.mus.duty == 0 ? 0 : wd.mus.duty == 1 ? 1 : 3;
+	static const u8 pent[5] = { 0, 2, 4, 7, 9 };
+	int dur = 0;
+	for (int s = 0; s < 32; s++) {
+		int r = wd.mus.mel[s];
+		if (r) { song.lead[s] = 60 + pent[(r - 1) % 5] + 12 * ((r - 1) / 5); dur = 2; }
+		else song.lead[s] = dur-- > 0 ? 1 : 0;
+	}
+	static const u8 roots[4] = { 36, 45, 41, 43 };     // C, A, F, G
+	for (int s = 0; s < 32; s++) {
+		int bn = roots[s / 8], k = s % 8;
+		song.bass[s] = k == 0 ? bn : k == 4 ? bn + 7 : (k == 1 || k == 2 || k == 5) ? 1 : 0;
+		song.drum[s] = k == 0 ? 1 : k == 4 ? 2 : (k % 2 == 0 ? 3 : 0);
+	}
+	songStep = keepStep % 32;
+}
+
+static void voice(int* id, int note, int vol, int duty, int pan) {
+	if (note < 24 || vol <= 0) { if (*id >= 0) soundSetVolume(*id, 0); return; }
+	u16 f = midiHz[note & 127] * 8;
+	if (*id < 0) *id = soundPlayPSG(duty == 0 ? DutyCycle_12 : duty == 1 ? DutyCycle_25 : DutyCycle_50, f, vol, pan);
+	else { soundSetFreq(*id, f); soundSetVolume(*id, vol); }
+}
+static void musicStop(void) {
+	int* ids[4] = { &mLead, &mBass, &mArp, &mNoise };
+	for (int k = 0; k < 4; k++) if (*ids[k] >= 0) { soundKill(*ids[k]); *ids[k] = -1; }
+	songId = 0; song.len = 0;
+}
+static void musicStart(int id) {
+	musicStop();
+	songId = id;
+	if (id <= 0) return;
+	songStep = 0;
+	if (id == SONG_CUSTOM) genCustom(); else genSong(id);
+	songStep = -1; stepTimer = 0; envLead = envBass = envArp = envDrum = 0; noteLead = noteBass = noteArp = 0;
+}
+
+static void musicUpdate(int want) {
+	if (want != songId) musicStart(want);
+	if (!song.len) return;
+	int mv = clampi(wd.mus.vol, 0, 4);
+	if (--stepTimer <= 0) {
+		stepTimer = song.stepFrames;
+		songStep = (songStep + 1) % song.len;
+		if (songStep % 4 == 0) songBeats++;
+		int s = songStep;
+		if (song.lead[s] > 1) { noteLead = song.lead[s]; envLead = 256; } else if (!song.lead[s]) envLead = 0;
+		if (song.bass[s] > 1) { noteBass = song.bass[s]; envBass = 256; } else if (!song.bass[s]) envBass = 0;
+		if (song.arp[s] > 1) { noteArp = song.arp[s]; envArp = 256; } else if (!song.arp[s]) envArp = 0;
+		if (song.drum[s]) {
+			static const u16 nf[4] = { 0, 1800, 9000, 30000 };
+			static const u8 de[4] = { 0, 200, 170, 70 }, dd[4] = { 0, 34, 26, 24 };
+			envDrum = de[song.drum[s]]; drumDecay = dd[song.drum[s]];
+			if (mNoise < 0) mNoise = soundPlayNoise(nf[song.drum[s]], 0, 64);
+			else soundSetFreq(mNoise, nf[song.drum[s]]);
+		}
+	}
+	envLead -= envLead > 170 ? 6 : 0;
+	envBass -= envBass > 140 ? 8 : 0;
+	envArp = envArp > 12 ? envArp - 12 : 0;
+	envDrum = envDrum > drumDecay ? envDrum - drumDecay : 0;
+	voice(&mLead, noteLead, (12 * mv * envLead) >> 8, song.duty == 0 ? 0 : song.duty == 1 ? 1 : 2, 64);
+	voice(&mBass, noteBass, (13 * mv * envBass) >> 8, 2, 64);
+	voice(&mArp, noteArp, (5 * mv * envArp) >> 8, 0, 40);
+	if (mNoise >= 0) soundSetVolume(mNoise, (10 * mv * envDrum) >> 8);
 }
 
 // ---------------------------------------------------------------------------
@@ -1070,9 +1268,9 @@ static void drawMsg(u16* b, int y) { if (msgTimer > 0) { msgTimer--; drawTextCen
 // ---------------------------------------------------------------------------
 // Title menu
 // ---------------------------------------------------------------------------
-enum { TB_PLAY, TB_BUILD, TB_HERO, TB_ENEMY, TB_TILES, TB_SHOT, TB_ABIL, TB_WORLDS, TB_COUNT };
-static const char* titleLabels[TB_COUNT] = { "SPIELEN", "LEVEL BAUEN", "HELD MALEN", "GEGNER MALEN", "BL\x81" "CKE MALEN", "WURF MALEN", "F\x80HIGKEITEN", "WELTEN" };
-static Rect titleRect(int i) { return (Rect){ 6 + (i % 2) * 124, 18 + (i / 2) * 43, 120, 39 }; }
+enum { TB_PLAY, TB_BUILD, TB_HERO, TB_ENEMY, TB_TILES, TB_SHOT, TB_ABIL, TB_MUSIC, TB_WORLDS, TB_COUNT };
+static const char* titleLabels[TB_COUNT] = { "SPIELEN", "LEVEL BAUEN", "HELD MALEN", "GEGNER MALEN", "BL\x81" "CKE MALEN", "WURF MALEN", "F\x80HIGKEITEN", "MUSIK", "WELTEN" };
+static Rect titleRect(int i) { return (Rect){ 4 + (i % 3) * 84, 18 + (i / 3) * 58, 80, 54 }; }
 
 static void renderTitleTop(void) {
 	int range = LW * TS - W, p = (frameCount / 2) % (2 * range);
@@ -1093,7 +1291,7 @@ static void renderTitleBottom(void) {
 	for (int i = 0; i < TB_COUNT; i++) {
 		Rect r = titleRect(i);
 		drawButton(bot, r, "", i == TB_PLAY);
-		int ix = r.x + 8, iy = r.y + (r.h - 16) / 2;
+		int ix = r.x + 32, iy = r.y + 10;
 		switch (i) {
 			case TB_PLAY:   blitTile(bot, tileGfx[T_COIN], ix, iy); break;
 			case TB_BUILD:  blitTile(bot, tileGfx[T_BRICK], ix, iy); break;
@@ -1102,11 +1300,15 @@ static void renderTitleBottom(void) {
 			case TB_TILES:  blitTile(bot, tileGfx[T_GRASS], ix, iy); break;
 			case TB_SHOT:   blitSpr(bot, wd.shot, SS, SS, ix, iy, 2, false); break;
 			case TB_ABIL:   drawHeart(bot, ix + 1, iy + 2, 2, true); break;
+			case TB_MUSIC:
+				fillRect(bot, ix + 3, iy + 10, 5, 4, C(31, 28, 8)); fillRect(bot, ix + 11, iy + 8, 5, 4, C(31, 28, 8));
+				fillRect(bot, ix + 7, iy + 1, 1, 11, C(31, 28, 8)); fillRect(bot, ix + 15, iy - 1, 1, 11, C(31, 28, 8));
+				fillRect(bot, ix + 7, iy, 9, 2, C(31, 28, 8)); break;
 			case TB_WORLDS:
 				fillRect(bot, ix + 1, iy + 1, 14, 14, C(6, 10, 26)); fillRect(bot, ix + 4, iy + 1, 8, 5, C(26, 26, 28));
 				fillRect(bot, ix + 3, iy + 9, 10, 6, C(31, 31, 31)); break;
 		}
-		drawTextShadow(bot, r.x + 32, r.y + (r.h - 7) / 2, titleLabels[i], C(31, 31, 31), 1);
+		drawTextShadow(bot, r.x + (r.w - textWidth(titleLabels[i], 1)) / 2, r.y + 38, titleLabels[i], C(31, 31, 31), 1);
 	}
 }
 
@@ -1437,6 +1639,195 @@ static void abilInput(u32 down) {
 }
 
 // ---------------------------------------------------------------------------
+// Music menu and melody painter
+// ---------------------------------------------------------------------------
+static int musSel = 0;
+static bool melPlaying = true;
+static Rect musPrev(int l) { return (Rect){ 70, 22 + l * 28, 24, 22 }; }
+static Rect musNext(int l) { return (Rect){ 196, 22 + l * 28, 24, 22 }; }
+static const Rect volMinus = { 116, 110, 22, 20 }, volPlus = { 228, 110, 22, 20 };
+static const Rect btnMelody = { 6, 150, 150, 28 }, btnMusBack = { 162, 150, 88, 28 };
+
+static void songChange(int l, int d) {
+	int v = wd.mus.song[l] + d;
+	if (v < 0) v = SONG_CUSTOM;
+	if (v > SONG_CUSTOM) v = 0;
+	wd.mus.song[l] = v; dirty = true; musSel = l;
+}
+
+static void drawDancer(u16* b, int x, int y, int s) {
+	bool hop = songId > 0 && (songStep % 4) < 2;
+	blitSpr(b, wd.hero[hop ? 3 : ((songBeats >> 1) & 1) ? 1 : 0], HW, HH, x, y - (hop ? 2 * s : 0), s, (songBeats & 2) != 0);
+}
+static void drawVoiceBars(u16* b, int x, int y) {
+	int v[4] = { envLead, envBass, envArp, envDrum };
+	static const char* nm[4] = { "MELODIE", "BASS", "ARPEGGIO", "TROMMEL" };
+	u16 col[4] = { C(31, 24, 4), C(8, 24, 31), C(24, 10, 31), C(31, 10, 10) };
+	for (int k = 0; k < 4; k++) {
+		drawText(b, x, y + k * 12, nm[k], C(20, 22, 26), 1);
+		int w = songId > 0 ? v[k] * 100 / 256 : 0;
+		fillRect(b, x + 56, y + k * 12, 100, 7, C(4, 5, 10));
+		fillRect(b, x + 56, y + k * 12, w, 7, col[k]);
+	}
+}
+
+static void renderMusicTop(void) {
+	renderShowcase(top, false);
+	darkenRect(top, 0, 0, W, 136, 80);
+	drawTextCentered(top, W / 2, 4, "MUSIK", C(31, 28, 8), 2);
+	drawDancer(top, 14, 34, 3);
+	char tmp[48];
+	sprintf(tmp, "VORSCHAU: LEVEL %d", musSel + 1);
+	drawText(top, 76, 28, tmp, C(20, 24, 28), 1);
+	drawTextShadow(top, 76, 40, songName(wd.mus.song[musSel]), C(31, 31, 31), 2);
+	drawVoiceBars(top, 76, 64);
+	drawText(top, 6, 116, "JEDE NUMMER IST EIN ANDERER SONG (1-99)", C(16, 18, 24), 1);
+	drawText(top, 6, 126, "NR. 100 = MEINE MELODIE", C(16, 18, 24), 1);
+	drawMsg(top, 140);
+}
+static void renderMusicBottom(void) {
+	gradientBg(bot);
+	titleBar(bot, "MUSIK", "ZUR\x82" "CK");
+	char tmp[32];
+	for (int l = 0; l < NLEV; l++) {
+		int y = 22 + l * 28;
+		if (l == musSel) fillRect(bot, 2, y - 2, W - 4, 26, C(4, 10, 18));
+		sprintf(tmp, "LEVEL %d", l + 1);
+		drawTextShadow(bot, 8, y + 7, tmp, C(31, 31, 31), 1);
+		drawButton(bot, musPrev(l), "<", false);
+		drawButton(bot, musNext(l), ">", false);
+		drawTextCentered(bot, 145, y + 4, songName(wd.mus.song[l]), C(31, 28, 8), 1);
+		if (wd.mus.song[l] > 0 && wd.mus.song[l] < SONG_CUSTOM) { sprintf(tmp, "NR. %d", wd.mus.song[l]); drawTextCentered(bot, 145, y + 13, tmp, C(16, 18, 24), 1); }
+	}
+	int y = 110;
+	if (musSel == 3) fillRect(bot, 2, y - 2, W - 4, 24, C(4, 10, 18));
+	drawTextShadow(bot, 8, y + 6, "LAUTST\x80RKE", C(31, 31, 31), 1);
+	drawButton(bot, volMinus, "-", false);
+	drawButton(bot, volPlus, "+", false);
+	for (int k = 0; k < 4; k++) {
+		int bx = 147 + k * 20;
+		fillRect(bot, bx, y + 14 - k * 3, 14, 6 + k * 3, k < wd.mus.vol ? C(10, 28, 12) : C(6, 7, 12));
+	}
+	drawButton(bot, btnMelody, "MELODIE MALEN", true);
+	drawButton(bot, btnMusBack, "ZUR\x82" "CK", false);
+	drawText(bot, 8, 184, "MUSIK WIRD MIT DER WELT GESPEICHERT", C(12, 12, 18), 1);
+}
+
+#define MEL_ROWS 10
+static Rect melCell(int c, int r) { return (Rect){ c * 8, 18 + (MEL_ROWS - r) * 11, 8, 11 }; }
+static const Rect btnMelPlay = { 6, 136, 78, 22 }, btnMelRand = { 88, 136, 78, 22 }, btnMelClear = { 170, 136, 80, 22 };
+static const Rect btnTempoM = { 6, 164, 22, 22 }, btnTempoP = { 92, 164, 22, 22 }, btnSound = { 120, 164, 80, 22 }, btnMelBack = { 204, 164, 46, 22 };
+static const char* soundNames[3] = { "SPITZ", "HELL", "WEICH" };
+static int melLastC = -1;
+
+static void renderMelodyTop(void) {
+	renderShowcase(top, false);
+	darkenRect(top, 0, 0, W, 136, 80);
+	drawTextCentered(top, W / 2, 4, "MELODIE MALEN", C(31, 28, 8), 2);
+	drawDancer(top, 14, 30, 3);
+	static const char* t[4] = { "TIPPE NOTEN INS GITTER.", "OBEN HOCH, UNTEN TIEF.", "NOCHMAL TIPPEN: L\x81SCHEN.", "BEGLEITUNG SPIELT MIT." };
+	for (int i = 0; i < 4; i++) drawText(top, 74, 26 + i * 10, t[i], C(24, 26, 30), 1);
+	drawVoiceBars(top, 74, 70);
+	drawText(top, 6, 124, "LEVEL-SONG NR. 100 = MEINE MELODIE", C(16, 18, 24), 1);
+	drawMsg(top, 140);
+}
+static void renderMelodyBottom(void) {
+	gradientBg(bot);
+	titleBar(bot, "MELODIE MALEN", "ZUR\x82" "CK");
+	int play = (songId == SONG_CUSTOM) ? songStep : -1;
+	for (int c = 0; c < 32; c++)
+		for (int r = 1; r <= MEL_ROWS; r++) {
+			Rect q = melCell(c, r);
+			u16 bg = (c / 8) % 2 ? C(3, 4, 9) : C(5, 6, 12);
+			if (r == 1 || r == 6) bg = scaleCol(bg, 330);
+			if (c == play) bg = C(10, 12, 20);
+			fillRect(bot, q.x, q.y, q.w, q.h, bg);
+			if (wd.mus.mel[c] == r) {
+				static const u16 rc[5] = { C(31, 6, 6), C(31, 18, 2), C(31, 28, 4), C(8, 28, 8), C(6, 18, 31) };
+				u16 nc = rc[(r - 1) % 5];
+				fillRect(bot, q.x + 1, q.y + 1, 6, 9, c == play ? C(31, 31, 31) : nc);
+			}
+		}
+	for (int c = 8; c < 32; c += 8) fillRect(bot, c * 8, 18, 1, MEL_ROWS * 11, C(14, 16, 22));
+	drawButton(bot, btnMelPlay, melPlaying ? "STOPP" : "ABSPIELEN", melPlaying);
+	drawButton(bot, btnMelRand, "ZUFALL", false);
+	drawButton(bot, btnMelClear, "LEEREN", false);
+	drawButton(bot, btnTempoM, "-", false);
+	drawButton(bot, btnTempoP, "+", false);
+	char tmp[24]; sprintf(tmp, "TEMPO %d", wd.mus.tempo);
+	drawTextCentered(bot, 60, 171, tmp, C(31, 31, 31), 1);
+	sprintf(tmp, "KLANG: %s", soundNames[wd.mus.duty % 3]);
+	drawButton(bot, btnSound, tmp, false);
+	drawButton(bot, btnMelBack, "OK", false);
+}
+
+static void melodyChanged(void) { dirty = true; if (songId == SONG_CUSTOM) genCustom(); }
+
+static void melodyInput(u32 down, u32 held) {
+	if (down & (KEY_START | KEY_B)) { state = ST_MUSIC; return; }
+	if (!(held & KEY_TOUCH)) { melLastC = -1; return; }
+	touchPosition tp; touchRead(&tp);
+	int x = tp.px, y = tp.py;
+	if (down & KEY_TOUCH) {
+		if (inRect(backZone, x, y) || inRect(btnMelBack, x, y)) { state = ST_MUSIC; sfx(SFX_CLICK); return; }
+		if (inRect(btnMelPlay, x, y)) { melPlaying = !melPlaying; return; }
+		if (inRect(btnMelRand, x, y)) {
+			int r = 6;
+			for (int c = 0; c < 32; c++) {
+				if (c % 2 == 1 && rnd() % 3) { wd.mus.mel[c] = 0; continue; }
+				r = clampi(r + (int)(rnd() % 5) - 2, 1, MEL_ROWS);
+				wd.mus.mel[c] = (c == 31 || (c % 8 == 7 && rnd() % 2)) ? 0 : r;
+			}
+			wd.mus.mel[24] = 1; wd.mus.mel[28] = 0;
+			melodyChanged(); setMsg("NEUE ZUFALLS-MELODIE"); return;
+		}
+		if (inRect(btnMelClear, x, y)) { memset(wd.mus.mel, 0, 32); melodyChanged(); setMsg("MELODIE GELEERT"); return; }
+		if (inRect(btnTempoM, x, y)) { wd.mus.tempo = clampi(wd.mus.tempo - 1, 1, 9); melodyChanged(); return; }
+		if (inRect(btnTempoP, x, y)) { wd.mus.tempo = clampi(wd.mus.tempo + 1, 1, 9); melodyChanged(); return; }
+		if (inRect(btnSound, x, y)) { wd.mus.duty = (wd.mus.duty + 1) % 3; dirty = true; musicStop(); return; }
+	}
+	if (y < 18 || y >= 18 + MEL_ROWS * 11) return;
+	int c = clampi(x / 8, 0, 31), r = MEL_ROWS - (y - 18) / 11;
+	if (c == melLastC) return;
+	if ((down & KEY_TOUCH) && wd.mus.mel[c] == r) wd.mus.mel[c] = 0;
+	else wd.mus.mel[c] = r;
+	melLastC = c;
+	melodyChanged();
+}
+
+static void musicInput(u32 down, u32 rep) {
+	if (down & (KEY_START | KEY_B)) { state = ST_TITLE; return; }
+	if (down & KEY_DOWN) musSel = (musSel + 1) % 4;
+	if (down & KEY_UP) musSel = (musSel + 3) % 4;
+	int d = (rep & KEY_RIGHT) ? 1 : (rep & KEY_LEFT) ? -1 : 0;
+	if (d) { if (musSel < 3) songChange(musSel, d); else { wd.mus.vol = clampi(wd.mus.vol + d, 0, 4); dirty = true; } }
+	if (down & KEY_TOUCH) {
+		touchPosition tp; touchRead(&tp);
+		int x = tp.px, y = tp.py;
+		if (inRect(backZone, x, y) || inRect(btnMusBack, x, y)) { state = ST_TITLE; return; }
+		if (inRect(btnMelody, x, y)) { state = ST_MELODY; melPlaying = true; sfx(SFX_CLICK); return; }
+		for (int l = 0; l < NLEV; l++) {
+			if (inRect(musPrev(l), x, y)) songChange(l, -1);
+			else if (inRect(musNext(l), x, y)) songChange(l, 1);
+			else if (y >= 20 + l * 28 && y < 46 + l * 28) musSel = l;
+		}
+		if (inRect(volMinus, x, y)) { wd.mus.vol = clampi(wd.mus.vol - 1, 0, 4); dirty = true; musSel = 3; }
+		if (inRect(volPlus, x, y)) { wd.mus.vol = clampi(wd.mus.vol + 1, 0, 4); dirty = true; musSel = 3; }
+	}
+}
+
+// which song should be playing right now
+static int wantedSong(void) {
+	switch (state) {
+		case ST_TITLE: return wd.mus.song[0];
+		case ST_PLAY:  return wd.mus.song[curLevel];
+		case ST_MUSIC: return wd.mus.song[musSel < 3 ? musSel : 0];
+		case ST_MELODY: return melPlaying ? SONG_CUSTOM : 0;
+		default: return 0;
+	}
+}
+
+// ---------------------------------------------------------------------------
 // Level editor
 // ---------------------------------------------------------------------------
 static int curTile = T_GROUND, lastTile = T_GROUND;
@@ -1696,6 +2087,7 @@ static void titleAction(int i) {
 		case TB_TILES:  openPaint(G_TILES); break;
 		case TB_SHOT:   openPaint(G_SHOT); break;
 		case TB_ABIL:   state = ST_ABIL; break;
+		case TB_MUSIC:  state = ST_MUSIC; break;
 		case TB_WORLDS: confirmM = -1; scanSlots(); state = ST_MENU; break;
 	}
 }
@@ -1703,6 +2095,8 @@ static void titleAction(int i) {
 int main(void) {
 	videoInit();
 	soundEnable();
+	initMidi();
+	keysSetRepeat(20, 4);
 	buildDefaultWorld();
 	applyLevelTheme();
 	fatOk = fatInitDefault();
@@ -1717,7 +2111,7 @@ int main(void) {
 		frameCount++;
 
 		scanKeys();
-		u32 down = keysDown(), held = keysHeld();
+		u32 down = keysDown(), held = keysHeld(), rep = keysDownRepeat();
 		touchPosition tp = { 0 };
 		if (down & KEY_TOUCH) touchRead(&tp);
 
@@ -1730,6 +2124,14 @@ int main(void) {
 			case ST_PAINT:
 				paintInput(down, held);
 				if (state == ST_PAINT) { renderPaintTop(); renderPaintBottom(); }
+				break;
+			case ST_MUSIC:
+				musicInput(down, rep);
+				if (state == ST_MUSIC) { renderMusicTop(); renderMusicBottom(); }
+				break;
+			case ST_MELODY:
+				melodyInput(down, held);
+				if (state == ST_MELODY) { renderMelodyTop(); renderMelodyBottom(); }
 				break;
 			case ST_ABIL:
 				abilInput(down);
@@ -1794,6 +2196,7 @@ int main(void) {
 			}
 		}
 		sfxUpdate();
+		musicUpdate(wantedSong());
 		present();
 	}
 	return 0;
