@@ -4192,7 +4192,7 @@ const rgSave=()=>{try{localStorage.rl61r=JSON.stringify({w:DI.w,f:DI.f,e:DI.e})}
    ['Ring',0,.7,{72:.333,40:[.35,.85],48:[.32,.68],76:[.2,.6]}],['Ringe',.3,1,{72:.333,75:.67,40:[.3,.8]}],['Kristallring',.35,1,{72:.333,77:[.5,.9]}],['Knospe',.1,.8,{72:[.45,.55],77:[.1,.6],76:[.3,.7]}],
    ['Kugel',0,.55,{72:.667,76:[.4,.8],50:[.35,.6]}],['Stern',.4,1,{72:.667,77:[.7,1],78:[.2,.75]}],['Kristall',.2,.8,{72:.667,77:[.5,.9],78:[0,.2]}],['Zellen',.1,.8,{72:.667,75:.67,76:[.5,.9]}],['Planeten',.2,1,{72:.667,75:1,45:[.3,.6]}],
    ['Horizont',0,.5,{72:1,40:[.25,.7],76:[0,.4]}],['Gebirge',.15,.8,{72:1,77:[.6,1],40:[.2,.6]}],['Tunnel',.45,1,{72:1,75:.67,40:[.2,.5],5:[.5,.68],76:[.1,.6]}],['Sternentor',.55,1,{72:1,75:1,5:[.5,.68],76:[.2,.6]}],
-   ['Mandala',.25,.9,{72:.333,23:.4,51:.9,40:[.5,.9]}],['Rosette',.3,1,{72:.667,23:.6,77:[.3,.8]}],['Sternenstaub',0,.45,{73:[.85,1],14:[.55,.8],76:[.4,.8]}],
+   ['Mandala',.25,.9,{72:.333,23:.4,51:.9,40:[.12,.3],45:[.08,.2],8:[.4,.52],16:[0,.05]}],['Rosette',.3,1,{72:.667,23:.6,77:[.3,.8]}],['Sternenstaub',0,.45,{73:[.85,1],14:[.55,.8],76:[.4,.8]}],
    ['Wabenplanet',0,.7,{72:.667,79:[.7,1],76:[0,.2],40:[.3,.7]},1],['Schuppensäule',.1,.8,{72:0,79:[.65,.95],19:[.35,.6],40:[.12,.4]},1],['Korallenring',0,.7,{72:.333,79:[.6,.9],76:[.6,.95],40:[.35,.85]},1],['Wabenfeld',.1,.9,{72:1,79:[.6,1],40:[.2,.6]},1],
    ['Membran',0,.6,{72:.667,79:[.55,.8],76:[.75,1],50:[.35,.6]},1],['Zellteilung',.2,1,{72:.667,75:.67,79:[.6,.9],76:[.2,.7]},1],['Wabentor',.45,1,{72:1,75:1,79:[.6,.9],5:[.5,.68]},1],['Kristallhaut',.35,1,{72:.333,77:[.5,.85],79:[.6,.9]},1]],
   5:[['Ölfilm',0,.7,{44:[.8,1],36:[.1,.25]}],['Regen auf Öl',.1,.8,{36:[.4,.6],44:[.6,.8],50:[.4,.7]}],['Interferenz',.3,1,{13:[.5,.65],18:[.2,.45],19:[.3,.5],17:[.55,.66],36:[.05,.15],44:[.7,.95]}],['Tiefsee',0,.5,{31:[.38,.44],5:[.4,.6],36:[.1,.2],44:[.7,.9]}],
@@ -4217,6 +4217,8 @@ function rgWert(m,r,st){const B=DIB[m],o={},E=DI.en,z=x=>Array.isArray(x)?x[0]+(
  // Mehr Energie in der Musik: mehr Ausschlag, Tempo, Licht
  for(const k of[5,7,8,45,43])if(Array.isArray(B[k])&&!(r&&r[k]!==undefined))o[k]=B[k][0]+(B[k][1]-B[k][0])*(.65*E+.35*Math.random());
  if(m==9){if(Math.random()<.45-.15*st&&!(r&&r[73]))o[73]=0;o[74]=st==0?1:st==1?rgX([.667,.667,1]):rgX([.333,.667]);if(o[77]<.12)o[77]=0}
+ // Das Kaleidoskop zeigt nur den Ausschnitt rechts der Mitte. Dort muss die Figur lang sein, sonst bleibt vom Mandala nur ein kleiner Punkt
+ if(m==9&&o[23]>.08&&!ksRo(cv.width/cv.height))o[16]=.5;
  // Haut und Trance gehören zur Aura. Ist sie aus, fasst Evolve beide nicht an; ist sie an, trägt etwa jede zweite Skulptur eine Haut
  if(!AU.on){delete o[76];delete o[79]}else if(m==9&&!(r&&r[79]!==undefined)&&!(o[73]>.8)&&Math.random()<.45)o[79]=rgL(.35,.85);
  return o}
@@ -4238,7 +4240,7 @@ function rgFarbe(c,l){if(![9,10,11].every(rgFrei))return;const a=rgHsv([v[9],v[1
 // Kleiner Schritt: Der Look bleibt, ein paar Regler wandern über die ganze Phrase weiter
 function rgKlein(){const st=rgS(),m=mode,l=4*DIP[st],B=DI.B;DI.ns=BK.n+l;if(!B||B.m!=m)return;
  const L=(rgKan(m)?m==9?[7,14,15,17,19,39,40,45,48,12,50,43]:[4,13,14,17,19,36,39,44,50,51]:[...REL[m]].filter(i=>i<56&&!lock[i]&&![18,23,31,34,35,37,38,41,9,10,11].includes(i))).filter(rgFrei),am=[.1,.16,.24][st];
- for(let k=0;k<4+st&&L.length;k++){const i=L.splice(Math.random()*L.length|0,1)[0],R=rgKan(m)?DIB[m][i]:null,x=B.v[i]+rgL(-am,am);rgBew(i,Array.isArray(R)?Math.min(Math.max(B.v[i],R[1]),Math.max(Math.min(B.v[i],R[0]),x)):x,l*rgL(.7,1))}
+ for(let k=0;k<4+st&&L.length;k++){const i=L.splice(Math.random()*L.length|0,1)[0],R=rgKan(m)?DIB[m][i]:null,x=B.v[i]+rgL(-am,am)*(m==9&&v[23]>.08&&(i==40||i==45)?.2:1);rgBew(i,Array.isArray(R)?Math.min(Math.max(B.v[i],R[1]),Math.max(Math.min(B.v[i],R[0]),x)):x,l*rgL(.7,1))}
  // Das Muster des Kristalls wächst immer weiter, die Gestalt atmet ein wenig
  if(rgKan(m)&&v[77]>.02)rgBew(78,(x=>x<0?-x:x>1?2-x:x)(v[78]+rgL(.05,.2)*(Math.random()<.5?-1:1)),m==5?l*1.5:l);if(m==9&&B.v[72]>.05&&B.v[72]<.95&&v[75]<.1)rgBew(72,B.v[72]+rgL(-.05,.05),l);
  if(AU.on&&rgKan(m)){if(m==9&&B.v[79]>.1)rgBew(79,Math.min(1,Math.max(.3,B.v[79]+rgL(-.18,.22))),l);if(B.v[76]>.05)rgBew(76,Math.min(1,Math.max(.05,B.v[76]+rgL(-.14,.14))),l)}
