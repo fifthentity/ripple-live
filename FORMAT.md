@@ -48,10 +48,10 @@ Pflicht sind nur `format`, `version` und `szenen`. Was fehlt, startet mit den We
 
 ### Modi
 
-`legacy` · `welle` · `tiefe` · `wolken` · `schwarm` · `prisma` · `retro` · `klang`
+`legacy` · `welle` · `tiefe` · `wolken` · `schwarm` · `prisma` · `retro` · `klang` · `encephalon`
 
 Was nicht in der Liste steht, taucht in der App nicht auf. Szenen mit einem solchen Modus bleiben erhalten und sind abgedunkelt.
-Fehlt das Feld, sind alle Modi an.
+Fehlt das Feld, sind alle Modi an. Projekte von vor 0.62 kennen `encephalon` noch nicht: Steht `klang` in der Liste, kommt er von selbst dazu.
 
 ### Eine Szene
 
@@ -79,6 +79,8 @@ Fehlt das Feld, sind alle Modi an.
 
 Neu seit Version 0.61 sind bei der Klangskulptur `Zerfallsdauer` (0, ⅓, ⅔, 1 für 4, 8, 16, 32 Takte), `Teilung`, `Kristall` und `Muster`, dazu mit eingeschalteter Aura `Haut` und `Trance`. Eine Szene, die ohne Aura gesichert wurde, enthält `Haut` und `Trance` nicht und lässt beide beim Laden, wie sie sind.
 Fehlen die anderen, sieht eine Szene genauso aus wie vorher.
+
+Neu seit Version 0.62 sind `Zeit` (0,5 = normal, 0 = 64-mal langsamer, 1 = 4-mal schneller), `Figur` (0 = klassische Skulptur, dann in Schritten von 1/31 die Formen Schleier, Globus, Turm, Reif, Blüte, Horn, Tropfen, Band, Tunnel, Zellen, Glocke, Nerv, Schwinge, Auge und Argus; im Encephalon die Köpfe) und `Dichte` (0,5 = normal). Fehlen sie, bleibt alles wie vorher.
 
 ### Controller
 
