@@ -204,8 +204,8 @@
         if (o.clip[0] < 7 || o.objekt[0] < 7 || o.glFehler) throw new Error(JSON.stringify(o)); return o; }
       finally { surf = cleanS(JSON.parse(sf)); OB.on = ob; saveS(); for (const c of VID.list.splice(alt)) { mdTx(1, s => s.delete(c.id)).catch(() => {}); PJ.q = PJ.q.filter(q => q !== c.id); } vClr(); setP(56, v56); pjPut(); if (kam) await camStart(); } }, 40000);
     // Zerfall über acht Takte: beginnt von selbst, frisst sich langsam hinein, ist zur nächsten Runde wieder ganz
-    await step('zerfallLang', async () => { const o = {}, b0 = bpm, v0 = v.slice(), m0 = mode, S = [], t0 = performance.now(); let b; setMode(9); xf = 1; bpm = 240; setP(72, 2 / 3); setP(73, .9); setP(74, 1 / 3);
-      while (performance.now() - t0 < 21000) { S.push([+((performance.now() - t0) / 1000).toFixed(1), KS.z]); if (!b && KS.z > .5) b = await shot('zerfall-lang.png'); await wait(80); }
+    await step('zerfallLang', async () => { const o = {}, b0 = bpm, v0 = v.slice(), m0 = mode, S = [], t0 = performance.now(); let b; KS.z = KS.zl = KS.zw = 0; KS.zn = 1e9; setMode(9); xf = 1; bpm = 240; setP(72, 2 / 3); setP(73, .9); setP(74, 1 / 3);
+      while (performance.now() - t0 < 30000) { S.push([+((performance.now() - t0) / 1000).toFixed(1), KS.z]); if (!b && KS.z > .5) b = await shot('zerfall-lang.png'); if (KS.z > .9) o.da = 1; if (o.da && KS.z < .02) break; await wait(80); }
       const an = S.find(q => q[1] > .02) || [0], voll = S.find(q => q[0] > an[0] && q[1] > .9) || [0], ganz = S.find(q => q[0] > voll[0] && q[1] < .02) || [0]; o.sekunden = [an[0], voll[0], ganz[0]]; o.hell = b; o.takte = [0, 1 / 3, 2 / 3, 1].map(ksDa); o.fps = Math.round(fp); o.messungen = S.length;
       bpm = b0; v0.forEach((x, i) => setP(i, x)); setMode(m0); if (!an[0] || voll[0] - an[0] < 1.5 || ganz[0] - an[0] < 5 || ganz[0] - an[0] > 9 || !b || o.takte + '' !== '4,8,16,32') throw new Error(JSON.stringify(o)); return o; }, 40000);
     // Evolve: bewegt sich, wechselt den Look auf Wunsch, misst die Helligkeit und steht still, wenn es aus ist

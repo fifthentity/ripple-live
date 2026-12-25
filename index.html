@@ -1442,11 +1442,11 @@ function startFade(sec){gl.bindFramebuffer(gl.FRAMEBUFFER,FX.act?FX.f:null);gl.a
 // Die Shader rechnen mit 32 Bit: Nach vielen Stunden würden die Uhren zu grob und die Bewegung ruckeln.
 // Deshalb regelmäßig zurücksetzen – versteckt in einer Überblendung (Moduswechsel, sonst einmal pro Stunde) oder im Blackout.
 function clkZero(){tv=Math.random()*20;tcl=Math.random()*20;wo[0]=wo[1]=0}
-function setMode(m,keep){if(m==mode)return;xfSolo();LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));if(tv>300)clkZero();mode=m;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:m==9?.5:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(m==9&&!AE.on?'KLANG · Audio-Reaktion (U) einschalten, dann formt deine Musik die Skulptur':MN[m]);modeUp()}
+function setMode(m,keep){if(m==mode)return;xfSolo();LV.tMode=performance.now();startFade(Math.max(2.5,.4*120**v[37]));if(tv>300)clkZero();mode=m;PR.forEach((q,i)=>nms[i].textContent=(ALTM[m]&&ALTM[m][i])||q[0]);if(m==6)bInit=0;if(!keep){COL[m].forEach((x,i)=>setP(9+i,x));setP(5,m==6?.4:m==9?.5:.9);if(DEF[m])for(const k in DEF[m])setP(+k,DEF[m][k]);gr=1.2;grT=tm+4}msg(m==9&&!AE.on?'KLANG · Audio-Reaktion einschalten (U)':MN[m]);modeUp()}
 function modeUp(){XF.key='';mb.forEach((b,i)=>b.className=i==mode?'on':'');[document.documentElement,pw&&!pw.closed?pw.document.documentElement:0].forEach(d=>{if(!d)return;const a=MDF[MO.m].a||ACC[mode];d.style.setProperty('--a',a);d.style.setProperty('--a2',MDF[MO.m].a2||a)});applyRel();if(window.lkU_)lkU_()}
 function fire(k,vel){if(k!='still'&&k!='black'&&k!='tap'&&!TK.au)stGriff();tkFire(k,vel);flash(k);if(k.slice(0,2)=='tk')return k=='tk'?tkRec():tkHit(+k[2]);if(k.slice(0,2)=='fx')return fxHit(+k[2]);
  if(/^(random|obj|chain|evo|evn|xon|zfd|gsn)$/.test(k))lvMerk();
- switch(k){case'undo':lvBack();break;case'random':rollDice();rnd();break;case'evo':evo=evo?0:1;msg(evo?rgWelt().length?'Evolve läuft: Es hört der Musik zu und wechselt die Looks von selbst':'Evolve läuft':'Evolve aus, das Bild bleibt stehen, wie es ist');break;case'evn':rgWeiter();break;case'evk':rgMerk();break;case'panic':pT=pT?0:1;break;case'mode':fast=!fast;break;
+ switch(k){case'undo':lvBack();break;case'random':rollDice();rnd();break;case'evo':evo=evo?0:1;msg(evo?rgWelt().length?'Evolve läuft und wechselt die Looks von selbst':'Evolve läuft':'Evolve aus, der Look bleibt');break;case'evn':rgWeiter();break;case'evk':rgMerk();break;case'panic':pT=pT?0:1;break;case'mode':fast=!fast;break;
  case'scene':{const L=MA();xfMode(L[(L.indexOf(mode)+1)%L.length]);}break;case'drop':dropAt(.1+.8*Math.random(),.1+.8*Math.random(),vel??.8);break;case'mask':toggleEdit();break;
  case'vcam':modCam(!camUp());break;case'aud':audToggle();break;case'orb':kgToggle();break;case'round':kgRound();break;case'stasis':stH=1;break;case'zf':ksZh(1);break;case'chain':rsToggle();break;case'still':stHand();break;case'ten':tenOn();break;case'md0':case'md1':case'md2':if(MOA)setMood(+k[2],1);break;case'zfd':zdZ((Math.round(v[74]*3)+1)%4);break;case'gsn':gsNext();break;
  case'black':LV.bk=LV.bk?0:1;msg(LV.bk?'Blackout – nochmal drücken holt das Bild zurück':'Bild wieder da');break;case'safe':safeLook();break;case'obj':obToggle();break;case'xon':xfOn(!XF.on);break;case'blink':obBlink();break;
@@ -2280,22 +2280,26 @@ const ksDa=x=>4<<Math.round(Math.min(1,Math.max(0,x||0))*3);
 function ksZs(k,quiet){KS.zk=k;KS.zn=0;KS.zf=0;KS.zv=0;if(quiet)return;if(ksDa(KS.zd)>4)KS.zv=1;else ksVw()}
 // Beim Drop: Was ganz ist, zerspringt. Was schon Staub ist, fügt sich schlagartig zusammen
 function ksZd(){if(KS.za<.02)return;KS.zv=0;if(KS.zl>.5&&!KS.zh){KS.zk=0;KS.zn=ksDa(KS.zd)>4?0:1e9;KS.zw=1;KS.zf=1}else{KS.zw=0;ksZs(Math.min(1,.55+KS.za*.6),1);if(ksDa(KS.zd)>4)KS.zw=6}}
-function ksZt(dt,n){const a=KS.za,L=4*ksDa(KS.zd),lg=L>16;KS.za=0;
+function ksZt(dt,n){const a=KS.za,L=4*ksDa(KS.zd),lg=L>16,
+  // Lange Umläufe rechnen in Schlägen statt in Bildern: So sind sie auch auf einem langsamen Rechner zur Eins fertig
+  dq=BK.bp-KS.bv,db=dq>0&&dq<4?Math.min(2,dq):0;KS.bv=BK.bp;KS.za=0;
  if(n!==KS.zb){const d=n-KS.zb;KS.zb=n;KS.zn+=d>0&&d<9?d:0;const eins=((n%16)+16)%16==0;
   // Alle vier Takte auf die Eins, wie im Tanz: zwei Takte Staub, zwei Takte Form. Lange Umläufe beginnen mit dem nächsten Takt und zählen dann selbst weiter
   if(a>.02&&!KS.zh&&dt>0&&(lg?n%4==0&&KS.zn>L-.5:eins)&&!tbRuh()&&!(ST.a>.2)){KS.zw=0;ksZs(Math.min(1,.4+a*.75))}}
  const fr=BK.bp-n,x=KS.zn+fr,u=x/L,per=BK.per/1000;
+ // Lange Umläufe folgen dem Regler, während sie laufen: Bei 32 Takten wartet sonst jeder Dreh bis zu einer Minute
+ if(lg&&a>.02&&x<L&&!KS.zw)KS.zk=Math.min(1,.4+a*.75);
  // Langer Umlauf: drei Fünftel zerfallen, eine Weile Staub, die letzten Schläge zurück. Nach einem Drop springt es erst kurz auseinander
  const la=lg&&a>.02&&x<L,on=lg?la&&(KS.zw>1?x<KS.zw:!KS.zw&&x<L-5.5):x<1.5+5*a,zi=lg?(KS.zw>1?KS.zk:KS.zk*Math.min(1,u/.6)):KS.zk;
  if(lg&&KS.zw&&x>=16){KS.zw=0;KS.zn=1e9}
  if(KS.zv&&(u>.66||!lg)&&KS.zl>.3){KS.zv=0;ksVw()}KS.zp=la&&!KS.zw?u:0;
  const tn=a>.02?Math.min(1,MO.tn*1.1)*(.3+.7*a):0,br=a>.02&&tbRuh()&&!MO.pd?.35+.5*a:0,g=KS.zh?1:Math.max(on?zi:0,tn,br,KS.zr),
   // springt in einem Viertelschlag auseinander, findet in vier bis fünf Schlägen zurück; in der Pause löst sie sich über Takte auf
-  up=KS.zh||on&&(!lg||KS.zw)?dt/Math.max(.14,per*.45):KS.zr?dt/(per*KS.zq):lg?dt/(per*5):dt/(per*12),dn=dt/(KS.zf?Math.max(.12,per*.4):KS.zu?.9:per*4.5);
+  up=KS.zh||on&&(!lg||KS.zw)?dt/Math.max(.14,per*.45):KS.zr?dt/(per*KS.zq):lg?db/5:dt/(per*12),dn=lg&&!KS.zf&&!KS.zu?db/4.5:dt/(KS.zf?Math.max(.12,per*.4):KS.zu?.9:per*4.5);
  if(KS.zl<g)KS.zl=Math.min(g,KS.zl+up);else if(KS.zl>g)KS.zl=Math.max(g,KS.zl-dn);if(!(KS.zl>=0&&KS.zl<=1))KS.zl=0;
  if(KS.zl<=0){if(KS.zy){KS.zy=0;KS.zs=(KS.zs+2.399)%40}KS.zf=KS.zu=0;KS.zg=KS.zr?1:0}
  // Kurz: Die Striche fliegen auseinander. Lang: Sie treiben langsam, und die Strömung wandert weiter, damit nie etwas stillsteht
- else if(lg&&!KS.zw&&!KS.zh&&!KS.zr){KS.zy=Math.min(1,KS.zy+dt*(.3+.7*KS.zl)/(per*L*.55));KS.zs+=dt*.021}else KS.zy=Math.min(1,KS.zy+dt*(.1+.25*KS.zl));
+ else if(lg&&!KS.zw&&!KS.zh&&!KS.zr){KS.zy=Math.min(1,KS.zy+db*(.3+.7*KS.zl)/(L*.55));KS.zs+=dt*.021}else KS.zy=Math.min(1,KS.zy+dt*(.1+.25*KS.zl));
  if(KS.zr)KS.zg=1;KS.z=sst(0,1,KS.zl)}
 // KS.zr: Evolve zieht den Staub wie einen Vorhang vor, während sich dahinter die Form ändert
 const ksDrop=()=>{if(!rgDrop())ksVw();ksZd()};
@@ -2405,7 +2409,7 @@ function xfHw(x){const h=XF.hw,sd=(h??x)<.5?0:1;XF.hw=x;if(!XF.on||h===x)return;
  if(!XF.r&&sd!=XF.m&&(s[XI]<.002||s[XI]>.998))xfSwap();const ok=h!=null&&!XF.r&&Math.abs(h-v[XI])<.05;XF.r=null;v[XI]=x;pk[XI]=0;tc[XI]=1;if(sl[XI]!==actEl){sl[XI].value=x;fill(sl[XI])}if(!ok&&Math.abs(s[XI]-x)>.04)XF.hs=1}
 // Modus wählen: neuer Look mit den Grundwerten des Modus
 function xfMode(m,go){if(!go&&!TK.au){stGriff();lvMerk()}if(m==mode||MX.has(m))return;if(!go){tkEv('m'+m);rgHand()}if(!XF.on)return setMode(m);const a=[...v];COL[m].forEach((x,i)=>a[9+i]=x);a[5]=m==6?.4:m==9?.5:.9;if(DEF[m])for(const k in DEF[m])a[k]=DEF[m][k];const L=xfLook({m,v:a,f:fast},-1);if(SC.t==-2&&!go)return xfCue(L);xfGo(L,SC.t>=0?SC.t:Math.max(2.5,.4*120**v[37]));
- msg(m==9&&!AE.on?'KLANG · Audio-Reaktion (U) einschalten, dann formt deine Musik die Skulptur':MN[m])}
+ msg(m==9&&!AE.on?'KLANG · Audio-Reaktion einschalten (U)':MN[m])}
 // ---- je Bild ----
 function xfTick(dt,al){for(const L of XF.S)if(L)for(let i=0;i<PR.length;i++)L.s[i]+=((TK.on[i]?TK.y[i]:L.v[i])-L.s[i])*al;
  let r=XF.r;if(r&&Math.abs(v[XI]-r.l)>1e-6){if(XF.m<0)xfLand();r=XF.r=null}
@@ -4628,7 +4632,7 @@ function spAuf(wie){const n=SP.n,t=Date.now()-SP.t0;SP.on=0;SP.o=SP.f=SP.n=SP.w=
  msg('Entsperrt'+(n?' · inzwischen '+n+(n==1?' falscher Versuch':' falsche Versuche'):''));onmousemove();saveLive()}
 function spKnopf(c){const b=el('button','bt lkd_ '+c,ico('lock')+'<span>Sperren</span>');b.title='Sperrt Maus, Tastatur und Controller. Bild, Musik-Reaktion und Evolve laufen weiter';b.onclick=()=>spAn();return b}
 if(!window.RLT)addEventListener('beforeunload',ev=>{if(SP.on&&!SP.neu&&!LV.bye){ev.preventDefault();ev.returnValue=''}});// Karte „Sperre“ im Setup
-const spD_=grp('Sperre',0,'set');lvD.after(spD_);hint('Für den unbeaufsichtigten Laptop: Maus, Tastatur und Controller sind gesperrt, Bild, Musik-Reaktion und Evolve laufen weiter. Ein gekoppeltes iPad bleibt bedienbar.');
+const spD_=grp('Sperre',0,'set');lvD.after(spD_);hint('Für den unbeaufsichtigten Laptop: Maus, Tastatur und Controller sind gesperrt, Bild, Musik-Reaktion und Evolve laufen weiter. Ein gekoppeltes iPad bleibt bedienbar. Vorher am Mac den Fokus „Nicht stören“ einschalten, sonst erscheinen Mitteilungen über dem Bild.');
 const spG=box('g2'),spC_=btn('lock','Code festlegen',()=>spNeu(),'',spG),spTi=tog('Touch ID',0,x=>{if(!SP.c)return spNeu();SP.c.b=x?1:0;spSich();spUI()},'Finger auf den Sensor statt Code'),spMi=tog('Controller mitsperren',1,x=>{if(!SP.c)return spNeu();SP.c.m=x?1:0;spSich();spUI()},'Aus: Launchpad, APC40 und Launch Control bleiben bedienbar'),spZi=dd('Von selbst sperren',[[0,'aus'],[5,'nach 5 Minuten Ruhe'],[15,'nach 15 Minuten Ruhe']],0,x=>{if(!SP.c){spZi.value=0;return spNeu()}SP.c.z=+x;spSich()});spG.prepend(spKnopf(''));
 function spUI(){const c=SP.c||{m:1};spC_.querySelector('span').textContent=SP.c?'Code ändern':'Code festlegen';spTi.set(c.b);spTi.b.style.display=SP.bio.touch?'':'none';spMi.set(c.m);spZi.value=c.z||0}
 SP.op={b:1,m:1};spUI();if(window.RLT&&RLT.bioKann)RLT.bioKann().then(q=>{SP.bio=q||{};spUI();spZeig()}).catch(()=>{});if(SP.on){SP.t0=Date.now();spBau();if(window.RLT&&RLT.lock)RLT.schirme().catch(()=>({})).then(q=>{SP.mon=q.anzahl;setTimeout(async()=>{if(!SP.on)return;if(SP.mon>1&&(!pw||pw.closed))try{openWin();await new Promise(r=>setTimeout(r,900))}catch(x){}RLT.lock(true).catch(()=>{})},900)})}
@@ -4658,7 +4662,7 @@ const lvX=[['Kristall',77,'95'],['Zerfall',73,'9'],['Trance',76,'5']].map(([n,i,
 window.lvGU=()=>{const m=gsM(),L=GSL[m],q=lq('.lgs'),g=gsI(),t=tlI();q.classList.toggle('no',!L);q.classList.toggle('l5',m==5);if(L)lvGs.forEach((b,i)=>{if(b.textContent!==L[i][0])b.textContent=L[i][0];b.classList.toggle('on',i==g)});lvTl.forEach((b,i)=>b.classList.toggle('on',i==t));lvX.forEach(o=>{o.F.f.classList.toggle('no',!o.m.includes(m));o.F.set(tkV(o.i))})};
 lvGs.forEach((b,i)=>b.onclick=()=>{lvMerk();gsZ(gsM(),i)});lq('.lst .end').before(spKnopf('bt'));
 let evTx='';
-window.evUp=()=>{const on=!!evo,[a,b]=rgZeile(),t=on?a+(b?' → '+b:''):'Der Abend läuft von allein',p=on?rgAnt().toFixed(3):'0';for(const q of evE){const e=q.querySelector('em');if(e.textContent!==t)e.textContent=t;q.style.setProperty('--p',p)}
+window.evUp=()=>{const on=!!evo,[a,b]=rgZeile(),t=on?a+(b?' → '+b:''):'Der Abend läuft von allein',p=on?rgAnt().toFixed(3):'0';evE.forEach((q,i)=>{const e=q.querySelector('em'),n=q.querySelector('span'),k=!i&&on,x=k?b?'→ '+b:'':t,y=k?a:'Evolve';if(e.textContent!==x)e.textContent=x;if(n&&n.textContent!==y)n.textContent=y;q.style.setProperty('--p',p)});
  evX.style.display=on?'':'none';evSt.set(rgS());evW.set(DI.w);evCh.forEach(([b,k])=>b.classList.toggle('on',!!DI[k]));evA.style.display=AE.on?'none':'';ksDs.set(Math.round(v[74]*3));const z=(KS.zh?KS.z:KS.zp||0).toFixed(2);(goB.zf||[]).forEach(b=>b.style.setProperty('--p',z))};
 // House und Techno: nur, wer sie will, sieht sie. Ihre Szenen bleiben gespeichert
 const moKl=()=>{[ui,lvp].forEach(q=>q.classList.toggle('kmo',!MOA));moT.set(MOA)};
