@@ -1,14 +1,15 @@
 // Selbsttest der Desktop-App (nur Feature „selftest“).
 (() => {
   if (window.top !== window || location.href === 'about:blank' || window.__st) return; window.__st = 1;
-  const R = { errors: [] }, inv = (...a) => window.__TAURI__.core.invoke(...a), wait = ms => new Promise(r => setTimeout(r, ms));
+  const MAC = /Mac/.test(navigator.platform), R = { errors: [] }, inv = (...a) => window.__TAURI__.core.invoke(...a), wait = ms => new Promise(r => setTimeout(r, ms));
   const ce = console.error; console.error = (...a) => { R.errors.push(a.map(String).join(' ').slice(0, 400)); ce.apply(console, a); };
   addEventListener('error', e => R.errors.push('error: ' + e.message + ' @' + e.lineno));
   addEventListener('unhandledrejection', e => R.errors.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
   const save = (name, bytes) => inv('selftest_save', bytes, { headers: { 'x-name': name } });
   const flush = () => save('report.json', new TextEncoder().encode(JSON.stringify(R, null, 1)));
   const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error('Zeitüberschreitung'); })]);
-  const step = async (n, f, ms = 30000) => { try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); } await flush(); };
+  let NUR = null; // „nur=gif,sperre“: einzelne Schritte schnell prüfen
+  const step = async (n, f, ms = 30000) => { if (NUR && !NUR.includes(n)) return; try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); } await flush(); };
   const shot = name => new Promise((ok, no) => requestAnimationFrame(() => { // läuft im selben Bild nach dem Zeichnen
     const c = document.createElement('canvas'); c.width = 960; c.height = Math.round(960 * cv.height / cv.width);
     const x = c.getContext('2d'); x.drawImage(cv, 0, 0, c.width, c.height);
@@ -18,10 +19,19 @@
   // Teil 2 (nach dem absichtlich herbeigeführten Absturz): Kommt alles von selbst zurück?
   const nachAbsturz = async () => {
     const alt = JSON.parse(localStorage['st-alt']); Object.assign(R, alt.R); const n = R.errors; R.errors = []; localStorage.removeItem('st-alt');
+    if (alt.haengt) { // zweite Runde: Die gesperrte Seite hing. Die App hat sie neu gestartet, und zu ist sie immer noch
+      await step('nachHaenger', async () => { await wait(4000); const zu = await inv('selftest_lock'), o = { sekunden: +((Date.now() - alt.t) / 1000).toFixed(1), gesperrt: SP.on === 1 && !SP.neu && zu.zu && !!zu.system && zu.system.alles, oberflaeche: getComputedStyle(ui).display, live: LV.live, bild: await shot('nach-haenger.png') };
+        for (const k of '1357') dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await wait(2500); const auf = await inv('selftest_lock'); o.offen = !SP.on && !auf.zu && !auf.system.alles; R.haengerZurueck = o.gesperrt && o.offen && o.live === 1 && o.bild > 0; SP.c = null; spSich(); if (!R.haengerZurueck) throw new Error(JSON.stringify(o)); return o; });
+      R.fehlerVorher = (R.fehlerVorher || []).concat(n); return schluss(); }
     await step('nachAbsturz', async () => { for (let i = 0; i < 60 && !REC.on; i++) await wait(200); await wait(3000);
       const zurueck = mode === 3 && Math.abs(v[5] - .22) < .001 && LV.lock === 1 && LV.live === 1 && !!REC.on && REC.name !== alt.rec; R.allesZurueck = zurueck;
       return { sekundenBisHier: +((Date.now() - alt.t) / 1000).toFixed(1), modus: MN[mode], speed: v[5], sperre: LV.lock, live: LV.live, aufnahmeLaeuft: !!REC.on, neueDatei: REC.name !== alt.rec, frei: LV.free, bild: await shot('nach-absturz.png') }; });
-    R.fehlerVorher = n; setLive(0, 1); await wait(1200); R.protokoll = LV.log.slice(-25); R.fertig = true; R.schliessenDatei = REC.name; await flush();
+    R.fehlerVorher = n;
+    if (MAC) { SP.c = { s: 'ab', h: spHash('1357', 'ab'), l: 4, b: 0, m: 1 }; spSich(); spAn(); await wait(3500); localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, haengt: 1, R }); await wait(800); for (;;) {} }
+    await schluss();
+  };
+  const schluss = async () => {
+    setLive(0, 1); await wait(1200); R.protokoll = LV.log.slice(-25); R.fertig = true; R.schliessenDatei = REC.name; await flush();
     await inv('selftest_close_main'); // Fenster während laufender Aufnahme schließen
   };
   // Eigener Durchlauf „update“: altes Programm findet eine neue Version, installiert sie, startet neu und macht genauso weiter.
@@ -50,9 +60,12 @@
     // Zuerst festhalten, womit wir es zu tun haben: Ohne WebGL2 (Rechner ohne Grafik) startet die App nicht, und kein weiterer Schritt käme je zu Wort.
     { const d = document.createElement('canvas').getContext('webgl2'), i = d && d.getExtension('WEBGL_debug_renderer_info');
       await save('start.json', new TextEncoder().encode(JSON.stringify({ webgl2: !!d, fliess: !!(d && d.getExtension('EXT_color_buffer_float')), gpu: i ? d.getParameter(i.UNMASKED_RENDERER_WEBGL) : '', text: (document.body.innerText || '').slice(0, 200), fehler: R.errors, ua: navigator.userAgent }))).catch(() => {}); }
-    if (await inv('selftest_mode').catch(() => '') === 'update') return updateProbe();
+    const modus = await inv('selftest_mode').catch(() => ''); if (modus === 'update') return updateProbe(); if (modus.startsWith('nur=')) NUR = modus.slice(4).split(',');
+    // „helfer“: Es läuft eine Show, dann schießt der Test die App ab. „helfer-ende“: Sie wird ordentlich beendet und muss zubleiben
+    if (modus.startsWith('helfer')) { setLive(1, 1); await wait(3000); await save(modus + '.json', new TextEncoder().encode(JSON.stringify({ bereit: true, live: LV.live }))); return modus === 'helfer-ende' && inv('app_quit'); }
     if (localStorage['st-alt']) return nachAbsturz();
     LV.aq = 0; // Messungen mit fester Auflösung
+    if (NUR && !MAC) { window.recL = 480; sizeCv(); } // ohne Grafikkarte: klein genug, dass etwas zu messen ist
     await step('umgebung', async () => { const d = document.createElement('canvas').getContext('webgl2'), i = d && d.getExtension('WEBGL_debug_renderer_info');
       return { ua: navigator.userAgent, secure: isSecureContext, origin: location.origin, media: !!navigator.mediaDevices, getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), rtc: !!window.RTCPeerConnection,
         clipboard: !!navigator.clipboard, rvfc: 'requestVideoFrameCallback' in HTMLVideoElement.prototype, captureStream: !!HTMLCanvasElement.prototype.captureStream, gpu: i ? d.getParameter(i.UNMASKED_RENDERER_WEBGL) : '?',
@@ -183,9 +196,48 @@
     await step('crossfader', async () => { const t = SC.t; xfOn(1); setMode(5); xf = 1; SC.t = .8; xfMode(9); await wait(1800); const da = [mode, XF.m, XF.act]; XF.r = null; v[66] = .5; await wait(1500); const zwei = XF.two, hell = await shot('crossfader.png'), fps = Math.round(LV.rate);
       let min = 9, max = -9; mdCalm('selbsttest', 63, performance.now(), 1); for (let i = 0; i < 120; i++) { const y = mdCalm('selbsttest', 62 + (Math.random() * 3 | 0), performance.now(), 1); if (y != null) { min = Math.min(min, y); max = Math.max(max, y); } await wait(10); }
       xfOn(0); await wait(300); const aus = [XF.act, XF.S.filter(q => q).length]; xfOn(1); loadPreset(0); await wait(1800); const e = gl.getError(); SC.t = t; setMode(5); xfReset(); xf = 1; const o = { da, zwei, hell, fps, ruhe: [min, max], aus, fehler: e }; if (da[0] != 9 || !zwei || aus[0] || aus[1] || e || max > min) throw new Error('Crossfader ' + JSON.stringify(o)); return o; }, 30000);
+    // Neu in 0.61: GIF als Clip und als Objekt auf der Bühne. Kommen alle Bilder, und ist hinterher alles wieder weg?
+    await step('gif', async () => { const f = new File([Uint8Array.from(atob('R0lGODlhMAAbAIAAAAgIFP/ryCH/C05FVFNDQVBFMi4wAwEAAAAh+QQECgAAACwAAAAAMAAbAAACPoSPqcvtD6OctNprgt64g815F6iJI2laZJBWa0u9sCTPUG07eM7svOL7IYLCDKq4IBaVQubPyYMip9SqlVoAACH5BAQKAAAALAAAAAAwABsAAAJBhI+py+0Po5y02suC3riDzXkXqIkjaVpkkFZrS72wJM9QbTt4nqG87vv1QMLGrng4Ij/BZbLpZBKjzyn1is1qOwUAIfkEBAoAAAAsAAAAADAAGwAAAkGEj6nL7Q+jnLTaK4PeuIPNeReoiSNpWmSQVmtLvXCGzpFsP3je7Pzi+yWCwgOx+Kkhh8qlselMgqKII/WKzWobBQAh+QQECgAAACwAAAAAMAAbAAACPYSPqcvtD6OctNqLg964g815F6iJI2laZJBWa0u9sCTPUG07eM7svOL7IYJCA7F4FCZ/S14z9yxKp9SqqAAAIfkEBAoAAAAsAAAAADAAGwAAAj6Ej6nL7Q+jnLTai1XYPGfeeRe4iSNpWmSQVmtLvbAkz1BtO3jO7LyG+jV8wgOxCDgWlULmz8mDIqfUqjVSAAAh+QQECgAAACwAAAAAMAAbAAACP4SPqcvtD6OctNqLYdg8Z955F7iJI2laZJBWa0u9sCTPGmrfYK6HfFP7LYLCBLF4OCIBSmSz+BRGl9Sq9YooAAAh+QQECgAAACwAAAAAMAAbAAACPoSPqcvtD6OctNqLbdg8Z955F7iJI2lqaEqRAduucOTOUm1DeO7sPOP7KYJCBLFoOCKVRabQ+YMip9Sq1VAAACH5BAQKAAAALAAAAAAwABsAAAJBhI+py+0Po5y02ovzCbxr3HmfFXIjWZ5VGagU605wHM30Y99Nri98n/gBN6mhr2gMIpPEEFPpfDZFUoCwis1qLwUAOw=='), c => c.charCodeAt(0))], 'st.gif', { type: 'image/gif' }), alt = VID.list.length, v56 = v[56], kam = CAM.on, o = {}, sf = JSON.stringify(surf), ob = OB.on; if (kam) camStop(1);
+      const zahl = async (e, ms) => { const S = new Set(), t = performance.now(); while (performance.now() - t < ms) { if (!MAC) gfTick(); if (e().gf) S.add(e().gf.i); await wait(25); } return S.size; }; await wait(500); o.fps = Math.round(LV.rate);
+      try { setMode(5); xf = 1; await addVids([f]); setP(56, .9); for (let i = 0; i < 80 && !(VID.ready && VID.el.gf); i++) await wait(100); if (!VID.el.gf) throw new Error('GIF läuft nicht: ' + stEl.textContent); o.clip = [await zahl(() => VID.el, 1800), VID.el.gf.n]; o.hell = await shot('gif.png');
+        const id = await mdAdd([f]); zhLeg([id], {}); for (let i = 0; i < 80 && !(MD.A.get(id) && MD.A.get(id).ok); i++) await wait(100); const m = MD.A.get(id); if (!m || !m.ok) throw new Error('GIF erscheint nicht als Objekt'); o.objekt = [await zahl(() => m.el || {}, 1800), surf.length]; closeEd(); await wait(300); o.hellObjekt = await shot('gif-objekt.png'); o.glFehler = gl.getError();
+        if (o.clip[0] < 7 || o.objekt[0] < 7 || o.glFehler) throw new Error(JSON.stringify(o)); return o; }
+      finally { surf = cleanS(JSON.parse(sf)); OB.on = ob; saveS(); for (const c of VID.list.splice(alt)) { mdTx(1, s => s.delete(c.id)).catch(() => {}); PJ.q = PJ.q.filter(q => q !== c.id); } vClr(); setP(56, v56); pjPut(); if (kam) await camStart(); } }, 40000);
+    // Zerfall über acht Takte: beginnt von selbst, frisst sich langsam hinein, ist zur nächsten Runde wieder ganz
+    await step('zerfallLang', async () => { const o = {}, b0 = bpm, v0 = v.slice(), m0 = mode, S = [], t0 = performance.now(); let b; setMode(9); xf = 1; bpm = 240; setP(72, 2 / 3); setP(73, .9); setP(74, 1 / 3);
+      while (performance.now() - t0 < 21000) { S.push([+((performance.now() - t0) / 1000).toFixed(1), KS.z]); if (!b && KS.z > .5) b = await shot('zerfall-lang.png'); await wait(80); }
+      const an = S.find(q => q[1] > .02) || [0], voll = S.find(q => q[0] > an[0] && q[1] > .9) || [0], ganz = S.find(q => q[0] > voll[0] && q[1] < .02) || [0]; o.sekunden = [an[0], voll[0], ganz[0]]; o.hell = b; o.takte = [0, 1 / 3, 2 / 3, 1].map(ksDa); o.fps = Math.round(fp); o.messungen = S.length;
+      bpm = b0; v0.forEach((x, i) => setP(i, x)); setMode(m0); if (!an[0] || voll[0] - an[0] < 1.5 || ganz[0] - an[0] < 5 || ganz[0] - an[0] > 9 || !b || o.takte + '' !== '4,8,16,32') throw new Error(JSON.stringify(o)); return o; }, 40000);
+    // Evolve: bewegt sich, wechselt den Look auf Wunsch, misst die Helligkeit und steht still, wenn es aus ist
+    await step('evolve', async () => { const o = {}, v0 = v.slice(), m0 = mode; setMode(9); xf = 1; setP(38, .9); await wait(400); if (!evo) fire('evo'); await wait(1500); fire('evn'); const n = MI.n; await wait(5000); const a = DI.nm, w = v.slice(); fire('evn'); await wait(9000);
+      o.look = a; o.bewegt = v.filter((x, i) => Math.abs(x - w[i]) > .002).length; o.messungen = MI.n - n; o.helligkeit = +MI.lum.toFixed(3); o.weiter = DI.nm; o.anzeige = rgZeile(); o.hell = await shot('evolve.png'); o.fps = Math.round(fp);
+      fire('evo'); await wait(400); const z = v.slice(); await wait(1500); o.ruht = !evo && v.every((x, i) => x === z[i]); v0.forEach((x, i) => setP(i, x)); setMode(m0); xfReset(); xf = 1; if (!a || o.weiter === a || !o.bewegt || o.messungen < 3 || !o.ruht || o.hell < .5) throw new Error(JSON.stringify(o)); return o; }, 40000);
+    // Nachgebautes Launchpad: erkannt, gezeichnet, eigene Farbe kommt mit allen drei Farbwerten an, Taste wirkt
+    await step('pult', async () => { const o = {}, c0 = CTL.col.lpm; CTL.col.lpm = { ...(c0 || {}), n81: ['#ff8000', 1] }; const q = inv('selftest_launchpad', { pad: 82 }), l = document.documentElement; let d; for (let i = 0; i < 50 && !d; i++) { await wait(100); d = CTL.D.get('lpm'); } if (!d) throw new Error('Launchpad nicht erkannt: ' + CTL.names);
+      await wait(600); mdShow(d, 'n81'); await wait(500); o.pult = !!PU.el; o.tasten = PU.el ? PU.el.querySelectorAll('.pus [data-k]').length : 0; puZu(); goScene(0); await wait(300); o.vorher = curP; const L = (await q).map(m => m.map(x => x.toString(16).padStart(2, '0')).join(' ')); o.nachher = curP;
+      o.anmeldung = L.some(x => x.startsWith('f0 00 20 29 02 0d 0e 01')); const F = L.filter(x => x.startsWith('f0 00 20 29 02 0d 03')); o.farbPakete = F.length; const i = F.map(x => x.indexOf(' 03 51 ')).findIndex(j => j > 0); o.farbe = i < 0 ? '' : F[i].substr(F[i].indexOf(' 03 51 ') + 7, 8); await wait(2500); o.abgezogen = !CTL.D.has('lpm');
+      if (c0) CTL.col.lpm = c0; else delete CTL.col.lpm; if (!o.pult || o.tasten < 70 || !o.anmeldung || !o.farbe || o.nachher !== 1 || !o.abgezogen) throw new Error(JSON.stringify(o)); return o; }, 30000);
+    // Mauszeiger: über dem Bild unsichtbar, über dem Kontrollfenster nicht. Gefragt wird macOS selbst
+    await step('zeiger', async () => { const o = {}, hin = (l, x, y) => inv('selftest_mouse', { label: l, x, y }), L = async () => { await wait(500); const q = (await inv('selftest_lock')).system || {}; return [q.zeiger_weg, q.zeiger_sichtbar, ...(q.maus || []).map(Math.round)]; };
+      ZG.n = 0; o.gesetzt = await hin('main', .5, .5); await RLT.zeiger(0); o.normal = await L(); await RLT.zeiger(1); o.ueberDemBild = await L(); await RLT.zeiger(0); o.wiederDa = await L();
+      await openWin(false); await wait(2000); await hin('ui-', .4, .5); await RLT.zeiger(1); o.ueberDerBedienung = await L(); await RLT.zeiger(2); o.gesperrt = await L(); await RLT.zeiger(0); o.zuletzt = await L(); if (pw) pw.close(); await wait(1500);
+      const weg = [o.normal, o.ueberDemBild, o.wiederDa, o.ueberDerBedienung, o.gesperrt, o.zuletzt].map(q => q[0]).join(); if (weg !== 'false,true,false,false,true,false') throw new Error(JSON.stringify(o)); return o; }, 30000);
+    // Sperre: Code festlegen, Beenden und Schließen wirken nicht, falscher Code öffnet nicht, richtiger schon, und macOS ist danach wie vorher
+    await step('sperre', async () => { const o = {}, L = () => inv('selftest_lock'), T = t => { for (const k of [].concat(t)) (pw && !pw.closed ? pw : window).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }, gr = q => (q.fenster.find(w => w.name === 'main') || {}).groesse + '';
+      o.kann = await RLT.bioKann(); o.akku = await RLT.akku(); o.schirme = await RLT.schirme(); const vor = await L(), c0 = SP.c, ein = o.schirme.anzahl < 2, F = []; const muss = (n, x) => { o[n] = x; if (!x) F.push(n); }; SP.c = null; spNeu(1); T([...'1357', 'Enter', ...'1357', 'Enter']);
+      try { muss('festgelegt', !!SP.c && SP.on === 1 && !SP.neu); await wait(3500); const zu = await L(); o.zu = zu; muss('macosZu', !MAC || zu.system.alles); muss('fuelltBildschirm', !MAC || gr(zu) === zu.bildschirm + ''); o.bild = await shot('sperre.png');
+        const f0 = LV.frT, m0 = mode; await inv('selftest_quit'); await inv('selftest_close_main'); T(['b', 'Escape', '3', 'Escape']); await wait(1500); const da = await L(); muss('haelt', da.zu && gr(da) === gr(zu) && mode === m0 && !LV.bk && SP.on === 1); muss('laeuftWeiter', LV.frT - f0 > 1000);
+        T([...'9999']); await wait(200); muss('falscherCode', SP.on === 1 && SP.f === 1); T([...'1357']); await wait(3000); const auf = await L(); o.auf = auf; muss('offen', !SP.on && !auf.zu); muss('macosWieVorher', !MAC || auf.system.schalter === vor.system.schalter && gr(auf) === gr(vor));
+        // Bild im Vollbild von macOS, wie auf dem Beamer
+        await toggleFS(); await wait(3000); spAn(); await wait(3000); const v1 = await L(); o.vollbild = v1.system; muss('vollbildZu', !MAC || v1.system.alles && v1.fenster.some(w => w.name === 'main' && w.vollbild)); spAuf('Selbsttest'); await wait(2000); const v2 = await L(); muss('vollbildBleibt', !MAC || !v2.system.alles && v2.fenster.some(w => w.name === 'main' && w.vollbild)); await toggleFS(); await wait(3000);
+        // Mit Kontrollfenster: Bei einem Bildschirm kommt es ins Bild zurück, bei zweien liegt darüber die Uhr
+        await openWin(false); await wait(2000); spAn(); await wait(3000); o.mitFenster = (await L()).fenster; muss('uhrNieAufDemBild', ein ? !pw && ui.ownerDocument === document : !!pw && !!pw.document.querySelector('#sp.voll')); spAuf('Selbsttest'); await wait(3000); muss('fensterWieder', !MAC || !!pw && !pw.closed && ui.ownerDocument === pw.document); if (pw) pw.close(); await wait(1500);
+        muss('zuletztFrei', !(await L()).zu); } finally { if (SP.on) spAuf('Selbsttest'); SP.c = c0; spSich(); }
+      if (F.length) throw new Error(F.join(', ') + ' ' + JSON.stringify(o)); return o; }, 70000);
     // Der eingebaute Stresstest in halber Länge
     await step('stresstest', async () => { LV.live = 0; const o = await strRun(1, .5, 1); if (!o) throw new Error('nicht gelaufen'); if (o.er) throw new Error(o.er + ' Fehler'); return { groesse: o.w, teile: o.L.map(q => q.n + ' ' + q.f.toFixed(0) + ' fps, längstes ' + q.x.toFixed(0) + ' ms' + (q.g ? ', Grafik ' + q.g.toFixed(1) : '')) }; }, 70000);
     await step('updateAnzeige', async () => { const t = document.querySelector('.upb').previousElementSibling.textContent; if (!/^Version \d/.test(t)) throw new Error(t); return t; });
+    if (NUR) { R.protokoll = LV.log.slice(-25); R.fertig = true; await flush(); return inv('app_quit'); }
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, R }); await wait(500); await inv('selftest_kill_web');

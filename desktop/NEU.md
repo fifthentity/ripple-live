@@ -1,13 +1,11 @@
-Zerfall & Nacht: Die Klangskulptur zerspringt im Takt, und die Live-Ansicht funktioniert auch im Nebel
+Set & Forget: Evolve führt durch den Abend, der Laptop lässt sich sperren, und die Klangskulptur hat neue Formen
 
-- Neu: „Zerfall“ in der Klangskulptur. Auf die Eins zerspringt sie in tausende Striche, die in Schlieren treiben und sich wieder zur Form zusammenfinden. Im Break löst sie sich auf, der Drop setzt sie schlagartig zusammen. Als Regler, und als Taste zum Halten (Ö, Live-Ansicht, iPad, MIDI)
-- Neu: „Gestalt“. Säule, Ring, Kugel und Horizont, stufenlos ineinander. Auf Wunsch verwandelt sie sich mit jedem Drop und nach jedem Zerfall von selbst
-- Live-Ansicht für dunkle Displays und Nebel: große, klar umrandete Tasten, aktive hell gefüllt. Prisma Legacy und Klangskulptur stehen vorn, die übrigen Modi hinter „Andere“
-- Ist das Bild dunkel oder steht es, sagt eine Zeile warum, und ein Tipp darauf behebt es
-- „Zurück“ macht im Live-Modus bis zu 20 Griffe ungeschehen (Rücktaste, iPad, MIDI)
-- Die Fernbedienung auf iPad und Handy ist genauso aufgebaut
-- Neu: „Stille“. Verstummt die Musik, zieht sich alles zu einer feinen Linie zusammen und atmet. Einschalten unter Reaktion, oder jederzeit von Hand mit der Taste #
-- Neu: „Einmessen“. Der Beamer wirft Streifen, die Kamera schaut zu, danach schlägt die App Fenster, Türen, Nischen und Pfeiler als Flächen vor. Geht auch mit einem Wandfoto
-- Neu: Regler „Schweben“ bei Tiefe & Traum. Der Flug wird räumlich, im Break gleitet die Kamera durch das stehende Bild
-- Neu: Schalter „Im Takt der Musik“ bei Clips. Schleifen beginnen auf der Eins
-- Beim Neustart nach einem Update sichert die App jetzt sicher den letzten Stand
+- Neu: Evolve ist jetzt „Set & Forget“. Es entwirft laufend neue Looks aus Klangskulptur und Prisma Legacy, wechselt weich und im Takt, wartet mit dem Wechsel auf den Drop und achtet darauf, dass das Bild weder schwarz noch zu hell wird. „Weiter“ und „Merken“ gibt es als Taste. Was du selbst bewegst, bleibt zwei Minuten in Ruhe, was du sperrst, ganz
+- Neu: Oberfläche sperren. Bild, Musik-Reaktion und Evolve laufen weiter, Maus, Tastatur und Controller sind tot, und die App lässt sich nicht beenden. Auf geht es mit Touch ID, deinem Code oder dem Mac-Passwort. Den Deckel bitte offen lassen
+- Hängt oder stürzt während einer Show etwas ab, startet die App sich selbst neu und macht an derselben Stelle weiter, gesperrt bleibt gesperrt
+- Neu in der Klangskulptur: „Teilung“ (eine Form, zwei, vier oder acht), „Trance“, „Kristall“ und „Muster“. In Prisma Legacy vier Gestalten
+- Zerfall über 4, 8, 16 oder 32 Takte. Lange Umläufe fressen sich langsam durch die Form
+- Neu: Videos, Bilder und jetzt auch GIFs einfach ins Fenster ziehen, als Clip oder als Objekt auf die Bühne
+- Neu: Launchpad Mini MK3, APC40 mkII und Launch Control XL als Zeichnung im MIDI-Setup. Taste anklicken, Funktion wählen, Farbe wählen. Auf Wunsch läuft das Bild auf den Pads mit
+- Der Mauszeiger ist auf dem Beamer unsichtbar
+- House und Techno sind ausgeblendet (Setup → Projekt holt sie zurück). Ihre Szenen bleiben gespeichert

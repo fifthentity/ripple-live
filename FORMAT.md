@@ -18,7 +18,7 @@ und solche mit einem zusätzlichen Ordner außen herum. Beim Öffnen wird jede b
 ## Was nicht drin ist
 
 Alles, was zum Rechner gehört und nicht zum Auftritt: Grafikstufe, Bildrate, Auflösung, gewählte Kamera, Audio-Eingang,
-MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Klangskulptur-Abende bleiben auf dem Rechner.
+MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Auch die gespeicherten Klangskulptur-Abende bleiben auf dem Rechner.
 
 ## `projekt.json`
 
@@ -34,11 +34,13 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung. Auch die gespeicherten Kla
 | `szenen` | Liste der Szenen |
 | `mapping` | Flächen und Objekte, ihre Lagen, die Mapping-Speicher, Bildformat, Foto der Wand |
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
-| `regler` | gesperrte und angeheftete Regler |
+| `regler` | gesperrte und angeheftete Regler. `festGesperrt`: von Hand gesperrte, die auch Evolve in Ruhe lässt |
+| `evolve` | Set & Forget: `w` Welt (`0` nur Klangskulptur, `1` nur Prisma Legacy, `2` beide), `f` Farben wandern mit, `e` eigene Szenen kommen vor (jeweils `1` oder `0`) |
+| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`) |
 | `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
 | `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
-| `controller` | MIDI-Zuordnung und eigene Belegung der Controller |
+| `controller` | MIDI-Zuordnung, eigene Belegung und eigene Farben der Controller, siehe unten |
 | `parameter` | alle Reglernamen, zum Nachschlagen |
 | `medien` | Liste der Bilder und Clips |
 
@@ -75,6 +77,23 @@ Fehlt das Feld, sind alle Modi an.
 
 `start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).
 
+Neu seit Version 0.61 sind bei der Klangskulptur `Zerfallsdauer` (0, ⅓, ⅔, 1 für 4, 8, 16, 32 Takte), `Teilung`, `Trance`, `Kristall` und `Muster`.
+Fehlen sie, sieht eine Szene genauso aus wie vorher.
+
+### Controller
+
+```json
+"controller": {
+  "belegung": { "lpm": { "n81": "s0", "^n81": "f:zf", "c19": "-" } },
+  "farben": { "f": { "lpm": { "n81": ["#ff8000", 1] } }, "h": 0.8, "b": 0 }
+}
+```
+
+- Geräte: `apc` (APC40 mkII), `lpm` (Launchpad Mini MK3), `lcx` (Launch Control XL), `lcs` (Launch Control). Tasten heißen `n` mit Notennummer, Regler `c` mit Controller-Nummer.
+- `^` vor der Taste ist die zweite Ebene, solange Umschalt gehalten wird. `-` heißt: Diese Taste tut nichts.
+- Ziele: `s0` bis `s15` Szene, `z0` bis `z3` Gestalt, `p5` Regler (Stelle in `parameter`), `m0` Modus, `f:zf` Taste „Zerfall“ und so weiter. Am einfachsten im Setup anklicken und nachsehen.
+- `farben.f` enthält je Taste eine Farbe und wie sie leuchtet: `0` nach Zustand, `1` immer, `2` pulsiert, `3` blinkt. `h` ist die Helligkeit (0.1 bis 1), `b` zeigt das Bild auf den Pads (`1`).
+
 ### Bewegungen
 
 ```json
@@ -92,7 +111,7 @@ Fehlt das Feld, sind alle Modi an.
 { "id": "my1rr3d3hgnvtba", "name": "Logo", "art": "bild", "datei": "medien/Logo-my1rr3d3hgnvtba.png" }
 ```
 
-- `art`: `bild` oder `clip` (auf Objekten im Mapping), `quelle` (Clips im Bereich „Quellen“).
+- `art`: `bild` oder `clip` (auf Objekten im Mapping), `quelle` (Clips im Bereich „Quellen“). Alle drei nehmen Videos, bewegte GIFs und Bilder (JPG, PNG, WebP, SVG). Bewegte WebP- und PNG-Dateien stehen still.
 - `id` ist die Kennung, mit der ein Objekt im Mapping auf sein Medium zeigt. Erlaubt sind bis zu 40 Buchstaben, Ziffern, `-` und `_`.
 - Zum Austauschen eines Bildes reicht es, die Datei in `medien/` zu ersetzen und den Namen zu behalten.
 - Fehlt die Datei, öffnet das Projekt trotzdem, und die App nennt, was fehlt.

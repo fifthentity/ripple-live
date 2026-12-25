@@ -403,6 +403,7 @@ fn open_project(app: &AppHandle, path: &Path) {
     }
 }
 
+mod lock;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod update;
@@ -533,12 +534,16 @@ fn was_crash() -> bool {
 }
 
 #[tauri::command]
-fn set_live(on: bool) {
+fn set_live(app: AppHandle, on: bool) {
     LIVE.store(on, Ordering::SeqCst);
+    lock::show_mark(&app);
 }
 
-/// Einziger Weg zum Beenden (⌘Q und roter Knopf): bei aktiver Live-Sperre erst nachfragen.
+/// Einziger Weg zum Beenden (⌘Q und roter Knopf): bei aktiver Live-Sperre erst nachfragen, gesperrt gar nicht.
 fn request_quit(app: &AppHandle) {
+    if lock::LOCKED.load(Ordering::SeqCst) {
+        return;
+    }
     if !LIVE.load(Ordering::SeqCst) {
         return finish_quit(app);
     }
@@ -571,10 +576,14 @@ fn finish_quit(app: &AppHandle) {
     });
 }
 
-/// Eigenes Menü: kein ⌘W (schloss das Bild mitten in der Show), ⌘Q läuft über request_quit.
+/// Eigenes Menü: kein ⌘W (schloss das Bild mitten in der Show), ⌘Q läuft über request_quit. Gesperrt ist es leer, dann gibt es auch keine Kurzbefehle.
 #[cfg(target_os = "macos")]
-fn build_menu(app: &AppHandle) -> tauri::Result<()> {
+fn build_menu(app: &AppHandle, locked: bool) -> tauri::Result<()> {
     use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+    if locked {
+        app.set_menu(MenuBuilder::new(app).item(&SubmenuBuilder::new(app, "Ripple Live").build()?).build()?)?;
+        return Ok(());
+    }
     let quit = MenuItemBuilder::with_id("quit", "Ripple Live beenden").accelerator("CmdOrCtrl+Q").build(app)?;
     let entry = |id: &str, name: &str, key: &str| MenuItemBuilder::with_id(id, name).accelerator(key).build(app);
     let file = SubmenuBuilder::new(app, "Ablage")
@@ -650,6 +659,14 @@ pub fn run() {
             was_crash,
             power,
             set_live,
+            lock::screens,
+            lock::set_locked,
+            lock::pulse,
+            lock::pointer,
+            lock::bio_info,
+            lock::bio_ask,
+            lock::bio_cancel,
+            lock::battery,
             update::app_version,
             update::update_check,
             update::update_install,
@@ -673,6 +690,14 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             selftest::selftest_mode,
             #[cfg(feature = "selftest")]
+            selftest::selftest_quit,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_lock,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_mouse,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_launchpad,
+            #[cfg(feature = "selftest")]
             selftest::selftest_marke
         ])
         .on_menu_event(|app, ev| {
@@ -689,8 +714,10 @@ pub fn run() {
                 CRASHED.store(m.exists(), Ordering::SeqCst);
                 let _ = fs::write(m, b"1");
             }
+            lock::started(app.handle(), CRASHED.load(Ordering::SeqCst));
+            lock::watch(app.handle().clone());
             #[cfg(target_os = "macos")]
-            build_menu(app.handle())?;
+            build_menu(app.handle(), false)?;
             // Windows und Linux übergeben die doppelgeklickte Datei als Argument, macOS meldet sie als Ereignis (siehe unten).
             if let Some(p) = std::env::args().nth(1) {
                 open_project(app.handle(), Path::new(&p));
@@ -761,7 +788,9 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let label = window.label().to_string();
-                if label.starts_with("ui-") {
+                if lock::LOCKED.load(Ordering::SeqCst) {
+                    api.prevent_close(); // gesperrt: Kein Fenster geht zu
+                } else if label.starts_with("ui-") {
                     // Interface erst ins Hauptfenster zurückholen, dann schließen (die Web-App erledigt das).
                     api.prevent_close();
                     let _ = window.app_handle().emit_to("main", "ui-close-req", label);
@@ -780,6 +809,11 @@ pub fn run() {
                     open_project(app, &p);
                 }
             }
+            if let RunEvent::ExitRequested { api, .. } = &ev {
+                if lock::LOCKED.load(Ordering::SeqCst) {
+                    api.prevent_exit();
+                }
+            }
             if let RunEvent::Exit = ev {
                 if update::RESTARTING.load(Ordering::SeqCst) {
                     return;
@@ -787,6 +821,7 @@ pub fn run() {
                 if let Some(m) = marker(app) {
                     let _ = fs::remove_file(m);
                 }
+                lock::ended(app);
             }
         });
 }

@@ -7,7 +7,14 @@
   if (!T || !T.core || !T.event) return;
   const inv = T.core.invoke, listen = T.event.listen;
   // crashed(): Wurde die App zuletzt nicht sauber beendet (oder die Seite im Betrieb neu geladen)? Dann stellt die Web-App alles wieder her.
-  window.RLT = { desktop: true, crashed: () => inv('was_crash'), power: () => inv('power') };
+  window.RLT = {
+    desktop: true, crashed: () => inv('was_crash'), power: () => inv('power'),
+    // Sperre: bildschirmfüllend, ohne Dock, Menü und Programmwechsel. Touch ID und Mac-Passwort fragt macOS selbst ab, hier kommt nur die Antwort an.
+    lock: on => inv('set_locked', { on: !!on }), puls: () => inv('pulse'), schirme: () => inv('screens'), akku: () => inv('battery'),
+    bioKann: () => inv('bio_info'), bioAus: () => inv('bio_cancel'), bio: (kind, reason) => inv('bio_ask', { kind, reason }).then(r => r === 'ja' || r),
+    // Mauszeiger: 0 normal, 1 über dem Bild unsichtbar, 2 überall unsichtbar
+    zeiger: mode => inv('pointer', { mode }),
+  };
   document.documentElement.classList.add('tauri');
 
   // ---------- 1) Web-MIDI-Ersatz ----------
@@ -285,17 +292,14 @@
     // Interface-Fenster / Schwebend → echtes zweites App-Fenster („Schwebend“ = bleibt im Vordergrund).
     const openOrig = window.openWin;
     if (typeof openOrig === 'function') {
-      let dropWin = null;
+      let letzt = null;
       window.openWin = async pipWanted => {
         // window.open muss direkt im Klick passieren (sonst Popup-Blocker) – „Schwebend“ wird danach gesetzt.
         const r = await openOrig(false);
         try { await inv('ui_window_mode', { onTop: !!pipWanted }); } catch (x) {}
-        // Dateien, die auf das Interface-Fenster gezogen werden, wie im Hauptfenster behandeln.
-        if (typeof pw !== 'undefined' && pw && pw !== dropWin) {
-          dropWin = pw;
+        if (typeof pw !== 'undefined' && pw && pw !== letzt) {
+          letzt = pw;
           pw.close = () => { inv('ui_destroy').catch(() => {}); }; // window.close() schließt das App-Fenster sonst nicht
-          pw.addEventListener('dragover', e => e.preventDefault());
-          pw.addEventListener('drop', e => { e.preventDefault(); const ev = new Event('drop'); ev.dataTransfer = e.dataTransfer; window.dispatchEvent(ev); });
         }
         return r;
       };

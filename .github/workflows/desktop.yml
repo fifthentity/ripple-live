@@ -39,11 +39,12 @@ jobs:
       - name: Selbsttest
         id: test
         run: |
-          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
+          # Gesperrt und die Seite hängt: hier nach 8 statt 30 Sekunden neu starten
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest" RIPPLE_GEDULD=8; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
           "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 &
           P=$!
           (sleep 12; screencapture -x "$RIPPLE_SELFTEST_DIR/bildschirm.png") &
-          for i in $(seq 1 480); do kill -0 $P 2>/dev/null || break; sleep 1
+          for i in $(seq 1 720); do kill -0 $P 2>/dev/null || break; sleep 1
             # Nach zwei Minuten noch kein einziger Schritt fertig: nicht weiter warten
             [ $i -eq 120 ] && [ ! -f "$RIPPLE_SELFTEST_DIR/report.json" ] && break; done
           if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
@@ -72,9 +73,14 @@ jobs:
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
+          i=0; for f in gif gif-objekt zerfall-lang evolve sperre nach-haenger; do
+            [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" n$i.png && i=$((i+1)); done
+          ffmpeg -v error -y -start_number 0 -i n%d.png -vf tile=3x2 -frames:v 1 -q:v 6 uebersicht2.jpg || true
+          echo BILD2_ANFANG; base64 -i uebersicht2.jpg | fold -w 1000; echo BILD2_ENDE
           grep -q '"fertig": true' report.json
           if grep -q 'FEHLER ' report.json; then echo "::error::Ein Schritt ist fehlgeschlagen"; exit 1; fi
           grep -q '"allesZurueck": true' report.json || { echo "::error::Nach dem Absturz kam nicht alles zurück"; exit 1; }
+          grep -q '"haengerZurueck": true' report.json || { echo "::error::Die hängende, gesperrte Seite kam nicht zurück"; exit 1; }
       # Echtes Update auf einem echten Mac: App in „Programme“, eigener Update-Server, Wegwerf-Schlüssel.
       - name: Update-Probe
         run: |
@@ -106,6 +112,22 @@ jobs:
           export RIPPLE_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/probe.key.pub")"; lauf update
           kill $W || true; codesign --verify --deep "$Z" && echo "Signatur der App in Ordnung"
           grep -q '"updateOk": true' "$RIPPLE_SELFTEST_DIR/update.json" || { echo "::error::Update-Probe fehlgeschlagen"; exit 1; }
+      # Stürzt während einer Show die ganze App ab, öffnet ein kleiner Helfer sie wieder. Wird sie ordentlich beendet, bleibt sie zu.
+      - name: Wiederstart-Probe
+        run: |
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest"; Z="/Applications/Ripple Live.app"; D="$RIPPLE_SELFTEST_DIR"
+          bereit() { for i in $(seq 1 45); do [ -f "$D/$1.json" ] && break; sleep 1; done; cat "$D/$1.json"; echo; }
+          da() { pgrep -f "$Z/Contents/MacOS/ripple-live" | head -1; }
+          RIPPLE_SELFTEST_MODE=helfer "$Z/Contents/MacOS/ripple-live" > "$D/helfer.log" 2>&1 &
+          P=$!; bereit helfer; kill -9 $P; N=""
+          for i in $(seq 1 25); do sleep 1; N=$(da); [ -n "$N" ] && break; done
+          [ -n "$N" ] || { echo "::error::Nach dem Absturz ging die App nicht wieder auf"; exit 1; }
+          echo "Wieder offen nach $i s (Prozess $N statt $P)"; sleep 2; kill -9 "$N"; sleep 1
+          RIPPLE_SELFTEST_MODE=helfer-ende "$Z/Contents/MacOS/ripple-live" > "$D/helfer-ende.log" 2>&1 &
+          P=$!; bereit helfer-ende; for i in $(seq 1 15); do kill -0 $P 2>/dev/null || break; sleep 1; done
+          kill -0 $P 2>/dev/null && { echo "::error::Die App hat sich nicht beendet"; exit 1; }
+          sleep 8; [ -z "$(da)" ] || { echo "::error::Nach dem Beenden ging die App von selbst wieder auf"; exit 1; }
+          echo "Ordentlich beendet: bleibt zu"
       - name: Urteil
         id: urteil
         if: always()
