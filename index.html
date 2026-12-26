@@ -2785,7 +2785,7 @@ function fgMal(T,Z,D){const[a,b,w]=Z,V=KS.V,o=ksMo(),ar=T.a,A=FGD[a],B=FGD[b],zo
  if(a&&b)return A.f>19||B.f>19?biMal(T,A,B,w,mi):fgLine(T,a,b,w,mi(A,B));const x=ksCam(V,D,e[40],e[45],e[17],2*e[5],ksG(e[72]));ksLine(T,V,x,{...o,dm:a?1-w:w});{const F=A||B,o={...mi(F),li:1.9*(a?1-w:w),ad:1};F.f>19?biOne(T,F,{...o,tz:kzT()*sst(0,.9,a?w:1-w)}):fgLine(T,a||b,a||b,0,o)}}
 // Werden die Figuren gerade gebraucht?
 const fgSoll=M=>{if(M){if(!XF.act){if(fgI(mode,e[81])||mode==10||KS.V.fm==mode&&(KS.V.fa||KS.V.fb))return 1}else for(const k of[0,1])if(xfHas(k)&&xfM(k)>8&&fgI(xfM(k),XF.E[k][81]))return 1}return KS.L.some(s=>fgOb(s.o))};
-function fgPre(){if(FG.st==3)return 1;if(!fgPrg())return 0;if(!FG.t)fgUp();for(const[a,b,x]of[[1,2,.5],[16,17,.5]])fgLine(ksTg('pre',64,64),a,b,x,{am:1,lw:1,zo:2,A:.4,B:.2});if(BI.st!=3){if(!biPrg()||!biDat())return BI.st==3?1:0;const q=FGD.find(F=>F&&F.f==24&&F.q[0]!=18&&!BIS[F.q[0]+'_'+(F.q[1]|0)]);if(q){biSatz(q.q[0],q.q[1]|0);return 0}for(const n of[22,27,26,29])bioLine(ksTg('pre',64,64),FGD[n],{am:1,lw:1,zo:2,A:.4,B:.2,hv:1})}gl.bindFramebuffer(gl.FRAMEBUFFER,null);return 1}
+function fgPre(){if(FG.st==3)return 1;if(!fgPrg())return 0;if(!FG.t)fgUp();for(const[a,b,x]of[[1,2,.5],[16,17,.5]])fgLine(ksTg('pre',64,64),a,b,x,{am:1,lw:1,zo:2,A:.4,B:.2});if(BI.st!=3){if(!biPrg()||!biDat())return BI.st==3?1:0;const q=BI.vz&&FGD.find(F=>F&&F.f==24&&F.q[0]!=18&&!BIS[F.q[0]+'_'+(F.q[1]|0)]);if(q){biSatz(q.q[0],q.q[1]|0);obQT=Math.min(obQT,performance.now()+120);return 0}if(!BI.vz)for(const n of[22,27,26,29])bioLine(ksTg('pre',64,64),FGD[n],{am:1,lw:1,zo:2,A:.4,B:.2,hv:1});if(!BI.vz){BI.vz=1;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return 0}}gl.bindFramebuffer(gl.FRAMEBUFFER,null);return 1}
 // VOR EINER MINUTE: Jede Sekunde wird gemerkt, wie der Look eingestellt ist. Ein Druck blendet dorthin zurück, ein zweiter wieder ins Jetzt.
 const B6={L:[],n:0,r:null,t:0},b6Cap=()=>({t:performance.now(),...xfCap(),sch:[OB.on?1:0,OB.so?1:0,editM?1:0],sf:surf.map(q=>[q.id,q.en,q.fd]),lj:JSON.stringify(lfoGet())});
 function b6Tick(t){if(t-B6.n<1000||STR.on||B6.t&&t-B6.t<B6.T)return;B6.n=t;B6.L.push(b6Cap());if(B6.L.length>100)B6.L.shift()}
@@ -5906,7 +5906,7 @@ async function pkSich(){const n='Ripple Live Bericht '+new Date().toISOString().
 // und die App stößt den Takt des Bildschirms neu an.
 const BTK={ra:performance.now(),fe:performance.now(),eig:0,q:0,k:0,t0:0,l:0,w:0};
 const btSoll=()=>!LV.bye&&LV.ready&&(window.RLT||!document.hidden);
-function btLauf(){BTK.l=0;const n=performance.now();if(!btSoll()||n-Math.max(LV.frT,BTK.fe)<14)return btTick();BTK.eig=1;try{frame(n)}finally{BTK.eig=0}btTick()}
+function btLauf(){BTK.l=0;const n=performance.now();if(!btSoll()||n-Math.max(LV.frT,BTK.fe)<Math.max(14,Math.min(30,.9*GT.k*GT.p)))return btTick();BTK.eig=1;try{frame(n)}finally{BTK.eig=0}btTick()}
 function btTick(){if(BTK.l)return;const n=performance.now();if(btSoll()&&n-Math.max(LV.frT,BTK.fe)>(BTK.eg?12:350)){BTK.eg=1;BTK.l=setTimeout(btLauf,1)}else if(BTK.eg&&n-BTK.ra<Math.max(120,PK.lc*3))BTK.eg=0;else if(BTK.eg)BTK.l=setTimeout(btLauf,8)}
 setInterval(btTick,100);
 // Jede Sekunde aus dem Wächter
