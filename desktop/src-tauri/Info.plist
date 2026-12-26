@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Ripple Live nutzt die Kamera als Live-Bildquelle in den Visuals (z. B. Sony ZV-1 über Imaging Edge Webcam) und zum Scannen des iPad-Kopplungscodes.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Ripple Live nutzt den Audio-Eingang (dein Interface) für die Audio-Reaktion der Visuals und für Aufnahmen.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Ripple Live verbindet sich im lokalen Netzwerk direkt mit dem iPad-Controller.</string>
+</dict>
+</plist>
