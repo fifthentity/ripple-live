@@ -96,7 +96,29 @@ pub fn selftest_marke(app: AppHandle) -> bool {
 /// ⌘Q, „Beenden“ im Menü und im Dock.
 #[tauri::command]
 pub fn selftest_quit(app: AppHandle) {
-    super::request_quit(&app);
+    super::ende::request_quit(&app);
+}
+
+/// „Beenden“ im Dock: macOS ruft dabei nur `terminate:` auf. Die App muss danach noch da sein.
+#[tauri::command(async)]
+pub fn selftest_terminate(app: AppHandle) -> bool {
+    #[cfg(target_os = "macos")]
+    let _ = app.run_on_main_thread(mac::terminate);
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+    cfg!(target_os = "macos")
+}
+
+/// Zweiten Bildschirm dieser Größe einstecken (0 = abziehen). macOS bildet ihn nach; wo das nicht geht, kommt `false`.
+#[tauri::command(async)]
+pub fn selftest_beamer(app: AppHandle, b: u32, h: u32) -> bool {
+    #[cfg(target_os = "macos")]
+    return super::lock::on_main(&app, move || mac::beamer(b, h)).unwrap_or(false);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (app, b, h);
+        false
+    }
 }
 
 /// Was macOS selbst über die Sperre sagt: Dock, Menü und Programmwechsel, Fenster, Mauszeiger.
@@ -107,7 +129,7 @@ pub async fn selftest_lock(app: AppHandle) -> serde_json::Value {
         .iter()
         .map(|(l, w)| {
             let (z, p) = (w.outer_size().unwrap_or_default(), w.outer_position().unwrap_or_default());
-            serde_json::json!({ "name": l, "groesse": [z.width, z.height], "lage": [p.x, p.y], "vollbild": w.is_fullscreen().unwrap_or(false), "vorne": w.is_focused().unwrap_or(false) })
+            serde_json::json!({ "name": l, "groesse": [z.width, z.height], "lage": [p.x, p.y], "vollbild": l == "main" && super::schirm::voll() || w.is_fullscreen().unwrap_or(false), "vorne": w.is_focused().unwrap_or(false) })
         })
         .collect();
     let screen = app.get_webview_window("main").and_then(|w| w.current_monitor().ok().flatten()).map(|m| [m.size().width, m.size().height]);
@@ -186,8 +208,75 @@ mod mac {
     use objc2::{
         class,
         encode::{Encode, Encoding},
-        msg_send,
+        exception, msg_send,
+        runtime::{AnyClass, AnyObject},
     };
+    use std::{
+        panic::AssertUnwindSafe,
+        sync::atomic::{AtomicPtr, Ordering},
+    };
+
+    pub fn terminate() {
+        unsafe {
+            let a: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+            let _: () = msg_send![a, terminate: std::ptr::null_mut::<AnyObject>()];
+        }
+    }
+
+    #[repr(C)]
+    struct Mass {
+        b: f64,
+        h: f64,
+    }
+    unsafe impl Encode for Mass {
+        const ENCODING: Encoding = Encoding::Struct("CGSize", &[f64::ENCODING, f64::ENCODING]);
+    }
+
+    /// Nachgebildeter Bildschirm über CGVirtualDisplay (kein öffentlicher Teil von macOS, darum nur im Selbsttest).
+    pub fn beamer(b: u32, h: u32) -> bool {
+        static DA: AtomicPtr<AnyObject> = AtomicPtr::new(std::ptr::null_mut());
+        exception::catch(AssertUnwindSafe(|| unsafe {
+            let alt = DA.swap(std::ptr::null_mut(), Ordering::SeqCst);
+            if !alt.is_null() {
+                let _: () = msg_send![alt, release];
+            }
+            let kl = |n| AnyClass::get(n);
+            let (Some(d), Some(v), Some(s), Some(m)) = (kl(c"CGVirtualDisplayDescriptor"), kl(c"CGVirtualDisplay"), kl(c"CGVirtualDisplaySettings"), kl(c"CGVirtualDisplayMode")) else { return false };
+            if b == 0 {
+                return true;
+            }
+            let neu = |k: &AnyClass| -> *mut AnyObject {
+                let o: *mut AnyObject = msg_send![k, alloc];
+                msg_send![o, init]
+            };
+            let d = neu(d);
+            let name: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: c"Testbeamer".as_ptr()];
+            let _: () = msg_send![d, setName: name];
+            let q = libc::dlsym(libc::RTLD_DEFAULT, c"_dispatch_main_q".as_ptr()) as *mut AnyObject;
+            let _: () = msg_send![d, setQueue: q];
+            let _: () = msg_send![d, setMaxPixelsWide: 1920u32];
+            let _: () = msg_send![d, setMaxPixelsHigh: 1080u32];
+            let _: () = msg_send![d, setSizeInMillimeters: Mass { b: 600.0, h: 338.0 }];
+            let _: () = msg_send![d, setProductID: 0x5252u32];
+            let _: () = msg_send![d, setVendorID: 0x4c49u32];
+            let _: () = msg_send![d, setSerialNum: 1u32];
+            let o: *mut AnyObject = msg_send![v, alloc];
+            let o: *mut AnyObject = msg_send![o, initWithDescriptor: d];
+            if o.is_null() {
+                return false;
+            }
+            let e: *mut AnyObject = msg_send![m, alloc];
+            let e: *mut AnyObject = msg_send![e, initWithWidth: b as usize, height: h as usize, refreshRate: 60.0f64];
+            let l: *mut AnyObject = msg_send![class!(NSArray), arrayWithObject: e];
+            let s = neu(s);
+            let _: () = msg_send![s, setHiDPI: 0u32];
+            let _: () = msg_send![s, setModes: l];
+            let ok: bool = msg_send![o, applySettings: s];
+            DA.store(o, Ordering::SeqCst);
+            ok
+        }))
+        .unwrap_or(false)
+    }
 
     #[repr(C)]
     #[derive(Clone, Copy)]

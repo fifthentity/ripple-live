@@ -12,8 +12,10 @@ use std::{
     thread,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use tauri::{AppHandle, Manager, WebviewWindow};
-use tauri_plugin_window_state::{AppHandleExt, StateFlags};
+use tauri::{AppHandle, Manager};
+use tauri_plugin_window_state::AppHandleExt;
+
+use crate::{lage_merken, protokoll::notiz, schirm};
 
 /// Gesperrt: Beenden, Fenster schließen, Dock, Menü und Programmwechsel sind aus.
 pub static LOCKED: AtomicBool = AtomicBool::new(false);
@@ -44,18 +46,7 @@ pub struct Screens {
 #[tauri::command]
 pub async fn screens(app: AppHandle) -> Screens {
     let Some(w) = app.get_webview_window("main") else { return Screens::default() };
-    Screens { anzahl: w.available_monitors().map_or(1, |m| m.len()), vollbild: w.is_fullscreen().unwrap_or(false) }
-}
-
-/// Bild und Interface-Fenster auf demselben Bildschirm, obwohl noch einer da ist? Dann zieht das Interface dorthin um.
-fn beside_main(app: &AppHandle, ui: &WebviewWindow) {
-    let Some(m) = app.get_webview_window("main") else { return };
-    let (Ok(Some(a)), Ok(Some(b)), Ok(all)) = (m.current_monitor(), ui.current_monitor(), m.available_monitors()) else { return };
-    if a.position() == b.position() {
-        if let Some(z) = all.iter().find(|x| x.position() != a.position()) {
-            let _ = ui.set_position(*z.position());
-        }
-    }
+    Screens { anzahl: w.available_monitors().map_or(1, |m| m.len()), vollbild: schirm::voll() || w.is_fullscreen().unwrap_or(false) }
 }
 
 #[tauri::command]
@@ -66,6 +57,9 @@ pub async fn set_locked(app: AppHandle, on: bool) {
     if !on && !was {
         return;
     }
+    if on != was {
+        notiz(if on { "Gesperrt" } else { "Entsperrt" });
+    }
     show_mark(&app);
     let mut ws: Vec<_> = app.webview_windows().into_iter().collect();
     ws.sort_by_key(|(l, _)| l != "main"); // erst das Bild, dann das Interface: Es liegt oben und bekommt die Tasten
@@ -73,15 +67,14 @@ pub async fn set_locked(app: AppHandle, on: bool) {
         // Nach einem Absturz kommen die Fenster genau hier wieder.
         let a = app.clone();
         if !was {
-            on_main(&app, move || a.save_window_state(StateFlags::all()).is_ok());
+            on_main(&app, move || a.save_window_state(lage_merken()).is_ok());
         }
         #[cfg(target_os = "macos")]
         on_main(&app, mac::remember);
+        schirm::trennen(&app);
         for (l, w) in &ws {
-            if l != "main" {
-                beside_main(&app, w);
-            }
-            let known = COVERED.lock().unwrap().contains(l);
+            // Füllt das Bild seinen Bildschirm schon, bleibt es nach dem Entsperren so
+            let known = COVERED.lock().unwrap().contains(l) || l == "main" && schirm::voll();
             if !known && !w.is_fullscreen().unwrap_or(false) && w.set_simple_fullscreen(true).is_ok() {
                 COVERED.lock().unwrap().push(l.clone());
             }
@@ -109,6 +102,11 @@ pub async fn set_locked(app: AppHandle, on: bool) {
     }
 }
 
+/// Die Seite lädt gerade neu: Bis zum ersten Lebenszeichen wird nicht gezählt.
+pub fn ruhe() {
+    *PULSE.lock().unwrap() = LOCKED.load(Ordering::SeqCst).then(Instant::now);
+}
+
 /// Lebenszeichen der Web-App.
 #[tauri::command]
 pub fn pulse() {
@@ -131,15 +129,16 @@ pub fn watch(app: AppHandle) {
     let a = app.clone();
     thread::spawn(move || loop {
         thread::sleep(Duration::from_secs(2));
-        if !LOCKED.load(Ordering::SeqCst) {
-            continue;
-        }
+        let zu = LOCKED.load(Ordering::SeqCst);
         #[cfg(target_os = "macos")]
-        on_main(&a, || LOCKED.load(Ordering::SeqCst).then(|| mac::kiosk(true)));
+        if zu {
+            on_main(&a, || LOCKED.load(Ordering::SeqCst).then(|| mac::kiosk(true)));
+        }
         let still = PULSE.lock().unwrap().is_some_and(|t| t.elapsed() > patience());
-        if still {
-            *PULSE.lock().unwrap() = Some(Instant::now());
-            eprintln!("Gesperrt und kein Lebenszeichen: Web-App wird neu gestartet");
+        // Hängt nicht der Web-Teil, sondern die ganze App (Dialog, macOS beschäftigt), hilft ein Neustart des Web-Teils nicht
+        if still && on_main(&a, || ()).is_some() {
+            *PULSE.lock().unwrap() = zu.then(Instant::now);
+            notiz("Kein Lebenszeichen vom Web-Teil: Er wird neu gestartet");
             restart_web(&a);
         }
     });

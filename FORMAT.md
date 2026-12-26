@@ -51,7 +51,7 @@ Pflicht sind nur `format`, `version` und `szenen`. Was fehlt, startet mit den We
 `legacy` · `welle` · `tiefe` · `wolken` · `schwarm` · `prisma` · `retro` · `klang` · `encephalon`
 
 Was nicht in der Liste steht, taucht in der App nicht auf. Szenen mit einem solchen Modus bleiben erhalten und sind abgedunkelt.
-Fehlt das Feld, sind alle Modi an. Projekte von vor 0.62 kennen `encephalon` noch nicht: Steht `klang` in der Liste, kommt er von selbst dazu.
+Fehlt das Feld, sind alle Modi an. Bei Projekten von vor 0.65 bleiben `legacy`, `klang` und `encephalon` immer sichtbar, auch wenn sie nicht in der Liste stehen.
 
 ### Eine Szene
 
@@ -83,6 +83,8 @@ Fehlen die anderen, sieht eine Szene genauso aus wie vorher.
 Neu seit Version 0.62 sind `Zeit` (0,5 = normal, 0 = 64-mal langsamer, 1 = 4-mal schneller), `Figur` (0 = klassische Skulptur, dann in Schritten von 1/31 die Formen Schleier, Globus, Turm, Reif, Blüte, Horn, Tropfen, Band, Tunnel, Zellen, Glocke, Nerv, Schwinge, Auge und Argus; im Encephalon die Köpfe) und `Dichte` (0,5 = normal). Fehlen sie, bleibt alles wie vorher.
 
 Seit Version 0.63 geht `Figur` weiter: in der Klangskulptur DNA (16/31) und Neuron (17/31), im Encephalon Gehirn, Im Kopf, Hälften, Neuronen, Bahnen, Pyramidal, Purkinje und Sternzelle (6/31 bis 13/31). Im Mapping sind die Objektarten 43 bis 62 dazugekommen: Gehirn, Neuron, DNA, Magnetfeld, Orbital, Schwarzes Loch, Galaxie, Polarlicht, Entladung, Blasenkammer, Attraktor, Klangfigur, Wellen, Amplitude, Spektrallinien, Laserfächer, Beugung, Faden, Raumzeit und Moiré. Die bisherigen Nummern gelten unverändert.
+
+Seit Version 0.65 kommen in der Klangskulptur zwölf Formen dazu: Schwarzes Loch, Schwerewellen, Galaxie, Sonne, Polarlicht, Magnetfeld, Orbital, Attraktor, Blasenkammer, Entladung, Synapsen und Radiolarie (18/31 bis 29/31), im Encephalon Synapsen (14/31). Die Gruppen in der Oberfläche (Klang, Kosmos, Teilchen, Leben, Wesen) stehen nicht in der Datei, die Nummern der Formen bleiben gleich.
 
 Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regler `Zerfall` wirkt nur noch, wenn `kontrolle.au` nicht `0` ist. In `belegung` und `farben` steht `xb` für Gamepads: `n0` bis `n16` Tasten, `c0` und `c1` Abzüge, `j0` und `j1` Sticks.
 

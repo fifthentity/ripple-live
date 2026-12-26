@@ -25,8 +25,6 @@ use tauri::{
     AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
 
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
-
 // ---------- MIDI ----------
 
 #[derive(Serialize, Clone, PartialEq, Default)]
@@ -403,8 +401,11 @@ fn open_project(app: &AppHandle, path: &Path) {
     }
 }
 
+mod ende;
 mod lock;
 mod pad;
+mod protokoll;
+mod schirm;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod update;
@@ -436,7 +437,6 @@ fn ui_destroy(app: AppHandle) {
 
 /// Live-Sperre der Web-App an? Dann fragt Beenden nach.
 static LIVE: AtomicBool = AtomicBool::new(false);
-static ASKING: AtomicBool = AtomicBool::new(false);
 /// Beim letzten Mal abgestürzt (Merker-Datei war noch da)?
 static CRASHED: AtomicBool = AtomicBool::new(false);
 static LOADS: AtomicU32 = AtomicU32::new(0);
@@ -531,6 +531,7 @@ mod mac {
 /// true nach einem Absturz – oder wenn die Seite im laufenden Betrieb neu geladen wurde.
 #[tauri::command]
 fn was_crash() -> bool {
+    lock::ruhe();
     LOADS.fetch_add(1, Ordering::SeqCst) > 0 || CRASHED.load(Ordering::SeqCst)
 }
 
@@ -540,44 +541,7 @@ fn set_live(app: AppHandle, on: bool) {
     lock::show_mark(&app);
 }
 
-/// Einziger Weg zum Beenden (⌘Q und roter Knopf): bei aktiver Live-Sperre erst nachfragen, gesperrt gar nicht.
-fn request_quit(app: &AppHandle) {
-    if lock::LOCKED.load(Ordering::SeqCst) {
-        return;
-    }
-    if !LIVE.load(Ordering::SeqCst) {
-        return finish_quit(app);
-    }
-    if ASKING.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    let a = app.clone();
-    app.dialog()
-        .message("Die Live-Sperre ist an. Ripple Live wirklich beenden?")
-        .title("Ripple Live")
-        .buttons(MessageDialogButtons::OkCancelCustom("Beenden".into(), "Weiterspielen".into()))
-        .show(move |yes| {
-            ASKING.store(false, Ordering::SeqCst);
-            if yes {
-                finish_quit(&a);
-            }
-        });
-}
-
-fn finish_quit(app: &AppHandle) {
-    if !RECORDING.swap(false, Ordering::SeqCst) {
-        return app.exit(0);
-    }
-    // Erst die Aufnahme sauber beenden (die Web-App ruft danach app_quit), spätestens nach 6 s schließen.
-    let _ = app.emit_to("main", "app-close-req", ());
-    let app = app.clone();
-    thread::spawn(move || {
-        thread::sleep(Duration::from_secs(6));
-        app.exit(0);
-    });
-}
-
-/// Eigenes Menü: kein ⌘W (schloss das Bild mitten in der Show), ⌘Q läuft über request_quit. Gesperrt ist es leer, dann gibt es auch keine Kurzbefehle.
+/// Eigenes Menü: kein ⌘W, kein ⌘H und kein ⌘M (sie nahmen das Bild mitten in der Show weg), ⌘Q fragt immer nach. Gesperrt ist es leer, dann gibt es auch keine Kurzbefehle.
 #[cfg(target_os = "macos")]
 fn build_menu(app: &AppHandle, locked: bool) -> tauri::Result<()> {
     use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
@@ -594,17 +558,22 @@ fn build_menu(app: &AppHandle, locked: bool) -> tauri::Result<()> {
         .item(&entry("save", "Sichern", "CmdOrCtrl+S")?)
         .item(&entry("as", "Sichern unter …", "CmdOrCtrl+Shift+S")?)
         .build()?;
-    let main = SubmenuBuilder::new(app, "Ripple Live").about(None).separator().hide().hide_others().separator().item(&quit).build()?;
+    let main = SubmenuBuilder::new(app, "Ripple Live").about(None).separator().item(&quit).build()?;
     let edit = SubmenuBuilder::new(app, "Bearbeiten").undo().redo().separator().cut().copy().paste().select_all().build()?;
-    let window = SubmenuBuilder::new(app, "Fenster").minimize().fullscreen().build()?;
+    let window = SubmenuBuilder::new(app, "Fenster")
+        .item(&MenuItemBuilder::with_id("wechsel", "Bild ↔ Kontrollfenster (Tab)").build(app)?)
+        .item(&entry("voll", "Bild füllt den Bildschirm", "Ctrl+Cmd+F")?)
+        .separator()
+        .item(&entry("holen", "Bild zurückholen", "CmdOrCtrl+Shift+B")?)
+        .build()?;
     app.set_menu(MenuBuilder::new(app).items(&[&main, &file, &edit, &window]).build()?)?;
     Ok(())
 }
 
-/// Beendet die App, nachdem die Web-App eine laufende Aufnahme sauber abgeschlossen hat.
-#[tauri::command]
-fn app_quit(app: AppHandle) {
-    app.exit(0);
+/// Größe und Ort der Fenster merken, aber nie das Vollbild: Das setzt die App selbst, und zwar auf den richtigen Bildschirm.
+pub fn lage_merken() -> tauri_plugin_window_state::StateFlags {
+    use tauri_plugin_window_state::StateFlags as F;
+    F::SIZE | F::POSITION | F::MAXIMIZED | F::VISIBLE
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -626,13 +595,15 @@ pub fn run() {
     let builder = builder.on_web_content_process_terminate(|w| {
         if w.label() == "main" {
             RECORDING.store(false, Ordering::SeqCst);
+            protokoll::notiz("Web-Teil ist abgestürzt: wird neu geladen");
+            lock::ruhe();
             ui_destroy(w.app_handle().clone());
             let _ = w.reload();
         }
     });
     builder
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(lage_merken()).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(update::Found::default())
         .manage(MidiState {
@@ -655,7 +626,19 @@ pub fn run() {
             opened,
             ui_window_mode,
             ui_destroy,
-            app_quit,
+            ende::app_quit,
+            ende::ende_gesehen,
+            ende::ende_nein,
+            ende::ende_ja,
+            schirm::lage,
+            schirm::bild_auf,
+            schirm::bild_anstoss,
+            schirm::zurueckholen,
+            schirm::vorn,
+            schirm::wechseln,
+            protokoll::protokoll,
+            protokoll::protokoll_lesen,
+            protokoll::protokoll_zeigen,
             disk_free,
             was_crash,
             power,
@@ -694,6 +677,10 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             selftest::selftest_quit,
             #[cfg(feature = "selftest")]
+            selftest::selftest_terminate,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_beamer,
+            #[cfg(feature = "selftest")]
             selftest::selftest_lock,
             #[cfg(feature = "selftest")]
             selftest::selftest_mouse,
@@ -706,8 +693,8 @@ pub fn run() {
         ])
         .on_menu_event(|app, ev| {
             match ev.id().as_ref() {
-                "quit" => request_quit(app),
-                id @ ("new" | "open" | "save" | "as") => {
+                "quit" => ende::request_quit(app),
+                id @ ("new" | "open" | "save" | "as" | "wechsel" | "voll" | "holen") => {
                     let _ = app.emit_to("main", "menu", id);
                 }
                 _ => {}
@@ -718,6 +705,7 @@ pub fn run() {
                 CRASHED.store(m.exists(), Ordering::SeqCst);
                 let _ = fs::write(m, b"1");
             }
+            protokoll::start(app.handle(), CRASHED.load(Ordering::SeqCst));
             lock::started(app.handle(), CRASHED.load(Ordering::SeqCst));
             lock::watch(app.handle().clone());
             #[cfg(target_os = "macos")]
@@ -768,6 +756,25 @@ pub fn run() {
             mac::keep_drawing(&main);
             #[cfg(not(target_os = "macos"))]
             let _ = main;
+            schirm::watch(app.handle().clone());
+            // Auch „Beenden“ im Dock läuft über die Warnung; der grüne Knopf legt keinen eigenen Schreibtisch mehr an
+            #[cfg(target_os = "macos")]
+            {
+                let h = app.handle().clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(600));
+                    let a = h.clone();
+                    let ok = lock::on_main(&h, move || {
+                        if let Some(w) = a.get_webview_window("main") {
+                            schirm::mac::ueberall(&w, false);
+                        }
+                        ende::mac::schutz(&a)
+                    });
+                    if ok != Some(true) {
+                        protokoll::notiz("Beenden im Dock lässt sich auf diesem System nicht abfangen");
+                    }
+                });
+            }
 
             // MIDI darf nie dauerhaft ausfallen: endet die Überwachung (Fehler im Treiber), startet sie neu.
             thread::spawn(move || loop {
@@ -802,7 +809,7 @@ pub fn run() {
                     let _ = window.app_handle().emit_to("main", "ui-close-req", label);
                 } else if label == "main" {
                     api.prevent_close();
-                    request_quit(window.app_handle());
+                    ende::request_quit(window.app_handle());
                 }
             }
         })

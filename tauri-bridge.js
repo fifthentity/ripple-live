@@ -14,6 +14,14 @@
     bioKann: () => inv('bio_info'), bioAus: () => inv('bio_cancel'), bio: (kind, reason) => inv('bio_ask', { kind, reason }).then(r => r === 'ja' || r),
     // Mauszeiger: 0 normal, 1 über dem Bild unsichtbar, 2 überall unsichtbar
     zeiger: mode => inv('pointer', { mode }),
+    // Ausgabe: Wo liegen Bild und Kontrollfenster? Änderungen kommen von selbst (Beamer weg, wieder da, andere Auflösung).
+    lage: cb => Promise.resolve(listen('lage', e => cb(e.payload))).then(() => inv('lage')).then(cb).catch(() => {}),
+    bildAuf: (schirm, voll) => inv('bild_auf', { schirm: schirm == null ? null : schirm, voll }), zurueck: () => inv('zurueckholen'),
+    anstoss: stark => inv('bild_anstoss', { stark: !!stark }), vorn: was => inv('vorn', { was }), wechseln: () => inv('wechseln'),
+    // Protokoll in einer Datei auf diesem Rechner
+    protokoll: zeilen => inv('protokoll', { zeilen }), protokollLesen: kb => inv('protokoll_lesen', { kb }), protokollZeigen: () => inv('protokoll_zeigen'),
+    // Beenden: gesehen = die Warnung steht, nein = weiterspielen, ja = lange genug gehalten
+    endeGesehen: () => inv('ende_gesehen'), endeNein: () => inv('ende_nein'), endeJa: () => inv('ende_ja'),
     // Gamepad: macOS liest mit, egal welches Fenster vorn ist. Auf anderen Systemen kommt null, dann fragt die Web-App den Browser.
     gamepad: cb => Promise.resolve(listen('gamepad', e => cb(e.payload))).then(() => inv('gamepad')).then(p => p && cb(p)).catch(() => {}),
   };
@@ -278,12 +286,13 @@
     // iPad-Kopplung: der QR-Code muss auf die Online-Version zeigen, nicht auf die App-interne Adresse.
     window.rcBase = () => 'https://fifthentity.github.io/ripple-live/';
 
-    // Vollbild über das App-Fenster (Doppelklick, Button, Esc beendet).
-    const win = T.window && T.window.getCurrentWindow ? T.window.getCurrentWindow() : null;
-    if (win) {
-      window.toggleFS = async () => { try { const on = await win.isFullscreen(); if (on && LV.lock) return lockMsg(); await win.setFullscreen(!on); } catch (er) { say('Vollbild: ' + er); } };
-      addEventListener('keydown', async e => { if (e.key === 'Escape') { try { if (!LV.lock && await win.isFullscreen()) win.setFullscreen(false); } catch (x) {} } });
-    }
+    // Bildschirm füllen (F, Doppelklick, Knopf). Esc gibt ihn wieder frei, aber nie im Live-Modus.
+    window.toggleFS = async () => { try { if (agVoll() && LV.lock) return lockMsg(); await agAuf(null, !agVoll()); } catch (er) { say('Bildschirm füllen: ' + er); } };
+    addEventListener('keydown', e => { try { if (e.key === 'Escape' && !e.defaultPrevented && !LV.lock && agVoll() && !document.querySelector('.dlg,.ende')) agAuf(null, 0); } catch (x) {} });
+    listen('menu', e => { try { if (e.payload === 'wechsel') agTab(); else if (e.payload === 'voll') toggleFS(); else if (e.payload === 'holen') agHol(); } catch (x) {} });
+    listen('quit-ask', () => { try { enFrage(); } catch (x) {} });
+    // Reste von vor einem Neustart des Web-Teils: Dieses Kontrollfenster gehört zu keiner Seite mehr
+    inv('ui_destroy').catch(() => {});
 
     // Fenster wird während einer Aufnahme geschlossen: erst sauber beenden, dann die App verlassen.
     listen('app-close-req', async () => {
@@ -306,6 +315,8 @@
         return r;
       };
       listen('ui-close-req', () => {
+        // Das Bild liegt auf dem Beamer: Ohne Kontrollfenster erschiene die Oberfläche dort. Also bleibt es offen.
+        try { if (LV.live || (AG.L && AG.L.voll && AG.L.schirme.length > 1 && AG.L.bild !== AG.L.ui)) { msg('Das Kontrollfenster bleibt offen, solange das Bild auf dem Beamer liegt'); return; } } catch (x) {}
         try { if (typeof pw !== 'undefined' && pw) pw.dispatchEvent(new Event('pagehide')); } catch (x) {}
         inv('ui_destroy').catch(() => {});
       });

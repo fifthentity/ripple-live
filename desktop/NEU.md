@@ -1,14 +1,16 @@
-Die Form gehorcht dir: Kaputt, Reparieren und Energiewellen von Hand, am MIDI-Controller oder wie ein Spiel mit dem Xbox-Controller
+Ausfallsicher auf der Bühne, zwölf neue Klangskulpturen aus Kosmos, Teilchen und Leben, und eine aufgeräumte Oberfläche
 
-- Nichts zerfällt mehr von selbst. Ab Werk bleibt die Form ganz, bis du es anders willst
-- Kaputt und Reparieren: ein Schritt je Druck, gehalten läuft es weiter. Der Zustand bleibt genau dort stehen, wo du loslässt. „Ganz“ setzt alles auf einmal zusammen. Pfeiltasten hoch, runter und links
-- Energiewelle: eine Front aus Licht läuft durch die Form, rundum oder aus jeder Richtung. Pfeiltaste rechts, die Richtung stellst du am kleinen Rad ein. Die Welle kann nur leuchten, die Form zerlegen, sie heilen oder abwechselnd beides
-- Automatik auf Wunsch: Welle jeden Takt, alle vier Takte oder bei Drops. Zerfall bei Drops oder im Takt wie bisher
-- Neu: Xbox-Controller. Stick links dreht die Form, Stick rechts schickt Wellen in jede Richtung, gehalten auf jeden Schlag. RT zerlegt und LT repariert, so schnell wie du drückst. A Welle, B Spannung und Drop, X Glitch, Y Blitz, LB und RB wechseln die Form, das Steuerkreuz nudgt und wechselt Szenen. In Prisma Legacy malt der linke Stick Wellen
-- Der Controller wirkt auch, wenn ein anderes Fenster vorn ist, und lässt sich im MIDI-Setup an der Zeichnung umbelegen
-- Launchpad: eine Reihe für acht Stufen Kaputt, darunter acht Richtungen für die Welle. Die Welle läuft als Licht über die Pads
-- APC40: Nudge − und + reparieren und zerlegen, die Clip-Stop-Tasten schicken Wellen aus acht Richtungen
-- Launch Control XL: Schieber 5 ist Kaputt, die rechte Hälfte der unteren Reihe steuert die Form. Am kleinen Launch Control liegen dort die vier Pfeile
-- Was vorher auf diesen Tasten lag, liegt jetzt auf Umschalt. Eigene Belegungen bleiben, wie sie sind
-- Behoben: Glitch war kaum zu sehen und stand bei Stasis und Zeitlupe still. Er läuft jetzt immer in echter Zeit
-- Behoben: Wurde ein Controller bei gedrückter Taste abgezogen, blieb der Effekt hängen
+- Beenden nur mit Ansage: eine große rote Warnung, egal ob über ⌘Q, den roten Knopf oder das Dock. „Weiterspielen“ ist vorgewählt, Beenden musst du zwei bis drei Sekunden halten. ⌘H und ⌘M nehmen das Bild nicht mehr weg
+- Fällt der Beamer aus, läuft das Bild weiter und legt sich von selbst wieder darauf, sobald er zurück ist, auch mit anderer Auflösung
+- Fehlt nur der Bildtakt des Bildschirms, treibt eine eigene Uhr das Bild weiter
+- „Bild holen“ in der Live-Ansicht (⇧⌘B) legt das Bild neu auf seinen Bildschirm. Ein zweiter Druck startet nur den Bildteil neu, dein Stand bleibt
+- Die Vorschau im Kontrollfenster repariert sich nach einem Fehler selbst, statt bis zum Neustart schwarz zu bleiben
+- Neu im Setup: Karte „Ausgabe“. Bildschirm antippen, und das Bild füllt ihn. Das Kontrollfenster kommt auf den anderen
+- Nur am Laptop: Tab wechselt sofort zwischen Bild und Kontrollfenster
+- Protokoll: Die App schreibt mit, was passiert (Bildrate, Aussetzer, Bildschirme, Griffe). „Fehler merken“ setzt eine Marke, „Bericht sichern …“ schreibt alles in eine Datei. Nichts wird verschickt, Namen von Projekten und Dateien stehen nicht darin
+- Neue Klangskulpturen. Kosmos: Schwarzes Loch, Schwerewellen, Galaxie, Sonne, Polarlicht, Magnetfeld. Teilchen: Orbital, Attraktor, Blasenkammer, Entladung. Leben: Synapsen, Radiolarie
+- Synapsen: Nervenzellen wachsen aufeinander zu, schließen Verbindungen, und Signale springen über den Spalt. Auch im Encephalon
+- DNA und Gehirn zerfallen weicher und langsamer. Zeitlupe bremst jetzt auch den Zerfall
+- Behoben: In Zeitlupe froren die Mapping-Effekte ein. Sie laufen jetzt langsam weiter
+- Formen liegen in Gruppen statt in einer langen Reihe. Die Vorschau in der Live-Ansicht ist gut doppelt so groß, und alles passt ohne Rollen
+- Encephalon und alle anderen Modi sind wieder da. Prisma Legacy, Klangskulptur und Encephalon stehen immer vorn. Ist ein Modus ausgeblendet, zeigt ein „+“ mit Zahl, dass er fehlt, und holt ihn zurück
