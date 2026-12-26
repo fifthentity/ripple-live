@@ -2700,7 +2700,7 @@ const FGD=[null,
 {n:'Orbital',f:24,q:[8,2,1,0],l:1.05,df:.2,c:[.12,.25]},{n:'Attraktor',f:24,q:[1,0,1,0],l:1,df:.25,c:[.08,.3]},{n:'Blasenkammer',f:24,q:[3,0,1,0],h:1,l:1.1,c:[.03,.25]},{n:'Entladung',f:24,q:[4,0,1,0],h:1,l:1.05,c:[.03,.25]},
 {n:'Synapsen',f:24,q:[10,0,1,0],h:4,s:1.16,l:1.2,l2:.8,df:.22,c:[.5,.3]},{n:'Radiolarie',f:24,q:[12,0,1,0],l:.9,l2:.75,df:.15,c:[.14,.25]},
 // Insekten, Quallen und der frei geführte Lichtpunkt
-{n:'Facettenauge',f:24,q:[13,0,1,0],h:4,s:1.1,l:1,l2:.8,df:.1,c:[.5,.3]},{n:'Mantis',f:24,q:[13,1,1,0],h:4,s:1.2,l:1,l2:.8,c:[.5,.2]},{n:'Libelle',f:24,q:[14,0,1,0],h:1,sk:1.34,oy:.42,l:1,l2:.8,c:[.1,.3]},{n:'Fühler',f:24,q:[15,0,1,0],h:4,s:1.1,l:1,l2:.8,df:.15,c:[.5,.2]},{n:'Glühwürmchen',f:24,q:[16,0,1,0],h:4,s:1.15,l:1.3,l2:1,df:.2,c:[.5,.25]},
+{n:'Facettenauge',f:24,q:[13,0,1,0],h:4,s:1.1,l:1,l2:.8,df:.1,c:[.5,.3]},{n:'Mantis',f:24,q:[13,1,1,0],h:4,s:1.2,l:1,l2:.8,c:[.5,.2]},{n:'Libelle',f:24,q:[14,0,1,0],h:1,sk:1.2,oy:.38,l:1,l2:.8,c:[.1,.3]},{n:'Fühler',f:24,q:[15,0,1,0],h:4,s:1.1,l:1,l2:.8,df:.15,c:[.5,.2]},{n:'Glühwürmchen',f:24,q:[16,0,1,0],h:4,s:1.15,l:1.3,l2:1,df:.2,c:[.5,.25]},
 {n:'Qualle',f:24,q:[17,0,1,0],l:1,l2:.8,df:.15,c:[.27,.2]},{n:'Quallen',f:24,q:[17,1,1,0],h:4,s:1.15,l:1,l2:.8,df:.3,c:[.5,.25]},{n:'Freie Skulptur',f:24,q:[18,0,1,0],h:4,s:1.1,l:1,l2:.8,df:.1,c:[.5,.3],x:{72:.5}}];
 // ---- Klang ----
 const FGU=128,FGH=[2,3,5,4,7,9],FGW=[.5,.46,.36,.3,.2,.13],FGV=[.11,-.17,.23,-.29,.37,-.43],fgC=FGH.map(k=>Float32Array.from({length:FGU},(_,i)=>Math.cos(k*i/FGU*6.2831853))),fgS=FGH.map(k=>Float32Array.from({length:FGU},(_,i)=>Math.sin(k*i/FGU*6.2831853))),
@@ -3174,7 +3174,7 @@ const BIS={};function biSatz(K,v){const key=K+'_'+v;if(BIS[key])return BIS[key];
  const D=new Float32Array(33*Z.length*4);Z.forEach(([q,z],i)=>{q.forEach((p,k)=>D.set([p[0],p[1],p[2],p[3]??0],(i*33+k)*4));D.set(z,(i*33+32)*4)});return BIS[key]={t:biTx(14,33,Z.length,D),n:Z.length,mi:Z.mi||0}}
 // ---- FREIE SKULPTUR ---- Ein Lichtpunkt läuft durch den Raum, seine Spur ist die Skulptur. Von allein folgt er einem Knoten, der sich langsam in einen anderen verwandelt;
 // Stick, Regler, Maus oder Musik führen ihn. Die Spur liegt als Ring in einer kleinen Tafel: 48 Zeilen zu 31 Schritten, 50 Schritte je Sekunde.
-const FRN=48,FR={t:null,D:null,n:FRN,S:31*FRN,al:0,on:0,na:0,x:0,y:0,z:0,cx:0,cy:0,kx:.5,ky:.5,kr:1,ro:1,vx:0,vy:0,sx:0,sy:0,st:-1e9,mx:0,my:0,m:0,th:0,ps:0,ra:1.5,rz:1.5,rt:0,e:.4,ho:1,wi:0,A:0,B:0,C:0,zo:2.2,di:3.5,ge:0,L:[],an:-1e9,fx:0},
+const FRN=48,FR={t:null,D:null,n:FRN,S:31*FRN,al:0,on:0,na:0,x:0,y:0,z:0,cx:0,cy:0,kx:.5,ky:.5,kr:1,ro:1,vx:0,vy:0,sx:0,sy:0,st:-1e9,mx:0,my:0,m:0,th:0,ps:0,ra:1.5,rz:1.5,rt:0,e:.4,ho:1,wi:0,A:0,B:0,C:0,zo:2.2,di:3.5,ge:0,L:[],tm:-1e9,fx:0},
  // Verhältnis der beiden Umläufe: jede Zahl gibt eine andere geschlossene Figur
  FRV=[3/2,5/2,4/3,5/3,7/3,2,7/4,5/4],frUp=r=>{gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,FR.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r,33,1,gl.RGBA,gl.FLOAT,FR.D,r*132);gl.activeTexture(gl.TEXTURE0)};
 function frNeu(leise){FR.S=31*FRN+(FR.S%31);FR.al=0;FR.x=FR.y=FR.z=0;FR.cx=(FR.kx-.5)*2.6;FR.cy=(FR.ky-.5)*1.7;FR.vx=FR.vy=0;FR.wi=0;FR.rz=FR.ra=FRV[Math.random()*FRV.length|0];FR.rt=18;FR.th=Math.random()*6.283;FR.ps=Math.random()*6.283;FR.x=FR.cx;FR.y=FR.cy;if(!FR.D)FR.D=new Float32Array(33*FRN*4);for(let i=0;i<33*FRN;i++)FR.D.set([FR.x,FR.y,0,.4],i*4);FR.voll=1;if(!leise)msg('Freie Skulptur: neu begonnen')}
@@ -3200,9 +3200,10 @@ const AE_=()=>AE.on?1:.6;
 // Tafel für die Grafikkarte; Zeit weit weg vom Rand der Rechengenauigkeit halten
 function frTafel(){if(!FR.D)frNeu(1);if(!FR.t){FR.t=biTx(14,33,FRN,FR.D);FR.voll=0}if(FR.S>31*FRN*9)FR.S-=31*FRN*7;return{t:FR.t,n:1}}
 // Nur rechnen, solange die Form im Bild ist. War sie länger weg, beginnt sie wieder als Punkt
-function frTakt(dS){const n=performance.now();if(n-FR.an>700)return;frTick(dS)}
+// Gezählt wird Bildzeit, nicht Uhrzeit: Stockt das Bild oder fällt der Beamer aus, geht es danach genau dort weiter
+function frTakt(dS){if(Math.abs(tm-FR.tm)<.7)frTick(dS)}
 // Werte für das Zeichnen: Länge der Schlieren, Fäden, Teilung; dazu merken, wie die Kamera steht
-function frQ(q,o){const n=performance.now();if(FR.neu||n-FR.an>2500){FR.neu=0;frNeu(1)}FR.an=n;FR.A=o.A;FR.B=o.B;FR.C=o.ro||0;FR.zo=o.zo;FR.di=(o.di||3.5)*(1-.42*(o.st?0:MO.tn));const L=Math.round(31*(6+38*Math.min(1,1.7*Math.max(0,e[19])))),t=o.te?Math.min(3,o.te[0]+o.te[1]+o.te[2]):0,k=2**(((o.dn??.5)-.5)*2),f=Math.max(3,Math.round(22*k*(t>2?.32:t>1?.5:t>0?.72:1)));q.uG=[f,t,0,0];q.ho=Math.min(FR.al,L);if(!FR.D)frNeu(1);return[18,Math.ceil(L/31)+1,L,FR.S]}
+function frQ(q,o){const n=performance.now();if(FR.neu||Math.abs(tm-FR.tm)>2.5){FR.neu=0;frNeu(1)}FR.tm=tm;FR.A=o.A;FR.B=o.B;FR.C=o.ro||0;FR.zo=o.zo;FR.di=(o.di||3.5)*(1-.42*(o.st?0:MO.tn));const L=Math.round(31*(6+38*Math.min(1,1.7*Math.max(0,e[19])))),t=o.te?Math.min(3,o.te[0]+o.te[1]+o.te[2]):0,k=2**(((o.dn??.5)-.5)*2),f=Math.max(3,Math.round(22*k*(t>2?.32:t>1?.5:t>0?.72:1)));q.uG=[f,t,0,0];q.ho=Math.min(FR.al,L);if(!FR.D)frNeu(1);return[18,Math.ceil(L/31)+1,L,FR.S]}
 // Die Regler heißen bei dieser Form so, wie sie hier wirken
 const FRL={48:'Stift ↔',72:'Stift ↕',39:'Eigene Bahn',19:'Schlieren'},altN=(m,i)=>m==9&&FRL[i]&&frDa()?FRL[i]:(ALTM[m]&&ALTM[m][i])||'';
 // Regler am MIDI-Controller: Stift, Eigene Bahn. Der kleine Launch Control hat nur acht, dort liegt der Stift auf dem fünften und sechsten
