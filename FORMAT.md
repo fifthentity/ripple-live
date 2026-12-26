@@ -9,7 +9,7 @@ Technisch ist sie ein gewöhnliches **ZIP ohne Kompression**. Endung in `.zip` �
 Mein Abend.ripple
 ├── projekt.json      alles in lesbarem Text (UTF-8)
 ├── bilder/           Vorschaubilder der Szenen und Medien, Foto der Wand
-└── medien/           deine Bilder und Clips, unverändert
+└── medien/           deine Bilder, unverändert. Videos sind nur verknüpft, siehe unten
 ```
 
 Wer etwas geändert hat, packt den Ordner wieder ein und benennt ihn um. Ripple Live liest auch komprimierte ZIPs
@@ -25,7 +25,7 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Au
 | Feld | Bedeutung |
 | --- | --- |
 | `format` | immer `"ripple-live"` |
-| `version` | Version des Formats, zurzeit `1`. Eine höhere Version öffnet die App nicht, sondern bittet um ein Update |
+| `version` | Version des Formats: `2`, wenn Videos verknüpft sind (seit App-Version 0.67), sonst `1`. Eine höhere Version als sie kennt öffnet die App nicht, sondern bittet um ein Update |
 | `app` | Version der App, die gesichert hat (nur zur Information) |
 | `name` | Name beim Sichern. Angezeigt wird der Dateiname |
 | `id`, `erstellt`, `gesichert` | Kennung und Zeitpunkte (ISO 8601, UTC) |
@@ -73,6 +73,7 @@ Fehlt das Feld, sind alle Modi an. Bei Projekten von vor 0.65 bleiben `legacy`, 
 - `clip` ist die Kennung des Clips (Medium der Art `quelle`), der mit der Szene erscheint, `einblenden` die Art: `landschaft`, `wasser`, `wolke`, `tropfen`, `mischen`, `screen`, `overlay`, `differenz`, `hell-key` oder `dunkel-key`. Beides ist optional: Ohne Angabe läuft der Clip weiter, der gerade zu sehen ist.
 - `stil` und `tiefe` gehören zum Clip und sind optional: `"stil": "neon"`, `"tiefe": { "himmel": 0.4, "nebel": 0.2, "lichtwelle": 0, "traum": 0.9, "schweben": 0.5 }`.
   Mitgelieferte Stile: `neon`, `oel`, `tiefsee`, `mond`, `abend`, `welle`, `sterne`, `kandinsky`. Was die KI aus einem Clip berechnet, steht nicht in der Datei: Jeder Rechner macht das einmal selbst.
+- Ein Platz, der in der Liste fehlt, bleibt beim Öffnen leer. Auch die Plätze 1 bis 9 füllt die App dann nicht mit ihren eigenen Szenen.
 - Optional: `schnell`, `lfo`, `mapping` mit `mappingSchalter` (wenn die Szene ihr eigenes Mapping mitbringt), `bild`.
 
 `start` ist genauso aufgebaut und merkt sich zusätzlich Stimmung, aktive Szene, sichtbare Objekte und Tempo (`bpm`).
@@ -125,6 +126,28 @@ Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regl
 - `id` ist die Kennung, mit der ein Objekt im Mapping auf sein Medium zeigt. Erlaubt sind bis zu 40 Buchstaben, Ziffern, `-` und `_`.
 - Zum Austauschen eines Bildes reicht es, die Datei in `medien/` zu ersetzen und den Namen zu behalten.
 - Fehlt die Datei, öffnet das Projekt trotzdem, und die App nennt, was fehlt.
+
+### Ein verknüpftes Video
+
+Seit Version 0.67 steckt die Mac-App Videos nicht mehr in die Projektdatei. Statt `datei` steht dort, wo das Video liegt:
+
+```json
+{ "id": "my4v0h5fcz4sv5c", "name": "Flug", "art": "quelle", "vorschau": "bilder/medium-my4v0h5fcz4sv5c.jpg",
+  "verknuepft": { "pfad": "/Users/ich/Movies/Flug.mp4", "name": "Flug.mp4", "groesse": 734003200, "kopf": 1778737864, "ende": 627498518 } }
+```
+
+- `groesse` ist die Größe in Byte, `kopf` und `ende` sind Prüfsummen (CRC-32) der ersten und letzten 65 536 Byte. Daran erkennt die App das Video, auch wenn es umbenannt oder verschoben wurde.
+- Beim Öffnen sucht sie erst am genannten Ort, dann im Ordner des Projekts und in bekannten Ordnern, auf dem Mac zuletzt über Spotlight. Was sie nicht findet, nennt sie mit Namen und lässt es dich im Setup zuordnen.
+- Verknüpft wird nur, was beim Sichern wirklich am genannten Ort liegt. Alles andere bleibt in der Datei, die App sagt es dazu. Bilder, GIFs und alle Medien im Browser werden immer eingepackt.
+- `pfad` enthält meist den Namen deines Benutzerordners. Wer eine Projektdatei weitergibt, gibt ihn mit weiter.
+- „Mit Videos“ im Setup sichert eine Kopie, in der alle Videos stecken, zum Mitnehmen auf einen anderen Rechner.
+
+### Der Weg eines Objekts
+
+Ein Objekt im Mapping kann sich auf einem Weg bewegen: `"w": { "p": [0, 0, 0.02, 0.01], "t": 12.4, "m": 0, "sp": 0.5, "tk": 0, "dr": 1, "on": 1 }`
+
+- `p` enthält abwechselnd den Abstand nach rechts und nach oben, in Bildbreiten und Bildhöhen, in gleichen Zeitschritten (4 bis 200 Punkte). `t` ist die Dauer in Sekunden.
+- `m`: `0` Schleife, `1` hin und zurück, `2` Durchlauf. `sp` Tempo (`0.5` = wie aufgezeichnet), `tk` Schub im Takt, `dr` dreht sich mit, `on` bewegt sich.
 
 ## Grenzen
 

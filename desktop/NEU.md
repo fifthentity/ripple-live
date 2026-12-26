@@ -1,10 +1,10 @@
-Bewegung ohne Ruckeln, Insekten und Quallen, eine Skulptur zum Selberzeichnen, und die Tastatur gehört dir
+Gelöschte Szenen bleiben gelöscht, Projekte sind klein, Objekte schwimmen auf eigenen Wegen, und alles beginnt in Zeitlupe
 
-- Behoben: Das Bild lief ungleichmäßig, obwohl die Bildrate stabil aussah. Die Bremse für die Bildrate warf gute Bilder weg, sobald der Takt des Bildschirms leicht wackelte, und in Zeitlupe sprang die Klangskulptur in kleinen Stufen. Beides ist weg, jede Bewegung läuft jetzt glatt durch
-- Freie Skulptur (Gruppe Klang): Sie beginnt als kleiner Lichtpunkt und zeichnet ihre Form selbst, mit langen Schlieren. Du führst den Punkt mit dem linken Stick, mit den Reglern „Stift ↔“ und „Stift ↕“ oder mit gedrückter Maus im Bild. Lässt du los, zeichnet sie zur Musik weiter. ×2, ×4 und ×8 geben mehrere Lichtpunkte. Nochmal antippen beginnt von vorn
-- Neue Gruppe „Insekten“: Facettenauge, Mantis, Libelle, Fühler und Glühwürmchen. Die Facettenaugen haben den dunklen Fleck, der dem Betrachter folgt, und zerfallen in ihre einzelnen Augenkeile
-- Neu bei den Wesen: Qualle und Quallen, mit Schirm, der im Takt pumpt, und Fangarmen
-- Facettenauge, Libelle, Qualle und Glühwürmchen gibt es auch als Objekte im Mapping
-- Tastatur ausschalten: „Tasten an / aus“ unten in der Live-Ansicht. Ausgeschaltet wirkt keine Taste mehr aufs Bild
-- Tasten frei belegen: Setup → Tastatur zeigt deine Tastatur als Bild. Taste anklicken oder drücken, Funktion wählen. Mit ⇧ gibt es eine zweite Ebene, „Alles wie ab Werk“ stellt alles zurück
-- Der „+“-Knopf für ausgeblendete Modi ist weg. Wie viele ausgeblendet sind, steht nur noch im Setup
+- Behoben: Gelöschte Szenen kamen nach einem Neustart zurück, auf den Plätzen 1 bis 9 immer und auf allen Plätzen, wenn du die App über die Projektdatei geöffnet hast. Jetzt bleibt ein geleerter Platz leer. Hast du Änderungen, die noch nicht in der Datei stehen, fragt die App und bleibt auf Wunsch bei deinem Stand
+- Projekte sind klein: Videos stehen nur noch mit ihrem Speicherort in der Datei. Die App erkennt sie auch wieder, wenn sie verschoben oder umbenannt wurden. Fehlt eines, nennt sie den Namen, und du ordnest es im Setup zu. Alte Projekte öffnen wie bisher und werden beim nächsten Sichern klein, sobald die App die Videos auf deinem Mac findet. Was sie nicht findet, bleibt sicher in der Datei
+- „Mit Videos“ (Setup → Projekt) sichert eine Kopie, in der alle Videos stecken, zum Mitnehmen auf einen anderen Mac
+- Beim ersten Mal fragt macOS vielleicht, ob Ripple Live auf Schreibtisch, Dokumente, Downloads oder ein Laufwerk zugreifen darf. Das braucht die App, um deine Videos wiederzufinden
+- Video anhalten: ⇧V. Video langsamer: ⇧S, erst halbes, dann viertel Tempo, dann wieder normal. Beides gibt es auch als Knopf, und du kannst es frei auf Tastatur, MIDI oder Xbox-Controller legen. Langsame Clips laufen weich, weil die Bilder ineinander übergehen
+- Zeitlupe ist jetzt der Standard: Die App startet langsam. Leertaste halten macht schneller, antippen wechselt zum normalen Tempo und zurück. Abschalten: Setup → Tempo. Startet die App mitten in der Show neu, läuft sie im selben Tempo weiter wie vorher
+- Wege im Mapping: Objekt wählen, „Lage & Weg“ → „Weg aufzeichnen“, einmal über die Leinwand ziehen. Danach bewegt es sich von selbst, als Schleife, hin und zurück oder als Durchlauf. Eine Qualle schwimmt dabei mit dem Schirm voran
+- Beim Beenden wartet die App, bis ein laufendes Sichern fertig ist

@@ -75,6 +75,19 @@
   }));
   const saveDialog = (name, types) => inv('plugin:dialog|save', { options: { defaultPath: name, filters: filters(types) } });
   const STUECK = 8 << 20; // in Stücken übertragen, damit große Clips den Speicher nicht füllen
+  // Eine Datei auf der Platte, die sich wie ein Blob in Stücke teilen lässt. Gelesen wird erst, was wirklich gebraucht wird:
+  // Ein Projekt mit Gigabytes an Clips öffnet so, ohne einmal ganz durch den Arbeitsspeicher zu gehen. „echt“ macht einen Blob daraus.
+  const stueck = (lies, a, b, type, name) => {
+    const n = b - a, k = q => q < 0 ? Math.max(0, n + q) : Math.min(q, n);
+    const alle = async f => { for (let o = 0; o < n;) { const r = new Uint8Array(await lies(a + o, Math.min(STUECK, n - o))); if (!r.length) throw new Error('Die Datei ist kürzer als erwartet'); f(r, o); o += r.length; } };
+    return {
+      size: n, type: type || '', name,
+      slice(x = 0, y = n, t) { x = k(x); y = Math.max(x, k(y)); return stueck(lies, a + x, a + y, t); },
+      async arrayBuffer() { const u = new Uint8Array(n); await alle((r, o) => u.set(r, o)); return u.buffer; },
+      async text() { return new TextDecoder().decode(await this.arrayBuffer()); },
+      async echt() { const T = []; await alle(r => T.push(new Blob([r]))); return name ? new File(T, name, { type: this.type }) : new Blob(T, { type: this.type }); },
+    };
+  };
   // Datei mit bekanntem Ort: lesen und schreiben ohne neuen Dialog
   const fileAt = path => {
     path = String(path);
@@ -83,9 +96,7 @@
     return {
       kind: 'file', name, path,
       async getFile() {
-        const size = await inv('file_size', { path }), parts = [];
-        for (let o = 0; o < size; o += STUECK) parts.push(await inv('file_read', { path, start: o, len: Math.min(STUECK, size - o) }));
-        return new File(parts, name);
+        return stueck((start, len) => inv('file_read', { path, start, len }), 0, await inv('file_size', { path }), '', name);
       },
       async createWritable() {
         await part('neu');
@@ -98,6 +109,12 @@
     };
   };
   RLT.file = fileAt;
+  // Videos, die nur verknüpft sind: Ort finden, Video erkennen, lesen, von Hand wählen
+  const VIDEO = { mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska' };
+  RLT.clipOrte = (liste, orte) => inv('clip_orte', { liste, orte });
+  RLT.clipAusweis = pfad => inv('clip_ausweis', { pfad });
+  RLT.clipDatei = (pfad, groesse) => stueck((start, len) => inv('clip_lesen', { pfad, start, len }), 0, groesse, VIDEO[pfad.split('.').pop().toLowerCase()] || 'video/mp4', pfad.split(/[\\/]/).pop());
+  RLT.clipWahl = async () => { const p = await inv('plugin:dialog|open', { options: { multiple: true, directory: false, filters: [{ name: 'Videos', extensions: Object.keys(VIDEO) }] } }); return p ? [].concat(p) : []; };
   RLT.opened = () => inv('opened');
   RLT.onOpen = f => listen('open-file', f);
   RLT.onMenu = f => listen('menu', e => f(e.payload));

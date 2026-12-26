@@ -16,6 +16,24 @@ pub async fn selftest_save(request: Request<'_>) -> Result<(), String> {
     fs::write(dir().join(name), b).map_err(|e| e.to_string())
 }
 
+/// Wo die Prüfdateien liegen.
+#[tauri::command]
+pub fn selftest_ordner() -> String {
+    dir().to_string_lossy().into_owned()
+}
+
+/// So tun, als wäre diese Datei gerade ins Fenster gezogen worden.
+#[tauri::command(async)]
+pub fn selftest_ziehen(app: AppHandle, pfad: String) -> bool {
+    #[cfg(target_os = "macos")]
+    return super::clips::mac::ziehen(&app, pfad);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (app, pfad);
+        false
+    }
+}
+
 /// Stand einer noch laufenden Aufnahme kopieren = das, was nach einem Absturz übrig wäre.
 #[tauri::command(async)]
 pub fn selftest_partial(app: AppHandle, name: String) -> Result<(), String> {

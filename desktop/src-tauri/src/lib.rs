@@ -376,11 +376,15 @@ fn file_size(path: String) -> Result<u64, String> {
 
 #[tauri::command(async)]
 fn file_read(path: String, start: u64, len: u64) -> Result<Response, String> {
-    let mut f = fs::File::open(project_path(&path)?).map_err(|e| e.to_string())?;
+    lies_stueck(&project_path(&path)?, start, len).map(Response::new)
+}
+
+fn lies_stueck(path: &Path, start: u64, len: u64) -> Result<Vec<u8>, String> {
+    let mut f = fs::File::open(path).map_err(|e| e.to_string())?;
     f.seek(SeekFrom::Start(start)).map_err(|e| e.to_string())?;
     let mut b = Vec::new();
     f.take(len.min(16 << 20)).read_to_end(&mut b).map_err(|e| e.to_string())?;
-    Ok(Response::new(b))
+    Ok(b)
 }
 
 /// Projekt, das per Doppelklick geöffnet wurde. Die Web-App holt es ab, sobald sie bereit ist.
@@ -401,6 +405,7 @@ fn open_project(app: &AppHandle, path: &Path) {
     }
 }
 
+mod clips;
 mod ende;
 mod lock;
 mod pad;
@@ -624,6 +629,9 @@ pub fn run() {
             file_size,
             file_read,
             opened,
+            clips::clip_orte,
+            clips::clip_ausweis,
+            clips::clip_lesen,
             ui_window_mode,
             ui_destroy,
             ende::app_quit,
@@ -658,6 +666,10 @@ pub fn run() {
             update::update_restart,
             #[cfg(feature = "selftest")]
             selftest::selftest_save,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_ziehen,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_ordner,
             #[cfg(feature = "selftest")]
             selftest::selftest_partial,
             #[cfg(feature = "selftest")]

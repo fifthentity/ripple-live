@@ -6,7 +6,7 @@ Was der macOS-WebView fehlt, ergänzt `../tauri-bridge.js` (im Browser inaktiv) 
 
 - MIDI über natives CoreMIDI (midir) als Ersatz für Web-MIDI, inkl. Hot-Plug
 - Aufnahmen landen direkt in **Filme/Ripple Live** (jede Sekunde auf die Platte geschrieben)
-- Projekte (`.ripple`, siehe `../FORMAT.md`): Doppelklick im Finder, Menü „Ablage“, Öffnen- und Speichern-Dialog.
+- Projekte (`.ripple`, siehe `../FORMAT.md`): Doppelklick im Finder, Menü „Ablage“, Öffnen- und Speichern-Dialog. Videos werden nur verknüpft (`src/clips.rs`).
   Geschrieben wird in eine Zwischendatei, die das Original erst am Ende ersetzt
 - Speichern-Dialog für Aufnahmen
 - Vollbild über das App-Fenster, Interface-Fenster als zweites Fenster („Schwebend“ = immer im Vordergrund)
