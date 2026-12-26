@@ -5405,17 +5405,20 @@ window.lkU_=lkU;lkU();
 // ---- BILDZEIT ---- Der Takt kommt am Mac mit 1 bis 3 ms Wackeln an und auf ganze Millisekunden gerundet. Früher hat die Bildbremse deshalb gute Bilder
 // verworfen, und die Bewegung lief mit dem Wackeln mit. Jetzt wird der wahre Takt gemessen: Die Bremse zählt Takte, und jedes Bild rückt um genau so viele Takte weiter.
 const GT={p:0,L:[],r:0,er:0,k:1,n:0,aus:0};
-const gtMed=(L,p)=>[...L].sort((a,b)=>a-b)[L.length*p|0];
+const gtMed=(L,p)=>[...L].sort((a,b)=>a-b)[L.length*p|0],gtMit=(L,h)=>{let s=0,n=0;for(const d of L)if(d<h){s+=d;n++}return n?s/n:h};
 function gtMess(t){const d=t-GT.r;GT.r=t;if(!(d>0&&d<200))return;GT.n++;const L=GT.L;L.push(d);if(L.length>48)L.shift();if(L.length<8||GT.n%12&&GT.p)return;
- // Anderer Bildschirm oder anderer Takt: Altes vergessen
- let m=gtMed(L,.25),neu=!GT.p;if(L.length>18){const z=gtMed(L.slice(-11),.5),y=gtMed(L,.5);if(Math.abs(z-y)>.4*y){L.splice(0,L.length-11);m=gtMed(L,.25);neu=1}}
- // Welcher Takt passt am besten auf alle Zeitpunkte zugleich? Ausgefallene Bilder und Wackeln stören dabei nicht
- let b=0,bp=m;const w=p=>{let c=0,x=1,y=0;for(const d of L){c+=d;const a=c/p*6.2831853;x+=Math.cos(a);y+=Math.sin(a)}return x*x+y*y},g=L.length>24?1.004:1.012;for(let p=m*.8;p<m*1.42;p*=g){const q=w(p);if(q>b){b=q;bp=p}}
+ // Anderer Bildschirm oder anderer Takt: Altes vergessen. Nur wenn Mitte und Mittel sich ändern, sonst war es bloß Wackeln oder ein einzelner Aussetzer
+ let y=gtMed(L,.5),M=gtMit(L,3*y),neu=!GT.p;if(L.length>18){const N=L.slice(-11),z=gtMed(N,.5),q=gtMit(N,3*y);if(Math.abs(z-y)>.25*y&&Math.abs(q-M)>.25*M&&(z-y)*(q-M)>0){L.splice(0,L.length-11);y=z;M=gtMit(L,3*y);neu=1}}
+ // Welcher Takt passt am besten auf alle Zeitpunkte zugleich? Ausgefallene Bilder und leichtes Wackeln stören dabei nicht
+ let b=0,bp=M;const m=gtMed(L,.25),n=L.length,w=p=>{let c=0,x=1,y=0;for(const d of L){c+=d;const a=c/p*6.2831853;x+=Math.cos(a);y+=Math.sin(a)}return x*x+y*y},g=n>24?1.004:1.012;for(let p=m*.8;p<m*1.42;p*=g){const q=w(p);if(q>b){b=q;bp=p}}
  {const h=bp*(g-1),l=w(bp-h),r=w(bp+h),k=l-2*b+r;if(k<0)bp+=Math.max(-h,Math.min(h,.5*h*(l-r)/k))}
- GT.p=neu||Math.abs(bp-GT.p)>.06*GT.p?bp:GT.p+(bp-GT.p)*.35;GT.k=fmax?Math.max(1,Math.round(1000/fmax/GT.p)):1}
-// Kommt dieses Bild zu früh? Halbe Taktlänge Spielraum, damit Wackeln nie ein Bild kostet
-const gtFrueh=d=>!(d>0)||(GT.p?d<(GT.k-.5)*Math.min(34,GT.p):fmax&&d<500/fmax);
-function gtZeit(d){const p=GT.p;if(!p)return d;const m=Math.round((d+GT.er)/p);if(m<1||m>4){const r=Math.max(d+GT.er,.5*p);GT.er=0;return r}GT.er+=d-m*p;const c=Math.max(-.04*p,Math.min(.04*p,GT.er*.06));GT.er-=c;if(Math.abs(GT.er)>1.5*p)GT.er=0;return m*p+c}
+ // Bei starkem Wackeln findet die Suche nur Zufall. Dann gilt die mittlere Rate: Sie stimmt immer, solange der Bildschirm keine Takte auslässt.
+ // Auch 10 und 23 ms im Wechsel sind 60 Hz und nicht 90 Hz mit Lücken
+ const q=Math.sqrt(b)/(n+1);if(q<Math.max(.45,2.2/Math.sqrt(n))||bp>1.06*M||bp<.74*M&&(q<.7||Math.abs(M-16.67)<.4))bp=M;
+ GT.p=neu||Math.abs(bp-GT.p)>.06*GT.p?bp:GT.p+(bp-GT.p)*.35;GT.k=fmax?Math.max(1,1000/fmax/GT.p+.42|0):1}
+// Kommt dieses Bild zu früh? Viel Spielraum, damit Wackeln nie ein Bild kostet
+const gtFrueh=d=>!(d>0)||(GT.p?d<(GT.k>1?GT.k-.5:.2)*Math.min(34,GT.p):fmax&&d<500/fmax);
+function gtZeit(d){const p=GT.p;if(!p)return d;const x=(d+GT.er)/p,m=Math.abs(x-GT.k)<.8?GT.k:Math.round(x);if(m<1||m>4*GT.k){const r=Math.max(d+GT.er,.5*p);GT.er=0;return r}GT.er+=d-m*p;const c=Math.max(-.04*p,Math.min(.04*p,GT.er*.06));GT.er-=c;if(Math.abs(GT.er)>1.5*p)GT.er=0;return m*p+c}
 function frame(t){
  LV.raf=rafN();LV.frT=performance.now();if(!BTK.eig&&!BTK.q){BTK.ra=LV.frT;gtMess(t)}if(gtFrueh(t-lt+(t>lt?GT.er:0)))return;const pk0=LV.frT;
  try{if(STR.on)strBeg();
