@@ -86,6 +86,8 @@ Seit Version 0.63 geht `Figur` weiter: in der Klangskulptur DNA (16/31) und Neur
 
 Seit Version 0.65 kommen in der Klangskulptur zwölf Formen dazu: Schwarzes Loch, Schwerewellen, Galaxie, Sonne, Polarlicht, Magnetfeld, Orbital, Attraktor, Blasenkammer, Entladung, Synapsen und Radiolarie (18/31 bis 29/31), im Encephalon Synapsen (14/31). Die Gruppen in der Oberfläche (Klang, Kosmos, Teilchen, Leben, Wesen) stehen nicht in der Datei, die Nummern der Formen bleiben gleich.
 
+Seit Version 0.66 kommen in der Klangskulptur acht Formen dazu: Facettenauge, Mantis, Libelle, Fühler, Glühwürmchen, Qualle, Quallen und Freie Skulptur. Die Schritte von 1/31 sind aufgebraucht, deshalb liegen sie dazwischen: `Figur` ist (0,37 bis 7,37) geteilt durch 31, also rund 0.012, 0.044, 0.076, 0.109, 0.141, 0.173, 0.206 und 0.238. Drei Stellen nach dem Komma genügen. Bei der Freien Skulptur wirken vier Regler anders: `Verdrehung` und `Gestalt` verschieben den Lichtpunkt nach links und rechts, hoch und runter, `Verbiegen` ist die Weite seiner eigenen Bahn, `Länge` die Länge der Schlieren. Eine ältere Version der App zeigt statt der neuen Formen eine der alten. Im Mapping sind die Objektarten 63 bis 66 dazugekommen: Facettenauge, Libelle, Qualle und Glühwürmchen.
+
 Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regler `Zerfall` wirkt nur noch, wenn `kontrolle.au` nicht `0` ist. In `belegung` und `farben` steht `xb` für Gamepads: `n0` bis `n16` Tasten, `c0` und `c1` Abzüge, `j0` und `j1` Sticks.
 
 ### Controller
@@ -97,7 +99,7 @@ Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regl
 }
 ```
 
-- Geräte: `apc` (APC40 mkII), `lpm` (Launchpad Mini MK3), `lcx` (Launch Control XL), `lcs` (Launch Control). Tasten heißen `n` mit Notennummer, Regler `c` mit Controller-Nummer.
+- Geräte: `apc` (APC40 mkII), `lpm` (Launchpad Mini MK3), `lcx` (Launch Control XL), `lcs` (Launch Control), `kb` (Computertastatur, seit Version 0.66: `nq` ist die Taste Q, `n3` die Drei, `^nq` ⇧Q). Tasten heißen `n` mit Notennummer, Regler `c` mit Controller-Nummer.
 - `^` vor der Taste ist die zweite Ebene, solange Umschalt gehalten wird. `-` heißt: Diese Taste tut nichts.
 - Ziele: `s0` bis `s15` Szene, `z0` bis `z3` Gestalt, `p5` Regler (Stelle in `parameter`), `m0` Modus, `f:zf` Taste „Zerfall“ und so weiter. Am einfachsten im Setup anklicken und nachsehen.
 - `farben.f` enthält je Taste eine Farbe und wie sie leuchtet: `0` nach Zustand, `1` immer, `2` pulsiert, `3` blinkt. `h` ist die Helligkeit (0.1 bis 1), `b` zeigt das Bild auf den Pads (`1`).

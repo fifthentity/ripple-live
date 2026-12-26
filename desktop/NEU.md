@@ -1,16 +1,10 @@
-Ausfallsicher auf der Bühne, zwölf neue Klangskulpturen aus Kosmos, Teilchen und Leben, und eine aufgeräumte Oberfläche
+Bewegung ohne Ruckeln, Insekten und Quallen, eine Skulptur zum Selberzeichnen, und die Tastatur gehört dir
 
-- Beenden nur mit Ansage: eine große rote Warnung, egal ob über ⌘Q, den roten Knopf oder das Dock. „Weiterspielen“ ist vorgewählt, Beenden musst du zwei bis drei Sekunden halten. ⌘H und ⌘M nehmen das Bild nicht mehr weg
-- Fällt der Beamer aus, läuft das Bild weiter und legt sich von selbst wieder darauf, sobald er zurück ist, auch mit anderer Auflösung
-- Fehlt nur der Bildtakt des Bildschirms, treibt eine eigene Uhr das Bild weiter
-- „Bild holen“ in der Live-Ansicht (⇧⌘B) legt das Bild neu auf seinen Bildschirm. Ein zweiter Druck startet nur den Bildteil neu, dein Stand bleibt
-- Die Vorschau im Kontrollfenster repariert sich nach einem Fehler selbst, statt bis zum Neustart schwarz zu bleiben
-- Neu im Setup: Karte „Ausgabe“. Bildschirm antippen, und das Bild füllt ihn. Das Kontrollfenster kommt auf den anderen
-- Nur am Laptop: Tab wechselt sofort zwischen Bild und Kontrollfenster
-- Protokoll: Die App schreibt mit, was passiert (Bildrate, Aussetzer, Bildschirme, Griffe). „Fehler merken“ setzt eine Marke, „Bericht sichern …“ schreibt alles in eine Datei. Nichts wird verschickt, Namen von Projekten und Dateien stehen nicht darin
-- Neue Klangskulpturen. Kosmos: Schwarzes Loch, Schwerewellen, Galaxie, Sonne, Polarlicht, Magnetfeld. Teilchen: Orbital, Attraktor, Blasenkammer, Entladung. Leben: Synapsen, Radiolarie
-- Synapsen: Nervenzellen wachsen aufeinander zu, schließen Verbindungen, und Signale springen über den Spalt. Auch im Encephalon
-- DNA und Gehirn zerfallen weicher und langsamer. Zeitlupe bremst jetzt auch den Zerfall
-- Behoben: In Zeitlupe froren die Mapping-Effekte ein. Sie laufen jetzt langsam weiter
-- Formen liegen in Gruppen statt in einer langen Reihe. Die Vorschau in der Live-Ansicht ist gut doppelt so groß, und alles passt ohne Rollen
-- Encephalon und alle anderen Modi sind wieder da. Prisma Legacy, Klangskulptur und Encephalon stehen immer vorn. Ist ein Modus ausgeblendet, zeigt ein „+“ mit Zahl, dass er fehlt, und holt ihn zurück
+- Behoben: Das Bild lief ungleichmäßig, obwohl die Bildrate stabil aussah. Die Bremse für die Bildrate warf gute Bilder weg, sobald der Takt des Bildschirms leicht wackelte, und in Zeitlupe sprang die Klangskulptur in kleinen Stufen. Beides ist weg, jede Bewegung läuft jetzt glatt durch
+- Freie Skulptur (Gruppe Klang): Sie beginnt als kleiner Lichtpunkt und zeichnet ihre Form selbst, mit langen Schlieren. Du führst den Punkt mit dem linken Stick, mit den Reglern „Stift ↔“ und „Stift ↕“ oder mit gedrückter Maus im Bild. Lässt du los, zeichnet sie zur Musik weiter. ×2, ×4 und ×8 geben mehrere Lichtpunkte. Nochmal antippen beginnt von vorn
+- Neue Gruppe „Insekten“: Facettenauge, Mantis, Libelle, Fühler und Glühwürmchen. Die Facettenaugen haben den dunklen Fleck, der dem Betrachter folgt, und zerfallen in ihre einzelnen Augenkeile
+- Neu bei den Wesen: Qualle und Quallen, mit Schirm, der im Takt pumpt, und Fangarmen
+- Facettenauge, Libelle, Qualle und Glühwürmchen gibt es auch als Objekte im Mapping
+- Tastatur ausschalten: „Tasten an / aus“ unten in der Live-Ansicht. Ausgeschaltet wirkt keine Taste mehr aufs Bild
+- Tasten frei belegen: Setup → Tastatur zeigt deine Tastatur als Bild. Taste anklicken oder drücken, Funktion wählen. Mit ⇧ gibt es eine zweite Ebene, „Alles wie ab Werk“ stellt alles zurück
+- Der „+“-Knopf für ausgeblendete Modi ist weg. Wie viele ausgeblendet sind, steht nur noch im Setup

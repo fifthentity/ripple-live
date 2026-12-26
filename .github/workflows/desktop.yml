@@ -73,7 +73,7 @@ jobs:
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" s$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i s%d.png -vf tile=3x3 -frames:v 1 -q:v 6 uebersicht.jpg || true
           echo BILD_ANFANG; base64 -i uebersicht.jpg | fold -w 1000; echo BILD_ENDE
-          i=0; for f in beenden beamer beamer-zurueck form-9-22 form-9-24 form-9-27 form-9-32 leben-gehirn-zerfall leben-dna kontrolle-kaputt; do
+          i=0; for f in beamer form-9-34 form-9-35 form-9-36 form-9-39 form-9-40 frei-anfang frei-spaeter frei-vier kontrolle-kaputt; do
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" n$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i n%d.png -vf tile=5x2 -frames:v 1 -q:v 6 uebersicht2.jpg || true
           echo BILD2_ANFANG; base64 -i uebersicht2.jpg | fold -w 1000; echo BILD2_ENDE
