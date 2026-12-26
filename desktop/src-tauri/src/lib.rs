@@ -406,6 +406,7 @@ fn open_project(app: &AppHandle, path: &Path) {
 }
 
 mod clips;
+mod neben;
 mod ende;
 mod lock;
 mod pad;
@@ -632,6 +633,9 @@ pub fn run() {
             clips::clip_orte,
             clips::clip_ausweis,
             clips::clip_lesen,
+            neben::render_finden,
+            neben::render_lesen,
+            neben::render_teil,
             ui_window_mode,
             ui_destroy,
             ende::app_quit,

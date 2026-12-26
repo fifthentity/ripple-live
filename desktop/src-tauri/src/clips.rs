@@ -26,6 +26,18 @@ pub struct Ausweis {
     ende: u32,
 }
 
+impl Ausweis {
+    /// So steht er vorn in einer Render-Datei.
+    pub fn text(&self) -> String {
+        serde_json::to_string(self).unwrap_or_default()
+    }
+
+    #[cfg(test)]
+    pub fn neu(groesse: u64, kopf: u32, ende: u32) -> Self {
+        Self { groesse, kopf, ende }
+    }
+}
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct Gesucht {
     #[serde(default)]
@@ -186,7 +198,7 @@ pub fn clip_orte(app: AppHandle, liste: Vec<Gesucht>, orte: Vec<String>) -> Vec<
     l.into_iter().map(|p| p.map(|p| p.to_string_lossy().into_owned())).collect()
 }
 
-fn video(pfad: &str) -> Result<PathBuf, String> {
+pub fn video(pfad: &str) -> Result<PathBuf, String> {
     let p = PathBuf::from(pfad);
     if p.is_absolute() && ist_video(&p) {
         Ok(p)

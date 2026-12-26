@@ -149,6 +149,19 @@ Ein Objekt im Mapping kann sich auf einem Weg bewegen: `"w": { "p": [0, 0, 0.02,
 - `p` enthält abwechselnd den Abstand nach rechts und nach oben, in Bildbreiten und Bildhöhen, in gleichen Zeitschritten (4 bis 200 Punkte). `t` ist die Dauer in Sekunden.
 - `m`: `0` Schleife, `1` hin und zurück, `2` Durchlauf. `sp` Tempo (`0.5` = wie aufgezeichnet), `tk` Schub im Takt, `dr` dreht sich mit, `on` bewegt sich.
 
+## Die Render-Datei neben dem Video
+
+Was die KI zu einem Clip gerechnet hat, legt die Mac-App neben das Video: Zu `Flug.mp4` gehört `Flug.mp4.ripple-render`. Auch das ist ein ZIP-Archiv. Löschen schadet nicht, dann rechnet die App bei Bedarf neu.
+
+| Datei | Inhalt |
+|---|---|
+| `render.json` | `format` `ripple-live-render`, `version` 1, dazu `video` mit `groesse`, `kopf` und `ende` wie beim verknüpften Video. Passen sie nicht zum Video, wird die Datei übergangen |
+| `tiefe.gz` | Tiefe je Bild, ein Byte je Punkt, mit gzip gepackt |
+| `bewegung.gz` | Bewegung von Bild zu Bild, 32-Bit-Kommazahlen, mit gzip gepackt |
+| `traum-<stil>.bin` | gemalte Bilder als JPEG hintereinander, die Längen stehen in `render.json` |
+
+Gelesen und geschrieben wird nie während Live, Aufnahme oder Stresstest. Ein eigener Mal-Stil reist mit. In der Karte „Tiefe & Traum“ lässt sich das Ablegen ausschalten.
+
 ## Grenzen
 
 Eine Projektdatei darf höchstens 4 GB groß sein.

@@ -115,6 +115,9 @@
   RLT.clipAusweis = pfad => inv('clip_ausweis', { pfad });
   RLT.clipDatei = (pfad, groesse) => stueck((start, len) => inv('clip_lesen', { pfad, start, len }), 0, groesse, VIDEO[pfad.split('.').pop().toLowerCase()] || 'video/mp4', pfad.split(/[\\/]/).pop());
   RLT.clipWahl = async () => { const p = await inv('plugin:dialog|open', { options: { multiple: true, directory: false, filters: [{ name: 'Videos', extensions: Object.keys(VIDEO) }] } }); return p ? [].concat(p) : []; };
+  // Render-Datei neben dem Video (Tiefe, Bewegung, gemalte Bilder): finden, lesen, in Stücken schreiben
+  RLT.renderDatei = async ({ pfad, groesse, kopf, ende }) => { const r = await inv('render_finden', { pfad, ausweis: { groesse, kopf, ende } }); return r ? stueck((start, len) => inv('render_lesen', { pfad: r.pfad, start, len }), 0, r.groesse, '', '') : null; };
+  RLT.renderTeil = (pfad, step, body) => inv('render_teil', body || new Uint8Array(0), { headers: { 'x-path': encodeURIComponent(pfad), 'x-step': step } });
   RLT.opened = () => inv('opened');
   RLT.onOpen = f => listen('open-file', f);
   RLT.onMenu = f => listen('menu', e => f(e.payload));

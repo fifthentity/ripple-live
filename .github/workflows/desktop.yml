@@ -170,7 +170,14 @@ jobs:
         run: |
           # Ohne Schlüssel entsteht nur die .dmg, kein Update-Paket.
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then U=true; else U=false; unset TAURI_SIGNING_PRIVATE_KEY; fi
-          npx tauri build --target universal-apple-darwin --bundles app,dmg --config "{\"bundle\":{\"createUpdaterArtifacts\":$U}}"
+          bau() { npx tauri build --target universal-apple-darwin --bundles app,dmg --config "{\"bundle\":{\"createUpdaterArtifacts\":$U}}"; }
+          # Beim Verpacken der .dmg meldet macOS hin und wieder „Resource busy“. Dann alle Abbilder auswerfen und noch einmal verpacken.
+          if ! bau; then
+            echo "::warning::Zweiter Versuch"
+            for d in $(hdiutil info | awk '/^\/dev\/disk[0-9]+[[:space:]]/ {print $1}'); do hdiutil detach "$d" -force || true; done
+            sleep 20
+            bau
+          fi
       - name: Prüfen (Signatur, Info.plist, Architekturen)
         id: dmg
         run: |
