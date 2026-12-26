@@ -438,6 +438,11 @@ fn plan(ziel: Option<&Ziel>, wartet: bool, l: &Lage, r: [f64; 4]) -> Tun {
     }
 }
 
+/// Neu legen nach zwei ruhigen Sekunden. Klappt es sechsmal nicht, nur noch alle zehn Sekunden versuchen, aber nie aufgeben.
+fn faellig(fehl: u32, gleich: u32) -> bool {
+    gleich >= if fehl > 5 { 9 } else { 1 }
+}
+
 /// Jede Sekunde: Stimmt noch alles? Änderungen gehen ins Protokoll und an die Web-App.
 pub fn watch(app: AppHandle) {
     thread::spawn(move || {
@@ -491,6 +496,9 @@ pub fn watch(app: AppHandle) {
             match t {
                 Tun::Nichts => FEHL.store(0, Ordering::SeqCst),
                 Tun::Weg => {
+                    // Ein neuer Ausfall zählt nicht zu den Fehlversuchen davor (Wackelkontakt am Kabel)
+                    FEHL.store(0, Ordering::SeqCst);
+                    vor = None;
                     let n = ziel.map(|z| z.name).unwrap_or_default();
                     notiz(&format!("Bildschirm „{n}“ ist weg: Bild läuft weiter und wartet auf ihn"));
                     *auf(&WARTET) = Some(n);
@@ -499,10 +507,8 @@ pub fn watch(app: AppHandle) {
                     }
                 }
                 // Erst nach zwei ruhigen Sekunden: Beim Einstecken ordnet macOS mehrmals um
-                Tun::Legen(i) if gleich >= 1 => {
-                    if FEHL.fetch_add(1, Ordering::SeqCst) > 5 {
-                        continue; // lässt sich nicht legen: nicht jede Sekunde wieder versuchen
-                    }
+                Tun::Legen(i) if faellig(FEHL.load(Ordering::SeqCst), gleich) => {
+                    FEHL.fetch_add(1, Ordering::SeqCst);
                     notiz(&format!("Bild wird neu auf „{}“ gelegt (lag bei {:.0},{:.0} {:.0}×{:.0})", l.schirme[i].name, r[0], r[1], r[2], r[3]));
                     vor = Some((l.schirme[i].clone(), r));
                     #[cfg(target_os = "macos")]
@@ -711,6 +717,12 @@ mod tests {
         // Alle Bildschirme kurz weg (macOS ordnet um): abwarten
         l.schirme.clear();
         assert_eq!(plan(Some(&z), false, &l, voll), Tun::Nichts);
+    }
+
+    #[test]
+    fn gibt_nie_auf() {
+        assert!(!faellig(0, 0) && faellig(0, 1) && faellig(5, 1));
+        assert!(!faellig(6, 8) && faellig(6, 9) && faellig(500, 9));
     }
 
     #[test]

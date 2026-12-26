@@ -9,7 +9,9 @@
   const flush = () => save('report.json', new TextEncoder().encode(JSON.stringify(R, null, 1)));
   const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error('Zeitüberschreitung'); })]);
   let NUR = null; // „nur=gif,sperre“: einzelne Schritte schnell prüfen
-  const step = async (n, f, ms = 30000) => { if (NUR && !NUR.includes(n)) return; try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); } await flush(); };
+  const step = async (n, f, ms = 30000) => { if (NUR && !NUR.includes(n)) return; try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); await putzen(); } await flush(); };
+  // Ein abgebrochener Schritt darf die nächsten nicht mitreißen: Schwarz aus, Live aus, Kontrollfenster zu
+  const putzen = async () => { try { if (LV.lock) return; if (LV.bk) fire('black'); if (v[65] < 1) setP(65, 1); if (LV.live) setLive(0, 1); if (pw) { await inv('selftest_close_ui'); await wait(1500); if (pw) pw.close(); await inv('ui_destroy'); await wait(700); } } catch (e) { } };
   const shot = name => new Promise((ok, no) => requestAnimationFrame(() => { // läuft im selben Bild nach dem Zeichnen
     const c = document.createElement('canvas'); c.width = 960; c.height = Math.round(960 * cv.height / cv.width);
     const x = c.getContext('2d'); x.drawImage(cv, 0, 0, c.width, c.height);
@@ -92,7 +94,7 @@
       const o = { mime: REC.mime, audio: ac.state, datei: REC.name }; const r1 = rate(5000); await wait(6000); o.bildrateDabei = await r1; await inv('selftest_partial', { name: REC.name }); await wait(4000); recStop();
       for (let i = 0; i < 100 && REC.on; i++) await wait(100); o.fertig = !REC.on; o.liste = (await inv('rec_list')).find(x => x.name === o.datei); o.status = document.getElementById('rcSt').textContent; return o; });
 // Modi pro Projekt: ausgeschaltet verschwindet, eingeschaltet kommt zurück
-    await step('modi', async () => { const da = () => [...mdE.children].filter(q => q.style.display !== 'none').length, vor = da(); moSet(8); const weg = da(); moSet(8); if (weg !== vor - 1 || da() !== vor) throw new Error([vor, weg, da()].join()); return { modi: vor }; });
+    await step('modi', async () => { const da = () => [...mdE.children].filter(q => q !== mhr && q.style.display !== 'none').length, vor = da(); moSet(8); const weg = da(); moSet(8); if (weg !== vor - 1 || da() !== vor) throw new Error([vor, weg, da()].join()); return { modi: vor }; });
     // Projektdatei: packen, in Stücken schreiben, zurücklesen, prüfen. Und ein abgebrochenes Sichern lässt die alte Datei stehen
     await step('projektdatei', async () => { const h = RLT.file('/tmp/ripple projekt ü.ripple'), [b, fehlt, o] = await pjPack(); let w = await h.createWritable(); await w.write(b); await w.close();
       w = await h.createWritable(); await w.write(new Blob(['halb'])); await w.abort(); const f = await h.getFile(), z = await zipR(f), p = JSON.parse(await (await z('projekt.json')).text()); let fremd = 0; try { await RLT.file('/etc/hosts').getFile(); } catch (x) { fremd = 1; }
@@ -106,9 +108,9 @@
       setMode(5); xf = 1; fire('drop', .9); await wait(800); o.vorschau = await vs(2000); o.gelegt = await inv('selftest_cover'); await wait(1500); o.verdeckt = { ...await vs(3000), versteckt: document.hidden };
       if (!o.vorschau.bilder && !o.vorschau.einfach) throw new Error('Vorschau steht: ' + JSON.stringify(o)); if (o.verdeckt.zeit < .5) throw new Error('Bild steht, wenn das Fenster verdeckt ist: ' + JSON.stringify(o));
       // Live im Kontrollfenster: Die unterste Zeile mit Warnungen, Sperren und Live beenden muss immer zu sehen sein, die Vorschau im Format des Bildes
-      const mess = ton => { const A = lvp.querySelector('[data-m=aud]'); if (ton) { A.classList.add('on'); lvp.querySelector('.lms').classList.add('e1'); } const l = lvp.querySelector('.lst').getBoundingClientRect(), p = pv.getBoundingClientRect(); return { ton, hoehe: pw.innerHeight, unten: Math.round(l.bottom), rollt: lvp.scrollHeight - lvp.clientHeight, vorschau: [Math.round(p.width), Math.round(p.height)], format: +(p.width / p.height / (cv.width / cv.height)).toFixed(3) }; };
+      const mess = ton => { const A = lvp.querySelector('[data-m=aud]'); if (ton) { A.classList.add('on'); lvp.querySelector('.lms').classList.add('e1'); } const l = lvp.querySelector('.lst').getBoundingClientRect(), p = pv.getBoundingClientRect(); return { ton, hoehe: pw.innerHeight, unten: Math.round(l.bottom), rollt: lvp.scrollHeight - lvp.clientHeight, vorschau: [Math.round(p.width), Math.round(p.height)], bildHoch: Math.round(Math.min(p.height, p.width * cv.height / cv.width)), format: +(pv.width / pv.height / (cv.width / cv.height)).toFixed(3), formenFrei: Math.round(lvp.querySelector('.lkr').getBoundingClientRect().top - Math.max(0, ...[...lvp.querySelectorAll('.fmg.lv .fm:not(.x)')].map(q => q.getBoundingClientRect().bottom))) }; };
       setLive(1, 1); await wait(900); o.live = [mess(0), mess(1)]; setLive(0, 1); await wait(300);
-      if (o.live.some(q => q.unten > q.hoehe + 1 || q.vorschau[1] < 50 || Math.abs(q.format - 1) > .06)) throw new Error('Live-Ansicht passt nicht ins Kontrollfenster: ' + JSON.stringify(o));
+      if (o.live.some(q => q.unten > q.hoehe + 1 || q.bildHoch < 100 || q.formenFrei < 0 || Math.abs(q.format - 1) > .06)) throw new Error('Live-Ansicht passt nicht ins Kontrollfenster: ' + JSON.stringify(o));
       await inv('selftest_close_ui'); await wait(1500); o.danach = await inv('selftest_windows'); o.zurueck = ui.ownerDocument === document && !pw;
       await openWin(true); await wait(1500); o.nochmal = !!pw && ui.ownerDocument === pw.document; if (pw) { pw.close(); await wait(1500); } o.nachClose = await inv('selftest_windows'); await inv('ui_destroy'); await wait(500); return o; });
     await step('leistung', async () => { const q = await RLT.power(); if (!q || typeof q.low !== 'boolean') throw new Error(JSON.stringify(q)); return { ...q, grund: pwrWhy(q) }; });
