@@ -1,0 +1,43 @@
+name: Versuch (macOS)
+# Einzelne Schritte des Selbsttests auf echten Macs messen. Läuft nur, wenn sich diese Datei ändert.
+on:
+  push:
+    branches: ['claude/dazzling-clarke-0asp97']
+    paths: ['.github/workflows/versuch.yml']
+permissions:
+  contents: read
+concurrency:
+  group: versuch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  versuch:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15, macos-14]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          shared-key: selbsttest
+      - name: Bauen
+        working-directory: desktop
+        run: |
+          npm ci
+          npx tauri build --debug --features selftest --bundles app
+      - name: Messen
+        run: |
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest" RIPPLE_SELFTEST_MODE=nur=umgebung,beamerversuch; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
+          "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 & P=$!
+          for i in $(seq 1 330); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null || true
+          cat "$RIPPLE_SELFTEST_DIR/start.json" || true; echo; cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
+          cd "$RIPPLE_SELFTEST_DIR"; for f in weg-*.png; do [ -f "$f" ] || continue; sips -s format jpeg -Z 480 "$f" --out "${f%.png}.jpg" > /dev/null; echo "BILD_ANFANG $f"; base64 -i "${f%.png}.jpg" | fold -w 1000; echo BILD_ENDE; done

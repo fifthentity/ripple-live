@@ -99,6 +99,16 @@ pub fn selftest_kill_web() {
     let _ = std::process::Command::new("pkill").args(["-9", "-f", "com.apple.WebKit.WebContent"]).status();
 }
 
+/// Ganzen Bildschirm festhalten: Zeigt, was wirklich zu sehen ist, auch in einem zweiten Fenster.
+#[tauri::command(async)]
+pub fn selftest_schirm(name: String) -> Result<(), String> {
+    if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err("Name".into());
+    }
+    let s = std::process::Command::new("screencapture").arg("-x").arg(dir().join(name + ".png")).status().map_err(|e| e.to_string())?;
+    s.success().then_some(()).ok_or_else(|| "screencapture".into())
+}
+
 /// Welcher Durchlauf? Leer = großer Selbsttest, „update“ = Update-Probe.
 #[tauri::command]
 pub fn selftest_mode() -> String {

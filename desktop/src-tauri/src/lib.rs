@@ -705,7 +705,9 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             selftest::selftest_pad,
             #[cfg(feature = "selftest")]
-            selftest::selftest_marke
+            selftest::selftest_marke,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_schirm
         ])
         .on_menu_event(|app, ev| {
             match ev.id().as_ref() {
