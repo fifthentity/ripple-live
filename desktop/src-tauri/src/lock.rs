@@ -62,7 +62,7 @@ pub async fn set_locked(app: AppHandle, on: bool) {
     }
     show_mark(&app);
     let mut ws: Vec<_> = app.webview_windows().into_iter().collect();
-    ws.sort_by_key(|(l, _)| l != "main"); // erst das Bild, dann das Interface: Es liegt oben und bekommt die Tasten
+    ws.sort_by_key(|(l, _)| if l.starts_with("ui-") { 2 } else { (l != "main") as u8 }); // erst die Bilder, dann das Interface: Es liegt oben und bekommt die Tasten
     if on {
         // Nach einem Absturz kommen die Fenster genau hier wieder.
         let a = app.clone();
@@ -74,7 +74,7 @@ pub async fn set_locked(app: AppHandle, on: bool) {
         schirm::trennen(&app);
         for (l, w) in &ws {
             // Füllt das Bild seinen Bildschirm schon, bleibt es nach dem Entsperren so
-            let known = COVERED.lock().unwrap().contains(l) || l == "main" && schirm::voll();
+            let known = COVERED.lock().unwrap().contains(l) || schirm::fuellt(l);
             if !known && !w.is_fullscreen().unwrap_or(false) && w.set_simple_fullscreen(true).is_ok() {
                 COVERED.lock().unwrap().push(l.clone());
             }
@@ -428,7 +428,7 @@ pub mod mac {
         };
         let want = match mode {
             0 => false,
-            1 => over("main"),
+            1 => app.webview_windows().keys().any(|l| !l.starts_with("ui-") && over(l)),
             _ => app.webview_windows().keys().any(|l| over(l)),
         };
         if want != HIDDEN.load(Ordering::SeqCst) {

@@ -645,6 +645,11 @@ pub fn run() {
             schirm::lage,
             schirm::bild_auf,
             schirm::bild_anstoss,
+            schirm::aus_an,
+            schirm::aus_auf,
+            schirm::aus_anstoss,
+            schirm::aus_da,
+            schirm::aus_weg,
             schirm::zurueckholen,
             schirm::vorn,
             schirm::wechseln,
@@ -749,12 +754,17 @@ pub fn run() {
                 .on_new_window(move |url, features| {
                     // window.open() der Web-App („Interface-Fenster“ / „Schwebend“) → echtes zweites Fenster,
                     // das mit dem Hauptfenster verbunden bleibt (gleiche WebView-Konfiguration).
-                    let label = format!("ui-{}", UI_N.fetch_add(1, Ordering::SeqCst));
-                    let b = WebviewWindowBuilder::new(&opener, &label, WebviewUrl::External(url))
+                    // Hat die Web-App es angekündigt, ist es das Bild für Beamer 2.
+                    let aus = schirm::aus_kommt();
+                    let label = format!("{}-{}", if aus { "aus" } else { "ui" }, UI_N.fetch_add(1, Ordering::SeqCst));
+                    let mut b = WebviewWindowBuilder::new(&opener, &label, WebviewUrl::External(url))
                         .inner_size(1280.0, 820.0)
                         .window_features(features)
                         .disable_drag_drop_handler()
-                        .title("Ripple Live – Interface");
+                        .title(if aus { "Ripple Live – Beamer 2" } else { "Ripple Live – Interface" });
+                    if aus {
+                        b = b.background_color(tauri::window::Color(0, 0, 0, 255));
+                    }
                     match b.build() {
                         Ok(window) => {
                             #[cfg(target_os = "macos")]
@@ -825,6 +835,10 @@ pub fn run() {
                     // Interface erst ins Hauptfenster zurückholen, dann schließen (die Web-App erledigt das).
                     api.prevent_close();
                     let _ = window.app_handle().emit_to("main", "ui-close-req", label);
+                } else if label.starts_with("aus-") {
+                    // Das Bild von Beamer 2 geht nur nach Rückfrage zu
+                    api.prevent_close();
+                    let _ = window.app_handle().emit_to("main", "aus-close-req", ());
                 } else if label == "main" {
                     api.prevent_close();
                     ende::request_quit(window.app_handle());

@@ -5,6 +5,8 @@
 (() => {
   const T = window.__TAURI__;
   if (!T || !T.core || !T.event) return;
+  // Zweiter Beamer: Die zweite Bildmaschine läuft in einem Rahmen und benutzt die Brücke der ersten
+  try { if (window.frameElement && window.frameElement.zbm) return; } catch (x) {}
   const inv = T.core.invoke, listen = T.event.listen;
   // crashed(): Wurde die App zuletzt nicht sauber beendet (oder die Seite im Betrieb neu geladen)? Dann stellt die Web-App alles wieder her.
   window.RLT = {
@@ -18,6 +20,9 @@
     lage: cb => Promise.resolve(listen('lage', e => cb(e.payload))).then(() => inv('lage')).then(cb).catch(() => {}),
     bildAuf: (schirm, voll) => inv('bild_auf', { schirm: schirm == null ? null : schirm, voll }), zurueck: () => inv('zurueckholen'),
     anstoss: stark => inv('bild_anstoss', { stark: !!stark }), vorn: was => inv('vorn', { was }), wechseln: () => inv('wechseln'),
+    // Zweiter Beamer: ausAn kündigt sein Fenster an, ausAuf legt es auf einen Bildschirm (Antwort: dessen Name, leer = keiner frei)
+    ausAn: an => inv('aus_an', { an: !!an }), ausAuf: (schirm, voll, name) => inv('aus_auf', { schirm: schirm == null ? null : schirm, voll: !!voll, name: name || null }),
+    ausAnstoss: stark => inv('aus_anstoss', { stark: !!stark }), ausDa: () => inv('aus_da'), ausWeg: () => inv('aus_weg'),
     // Protokoll in einer Datei auf diesem Rechner
     protokoll: zeilen => inv('protokoll', { zeilen }), protokollLesen: kb => inv('protokoll_lesen', { kb }), protokollZeigen: () => inv('protokoll_zeigen'),
     // Beenden: gesehen = die Warnung steht, nein = weiterspielen, ja = lange genug gehalten
@@ -310,6 +315,7 @@
     window.toggleFS = async () => { try { if (agVoll() && LV.lock) return lockMsg(); await agAuf(null, !agVoll()); } catch (er) { say('Bildschirm füllen: ' + er); } };
     addEventListener('keydown', e => { try { if (e.key === 'Escape' && !e.defaultPrevented && !LV.lock && agVoll() && !document.querySelector('.dlg,.ende')) agAuf(null, 0); } catch (x) {} });
     listen('menu', e => { try { if (e.payload === 'wechsel') agTab(); else if (e.payload === 'voll') toggleFS(); else if (e.payload === 'holen') agHol(); } catch (x) {} });
+    listen('aus-close-req', () => { try { zbAus(); } catch (x) {} });
     listen('quit-ask', () => { try { enFrage(); } catch (x) {} });
     // Reste von vor einem Neustart des Web-Teils: Dieses Kontrollfenster gehört zu keiner Seite mehr
     inv('ui_destroy').catch(() => {});

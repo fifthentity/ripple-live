@@ -33,6 +33,7 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Au
 | `start` | das Startbild: so sah es beim Sichern aus |
 | `szenen` | Liste der Szenen |
 | `mapping` | Flächen und Objekte, ihre Lagen, die Mapping-Speicher, Bildformat, Foto der Wand |
+| `beamer2` | Zustand des zweiten Beamers, siehe unten. Fehlt, wenn nie einer benutzt wurde (seit App-Version 0.68) |
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler. `festGesperrt`: von Hand gesperrte, die auch Evolve in Ruhe lässt |
 | `evolve` | Set & Forget: `w` Welt (`0` nur Klangskulptur, `1` nur Prisma Legacy, `2` beide), `f` Farben wandern mit, `e` eigene Szenen kommen vor (jeweils `1` oder `0`) |
@@ -90,6 +91,25 @@ Seit Version 0.65 kommen in der Klangskulptur zwölf Formen dazu: Schwarzes Loch
 Seit Version 0.66 kommen in der Klangskulptur acht Formen dazu: Facettenauge, Mantis, Libelle, Fühler, Glühwürmchen, Qualle, Quallen und Freie Skulptur. Die Schritte von 1/31 sind aufgebraucht, deshalb liegen sie dazwischen: `Figur` ist (0,37 bis 7,37) geteilt durch 31, also rund 0.012, 0.044, 0.076, 0.109, 0.141, 0.173, 0.206 und 0.238. Drei Stellen nach dem Komma genügen. Bei der Freien Skulptur wirken vier Regler anders: `Verdrehung` und `Gestalt` verschieben den Lichtpunkt nach links und rechts, hoch und runter, `Verbiegen` ist die Weite seiner eigenen Bahn, `Länge` die Länge der Schlieren. Eine ältere Version der App zeigt statt der neuen Formen eine der alten. Im Mapping sind die Objektarten 63 bis 66 dazugekommen: Facettenauge, Libelle, Qualle und Glühwürmchen.
 
 Seit Version 0.64 gibt es den Regler `Kaputt` (`0` ganz bis `1` Staub). Der Regler `Zerfall` wirkt nur noch, wenn `kontrolle.au` nicht `0` ist. In `belegung` und `farben` steht `xb` für Gamepads: `n0` bis `n16` Tasten, `c0` und `c1` Abzüge, `j0` und `j1` Sticks.
+
+### Der zweite Beamer
+
+`beamer2` enthält alles, was Beamer 2 für sich hat, in denselben Feldern wie oben:
+
+```json
+"beamer2": {
+  "inhalt": "eigener",
+  "start": { … },
+  "mapping": { … },
+  "ablauf": { … }
+}
+```
+
+- `inhalt`: `eigener` Look, `wieBeamer1`, `nurObjekte` oder `schwarz`.
+- `start` ist das Startbild von Beamer 2, `mapping` seine Flächen, Objekte, Ecken und sein Foto der Wand.
+- Szenen, Medien, Controller und Musik-Reaktion gelten für beide Beamer und stehen nur einmal in der Datei.
+- Eine Szene, die auf Beamer 2 samt Mapping gespeichert wurde, trägt `"beamer": 2`. Auf Beamer 1 geladen ändert sie dort nur den Look, nicht das Mapping.
+- Ältere App-Versionen überspringen den Abschnitt und öffnen Beamer 1 wie gewohnt.
 
 ### Controller
 

@@ -2,6 +2,7 @@
 // Ist er wieder da oder ändert er seine Auflösung, legt sich das Bild von selbst wieder darauf.
 // Das Bild füllt den Bildschirm als einfaches Fenster ohne Rahmen, nicht im Vollbild von macOS: Das legt einen eigenen
 // Schreibtisch an, und der wandert beim Abziehen des Beamers irgendwohin.
+// Mit zwei Beamern gibt es zwei Bildfenster: „main“ (Bild 1) und „aus-…“ (Bild 2). Jedes hat seinen Bildschirm und wird für sich überwacht.
 use crate::{
     lock::{self, on_main},
     protokoll::notiz,
@@ -10,7 +11,7 @@ use crate::{
 use serde::Serialize;
 use std::{
     sync::{
-        atomic::{AtomicBool, AtomicU32, Ordering},
+        atomic::{AtomicBool, Ordering},
         Mutex, MutexGuard,
     },
     thread,
@@ -57,6 +58,13 @@ pub struct Lage {
     schlaeft: bool,
     /// Auf diesen Bildschirm wartet das Bild gerade
     wartet: Option<String>,
+    /// Dasselbe für das Bild des zweiten Beamers, wenn er an ist
+    aus_da: bool,
+    aus: Option<usize>,
+    aus_voll: bool,
+    aus_sichtbar: bool,
+    aus_klein: bool,
+    aus_wartet: Option<String>,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -65,25 +73,46 @@ struct Ziel {
     eigen: bool,
 }
 
-static VOLL: AtomicBool = AtomicBool::new(false);
-static ZIEL: Mutex<Option<Ziel>> = Mutex::new(None);
-static WARTET: Mutex<Option<String>> = Mutex::new(None);
+/// Welches Bild? 0 = Bild 1, 1 = Bild 2. So sind auch die Felder darunter gezählt
+const EINS: usize = 0;
+const ZWEI: usize = 1;
+static VOLL: [AtomicBool; 2] = [AtomicBool::new(false), AtomicBool::new(false)];
+static ZIEL: [Mutex<Option<Ziel>>; 2] = [Mutex::new(None), Mutex::new(None)];
+static WARTET: [Mutex<Option<String>>; 2] = [Mutex::new(None), Mutex::new(None)];
 static GERADE: AtomicBool = AtomicBool::new(false);
 /// Bildrahmen, wie er zuletzt gemessen wurde
-static RAHMEN: Mutex<[f64; 4]> = Mutex::new([0.0; 4]);
+static RAHMEN: [Mutex<[f64; 4]>; 2] = [Mutex::new([0.0; 4]), Mutex::new([0.0; 4])];
 
 fn auf<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 pub fn voll() -> bool {
-    VOLL.load(Ordering::SeqCst)
+    VOLL[EINS].load(Ordering::SeqCst)
+}
+
+/// Füllt dieses Fenster als Bild seinen Bildschirm?
+pub fn fuellt(label: &str) -> bool {
+    label == "main" && voll() || label.starts_with("aus-") && VOLL[ZWEI].load(Ordering::SeqCst)
+}
+
+/// Fenster mit diesem Anfang im Namen, das neueste zuletzt
+fn reihe(app: &AppHandle, vor: &str) -> Vec<WebviewWindow> {
+    let mut l: Vec<_> = app.webview_windows().into_iter().filter(|(l, _)| l.starts_with(vor)).collect();
+    l.sort_by_key(|(l, _)| l[vor.len()..].parse::<u32>().unwrap_or(0));
+    l.into_iter().map(|(_, w)| w).collect()
 }
 
 fn ui(app: &AppHandle) -> Option<WebviewWindow> {
-    let mut l: Vec<_> = app.webview_windows().into_iter().filter(|(l, _)| l.starts_with("ui-")).collect();
-    l.sort_by_key(|(l, _)| l[3..].parse::<u32>().unwrap_or(0));
-    l.pop().map(|(_, w)| w)
+    reihe(app, "ui-").pop()
+}
+
+fn bild(app: &AppHandle, k: usize) -> Option<WebviewWindow> {
+    if k == EINS {
+        app.get_webview_window("main")
+    } else {
+        reihe(app, "aus-").pop()
+    }
 }
 
 /// macOS rechnet über alle Bildschirme in Punkten, andere Systeme in Pixeln.
@@ -141,13 +170,15 @@ fn schirme(w: &WebviewWindow) -> Vec<Schirm> {
 /// Nur auf dem Haupt-Thread.
 fn lage_(app: &AppHandle) -> Lage {
     let Some(w) = app.get_webview_window("main") else { return Lage::default() };
-    let (u, l) = (ui(app), schirme(&w));
+    let (u, l, z) = (ui(app), schirme(&w), bild(app, ZWEI));
     let wo = |r: [f64; 4]| {
         let (x, y) = (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0);
         l.iter().position(|s| s.enthaelt(x, y))
     };
     let r = rahmen(&w);
-    *auf(&RAHMEN) = r;
+    *auf(&RAHMEN[EINS]) = r;
+    let r2 = z.as_ref().map(rahmen);
+    *auf(&RAHMEN[ZWEI]) = r2.unwrap_or_default();
     let vorn = |w: &WebviewWindow| w.is_focused().unwrap_or(false);
     #[allow(unused_mut)]
     let mut o = Lage {
@@ -157,11 +188,20 @@ fn lage_(app: &AppHandle) -> Lage {
         sichtbar: true,
         klein: w.is_minimized().unwrap_or(false),
         vorn: if vorn(&w) { "bild" } else if u.as_ref().is_some_and(vorn) { "ui" } else { "" }.into(),
-        wartet: auf(&WARTET).clone(),
+        wartet: auf(&WARTET[EINS]).clone(),
+        aus_da: z.is_some(),
+        aus: r2.and_then(wo),
+        aus_voll: z.is_some() && VOLL[ZWEI].load(Ordering::SeqCst),
+        aus_sichtbar: true,
+        aus_klein: z.as_ref().is_some_and(|z| z.is_minimized().unwrap_or(false)),
+        aus_wartet: auf(&WARTET[ZWEI]).clone().filter(|_| z.is_some()),
         ..Default::default()
     };
     #[cfg(target_os = "macos")]
     {
+        if let Some(z) = &z {
+            o.aus_sichtbar = mac::sichtbar(z).0;
+        }
         (o.sichtbar, o.versteckt) = mac::sichtbar(&w);
         (o.gespiegelt, o.schlaeft) = mac::anzeigen();
     }
@@ -195,8 +235,8 @@ fn fuellen(w: &WebviewWindow, an: bool) {
     let _ = w.set_simple_fullscreen(an);
 }
 
-/// Bild auf Bildschirm `i` legen (ohne Angabe: dort, wo es liegt) und ihn füllen – oder als Fenster zeigen.
-fn legen(app: &AppHandle, i: Option<usize>, an: bool) -> Result<(), String> {
+/// Bild `k` auf Bildschirm `i` legen (ohne Angabe: dort, wo es liegt) und ihn füllen – oder als Fenster zeigen.
+fn legen(app: &AppHandle, k: usize, i: Option<usize>, an: bool) -> Result<(), String> {
     let t = std::time::Instant::now();
     while GERADE.swap(true, Ordering::SeqCst) {
         if t.elapsed() > Duration::from_secs(5) {
@@ -204,20 +244,21 @@ fn legen(app: &AppHandle, i: Option<usize>, an: bool) -> Result<(), String> {
         }
         thread::sleep(Duration::from_millis(40));
     }
-    let r = legen_(app, i, an);
+    let r = legen_(app, k, i, an);
     GERADE.store(false, Ordering::SeqCst);
     r
 }
 
-fn legen_(app: &AppHandle, i: Option<usize>, an: bool) -> Result<(), String> {
-    let w = app.get_webview_window("main").ok_or("kein Bildfenster")?;
+fn legen_(app: &AppHandle, k: usize, i: Option<usize>, an: bool) -> Result<(), String> {
+    let w = bild(app, k).ok_or("kein Bildfenster")?;
     ohne_macvoll(&w);
     let a = app.clone();
     let l = on_main(app, move || lage_(&a)).ok_or("App antwortet nicht")?;
-    let nr = i.or(l.bild).unwrap_or(0);
+    let liegt = if k == EINS { l.bild } else { l.aus };
+    let nr = i.or(liegt).unwrap_or(0);
     let z = l.schirme.get(nr).cloned().ok_or("Diesen Bildschirm gibt es nicht mehr")?;
-    let (a, b, war) = (w.clone(), z.clone(), voll());
-    let umzug = i.is_some_and(|i| l.bild != Some(i));
+    let (a, b, war) = (w.clone(), z.clone(), VOLL[k].load(Ordering::SeqCst));
+    let umzug = i.is_some_and(|i| liegt != Some(i));
     // Schon bildschirmfüllend: nur den Rahmen setzen, dann blitzt kein Fensterrahmen auf
     let direkt = cfg!(target_os = "macos") && war && an;
     on_main(app, move || {
@@ -234,7 +275,9 @@ fn legen_(app: &AppHandle, i: Option<usize>, an: bool) -> Result<(), String> {
             fuellen(&a, false);
         }
         if umzug || an && !b.enthaelt(rahmen(&a)[0] + 1.0, rahmen(&a)[1] + 1.0) {
-            setze(&a, [b.x + b.b * 0.1, b.y + b.h * 0.1, (b.b * 0.8).max(720.0).min(b.b), (b.h * 0.8).max(480.0).min(b.h)]);
+            // Bild 2 als Fenster: klein und oben rechts, damit es das Kontrollfenster nicht zudeckt
+            let r = if k == ZWEI && !an { [b.x + b.b * 0.62, b.y + b.h * 0.05, b.b * 0.36, b.b * 0.36 * 0.5625 + 28.0] } else { [b.x + b.b * 0.1, b.y + b.h * 0.1, (b.b * 0.8).max(720.0).min(b.b), (b.h * 0.8).max(480.0).min(b.h)] };
+            setze(&a, r);
         }
     });
     if an && !direkt {
@@ -242,33 +285,58 @@ fn legen_(app: &AppHandle, i: Option<usize>, an: bool) -> Result<(), String> {
         let a = w.clone();
         on_main(app, move || fuellen(&a, true));
     }
-    VOLL.store(an, Ordering::SeqCst);
-    *auf(&WARTET) = None;
-    *auf(&ZIEL) = an.then(|| Ziel { name: z.name.clone(), eigen: z.eigen });
+    VOLL[k].store(an, Ordering::SeqCst);
+    *auf(&WARTET[k]) = None;
+    *auf(&ZIEL[k]) = an.then(|| Ziel { name: z.name.clone(), eigen: z.eigen });
     let andere = l.schirme.len() > 1;
     #[cfg(target_os = "macos")]
     {
         let a = w.clone();
         on_main(app, move || mac::ueberall(&a, an && andere));
     }
+    let andere_auf = if k == EINS { l.aus.filter(|_| l.aus_voll) } else { l.bild.filter(|_| l.voll) };
     if an {
-        daneben(app, nr, &l.schirme);
+        daneben(app, &[Some(nr), andere_auf], &l.schirme);
     }
-    anstoss(app, false);
-    notiz(&format!("Bild liegt auf „{}“ ({}×{}), {}", z.name, z.b, z.h, if an { "füllt ihn" } else { "als Fenster" }));
+    anstoss(app, k, false);
+    notiz(&format!("{} liegt auf „{}“ ({}×{}), {}", NAME[k], z.name, z.b, z.h, if an { "füllt ihn" } else { "als Fenster" }));
     let _ = andere;
     Ok(())
 }
 
-/// Das Kontrollfenster gehört nie auf den Bildschirm mit dem Bild, solange es einen anderen gibt.
-fn daneben(app: &AppHandle, bild: usize, l: &[Schirm]) {
+const NAME: [&str; 2] = ["Bild", "Bild 2"];
+
+/// Legt ein Bild auf Bildschirm `i`. Liegt dort schon das andere, tauschen die beiden ihre Plätze.
+fn umlegen(app: &AppHandle, k: usize, i: Option<usize>, an: bool) -> Result<(), String> {
+    let a = app.clone();
+    let l = on_main(app, move || lage_(&a)).ok_or("App antwortet nicht")?;
+    legen(app, k, i, an)?;
+    let (hier, dort, dort_voll) = if k == EINS { (l.bild.filter(|_| l.voll), l.aus, l.aus_voll) } else { (l.aus.filter(|_| l.aus_voll), l.bild, l.voll) };
+    let nr = i.or(if k == EINS { l.bild } else { l.aus });
+    if !an || !dort_voll || dort != nr {
+        return Ok(());
+    }
+    match platz(hier, nr, &l.schirme) {
+        Some(f) => legen(app, 1 - k, Some(f), true),
+        // Kein zweiter Beamer da: Das andere Bild läuft als Fenster auf dem Laptop weiter
+        None => legen(app, 1 - k, l.schirme.iter().position(|s| s.eigen), false),
+    }
+}
+
+/// Wohin mit einem Bild, wenn `besetzt` schon vergeben ist? Am liebsten auf `gern`, sonst auf den ersten freien Beamer.
+fn platz(gern: Option<usize>, besetzt: Option<usize>, l: &[Schirm]) -> Option<usize> {
+    gern.filter(|g| Some(*g) != besetzt && *g < l.len()).or_else(|| l.iter().enumerate().position(|(i, s)| !s.eigen && Some(i) != besetzt))
+}
+
+/// Das Kontrollfenster gehört nie auf einen Bildschirm mit Bild, solange es einen anderen gibt.
+fn daneben(app: &AppHandle, bilder: &[Option<usize>], l: &[Schirm]) {
     let Some(u) = ui(app) else { return };
-    let a = l.get(bild).cloned().unwrap_or_default();
-    let frei = l.iter().enumerate().filter(|(i, _)| *i != bild).map(|(_, s)| s);
+    let besetzt: Vec<Schirm> = bilder.iter().flatten().filter_map(|i| l.get(*i).cloned()).collect();
+    let frei = l.iter().enumerate().filter(|(i, _)| !bilder.contains(&Some(*i))).map(|(_, s)| s);
     let ziel = frei.clone().find(|s| s.eigen).or_else(|| frei.clone().next()).cloned();
     on_main(app, move || {
         let r = rahmen(&u);
-        if let Some(s) = ziel.filter(|_| a.enthaelt(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)) {
+        if let Some(s) = ziel.filter(|_| besetzt.iter().any(|a| a.enthaelt(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))) {
             if !u.is_fullscreen().unwrap_or(false) {
                 let (b, h) = (r[2].min(s.b), r[3].min(s.h));
                 setze(&u, [s.x + (s.b - b) / 2.0, s.y + (s.h - h) / 2.0, b, h]);
@@ -284,8 +352,8 @@ fn daneben(app: &AppHandle, bild: usize, l: &[Schirm]) {
 pub fn trennen(app: &AppHandle) {
     let a = app.clone();
     if let Some(l) = on_main(app, move || lage_(&a)) {
-        if let (Some(b), true) = (l.bild, l.schirme.len() > 1) {
-            daneben(app, b, &l.schirme);
+        if l.bild.is_some() && l.schirme.len() > 1 {
+            daneben(app, &[l.bild, l.aus.filter(|_| l.aus_voll)], &l.schirme);
         }
     }
 }
@@ -295,28 +363,102 @@ pub fn bild_auf(app: AppHandle, schirm: Option<usize>, voll: bool) -> Result<(),
     if lock::LOCKED.load(Ordering::SeqCst) {
         return Err("gesperrt".into());
     }
-    legen(&app, schirm, voll)
+    umlegen(&app, EINS, schirm, voll)
+}
+
+// ---------- Zweiter Beamer ----------
+
+/// Die Web-App öffnet gleich das Fenster für Beamer 2: Das nächste neue Fenster ist dann kein Kontrollfenster.
+static KOMMT: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+
+#[tauri::command]
+pub fn aus_an(an: bool) {
+    *auf(&KOMMT) = an.then(std::time::Instant::now);
+}
+
+pub fn aus_kommt() -> bool {
+    auf(&KOMMT).take().is_some_and(|t| t.elapsed() < Duration::from_secs(8))
+}
+
+/// Bild 2 läuft: Ältere Fenster von Beamer 2 (von vor einem Absturz des Web-Teils) gehören zu keiner Seite mehr.
+#[tauri::command(async)]
+pub fn aus_da(app: AppHandle) {
+    let mut l = reihe(&app, "aus-");
+    l.pop();
+    for w in l {
+        let _ = w.destroy();
+    }
+}
+
+#[tauri::command(async)]
+pub fn aus_weg(app: AppHandle) {
+    VOLL[ZWEI].store(false, Ordering::SeqCst);
+    *auf(&ZIEL[ZWEI]) = None;
+    *auf(&WARTET[ZWEI]) = None;
+    for w in reihe(&app, "aus-") {
+        let _ = w.destroy();
+    }
+    notiz("Bild 2 ist aus");
+}
+
+/// Bild 2 auf einen Bildschirm legen. Ohne Angabe: auf den gemerkten (`name`), sonst auf den ersten Beamer, auf dem nicht schon Bild 1 liegt.
+/// Antwort: Name des Bildschirms, oder leer, wenn keiner frei ist (dann bleibt es ein Fenster auf dem Laptop).
+#[tauri::command(async)]
+pub fn aus_auf(app: AppHandle, schirm: Option<usize>, voll: bool, name: Option<String>) -> Result<String, String> {
+    if lock::LOCKED.load(Ordering::SeqCst) {
+        return Err("gesperrt".into());
+    }
+    let a = app.clone();
+    let l = on_main(&app, move || lage_(&a)).ok_or("App antwortet nicht")?;
+    if !l.aus_da {
+        return Err("Beamer 2 ist aus".into());
+    }
+    let eins = l.bild.filter(|_| l.voll);
+    let i = schirm.or_else(|| {
+        let gern = name.and_then(|n| l.schirme.iter().position(|s| s.name == n)).or(l.aus.filter(|i| l.aus_voll || !l.schirme[*i].eigen));
+        platz(gern, eins, &l.schirme)
+    });
+    match i {
+        Some(i) => {
+            umlegen(&app, ZWEI, Some(i), voll)?;
+            Ok(l.schirme.get(i).map(|s| s.name.clone()).unwrap_or_default())
+        }
+        None => {
+            legen(&app, ZWEI, l.schirme.iter().position(|s| s.eigen), false)?;
+            daneben(&app, &[eins], &l.schirme);
+            Ok(String::new())
+        }
+    }
+}
+
+#[tauri::command(async)]
+pub fn aus_anstoss(app: AppHandle, stark: bool) {
+    notiz(if stark { "Bild 2: Bildtakt kräftig angestoßen" } else { "Bild 2: Bildtakt angestoßen" });
+    anstoss(&app, ZWEI, stark);
 }
 
 /// Macht WebKit klar, dass sich der Bildschirm geändert hat: Es fordert dann seinen Bildtakt neu an. `stark`: dazu die Größe kurz um einen Punkt ändern.
-fn anstoss(app: &AppHandle, stark: bool) {
+/// Das jeweils andere Bild bleibt dabei unberührt.
+fn anstoss(app: &AppHandle, k: usize, stark: bool) {
     #[cfg(target_os = "macos")]
     {
         let a = app.clone();
         on_main(app, move || {
-            for (_, w) in a.webview_windows() {
-                mac::anstoss(&w, stark);
+            for (l, w) in a.webview_windows() {
+                if l.starts_with("aus-") == (k == ZWEI) {
+                    mac::anstoss(&w, stark);
+                }
             }
         });
     }
     #[cfg(not(target_os = "macos"))]
-    let _ = (app, stark);
+    let _ = (app, k, stark);
 }
 
 #[tauri::command(async)]
 pub fn bild_anstoss(app: AppHandle, stark: bool) {
     notiz(if stark { "Bildtakt kräftig angestoßen" } else { "Bildtakt angestoßen" });
-    anstoss(&app, stark);
+    anstoss(&app, EINS, stark);
 }
 
 /// „Bild zurückholen“: egal wo es steckt, wieder sichtbar machen und neu auf seinen Bildschirm legen.
@@ -327,12 +469,17 @@ pub fn zurueckholen(app: AppHandle) -> Result<(), String> {
     let l = on_main(&app, move || lage_(&a)).ok_or("App antwortet nicht")?;
     #[cfg(target_os = "macos")]
     on_main(&app, mac::zeigen);
-    let ziel = auf(&ZIEL).clone();
+    let ziel = auf(&ZIEL[EINS]).clone();
+    let zwei = auf(&ZIEL[ZWEI]).clone().and_then(|z| finde(&z, &l.schirme)).filter(|_| l.aus_voll);
     // Gewünschter Bildschirm, sonst der erste, der nicht der Laptop ist, sonst wo es liegt
-    let i = ziel.and_then(|z| finde(&z, &l.schirme)).or_else(|| (l.ui.is_some() || voll()).then(|| l.schirme.iter().position(|s| !s.eigen)).flatten()).or(l.bild).unwrap_or(0);
+    let i = ziel.and_then(|z| finde(&z, &l.schirme)).or_else(|| (l.ui.is_some() || voll()).then(|| platz(None, zwei, &l.schirme)).flatten()).or(l.bild).unwrap_or(0);
     let an = voll() || l.schirme.get(i).is_some_and(|s| !s.eigen);
-    legen(&app, Some(i), an)?;
-    anstoss(&app, true);
+    legen(&app, EINS, Some(i), an)?;
+    anstoss(&app, EINS, true);
+    if let Some(z) = zwei {
+        legen(&app, ZWEI, Some(z), true)?;
+        anstoss(&app, ZWEI, true);
+    }
     Ok(())
 }
 
@@ -385,10 +532,10 @@ pub fn frage_vorn(app: &AppHandle) {
 
 /// Vor dem Ende: normaler Fensterrahmen, damit die App beim nächsten Mal nicht ohne Titelleiste startet.
 pub fn aufraeumen(app: &AppHandle) {
-    if !VOLL.swap(false, Ordering::SeqCst) {
+    if !VOLL[EINS].swap(false, Ordering::SeqCst) {
         return;
     }
-    *auf(&ZIEL) = None;
+    *auf(&ZIEL[EINS]) = None;
     if let Some(w) = app.get_webview_window("main") {
         on_main(app, move || fuellen(&w, false));
     }
@@ -411,6 +558,12 @@ fn beschreibe(l: &Lage) -> String {
     }
     if let Some(n) = &l.wartet {
         t += &format!(" | wartet auf „{n}“");
+    }
+    if l.aus_da {
+        t += &format!(" | Bild 2 auf {}{}{}{}", wo(l.aus), if l.aus_voll { " (füllt)" } else { "" }, if l.aus_sichtbar { "" } else { ", nicht sichtbar" }, if l.aus_klein { ", im Dock" } else { "" });
+        if let Some(n) = &l.aus_wartet {
+            t += &format!(", wartet auf „{n}“");
+        }
     }
     t
 }
@@ -446,10 +599,8 @@ fn faellig(fehl: u32, gleich: u32) -> bool {
 /// Jede Sekunde: Stimmt noch alles? Änderungen gehen ins Protokoll und an die Web-App.
 pub fn watch(app: AppHandle) {
     thread::spawn(move || {
-        let (mut alt, mut stumm, mut gleich, mut letzt) = (Lage::default(), 0u32, 0u32, Tun::Nichts);
-        // Womit das letzte Neulegen begann. Sieht es danach genauso aus, liegt das Bild so gut, wie es hier geht
-        let mut vor: Option<(Schirm, [f64; 4])> = None;
-        static FEHL: AtomicU32 = AtomicU32::new(0);
+        let (mut alt, mut stumm) = (Lage::default(), 0u32);
+        let mut w = [Wacht::default(), Wacht::default()];
         loop {
             thread::sleep(Duration::from_millis(1000));
             let a = app.clone();
@@ -474,55 +625,83 @@ pub fn watch(app: AppHandle) {
                 let _ = app.emit_to("main", "lage", &l);
                 alt = l.clone();
             }
-            if !voll() || GERADE.load(Ordering::SeqCst) {
-                gleich = 0;
-                continue;
-            }
-            let ziel = auf(&ZIEL).clone();
-            // Wer die App im laufenden Betrieb von Hand ausblendet, meint das ernst, außer im Live-Modus
-            let mut m = l.clone();
-            if !LIVE.load(Ordering::SeqCst) && !lock::LOCKED.load(Ordering::SeqCst) {
-                (m.klein, m.versteckt) = (false, false);
-            }
-            let r = *auf(&RAHMEN);
-            let mut t = plan(ziel.as_ref(), l.wartet.is_some(), &m, r);
-            if let (Tun::Legen(i), false, Some((s, q))) = (t, l.wartet.is_some() || m.klein || m.versteckt, &vor) {
-                if *s == l.schirme[i] && (0..4).all(|k| (q[k] - r[k]).abs() < 2.0) {
-                    t = Tun::Nichts;
-                }
-            }
-            gleich = if t == letzt { gleich + 1 } else { 0 };
-            letzt = t;
-            match t {
-                Tun::Nichts => FEHL.store(0, Ordering::SeqCst),
-                Tun::Weg => {
-                    // Ein neuer Ausfall zählt nicht zu den Fehlversuchen davor (Wackelkontakt am Kabel)
-                    FEHL.store(0, Ordering::SeqCst);
-                    vor = None;
-                    let n = ziel.map(|z| z.name).unwrap_or_default();
-                    notiz(&format!("Bildschirm „{n}“ ist weg: Bild läuft weiter und wartet auf ihn"));
-                    *auf(&WARTET) = Some(n);
-                    if !lock::LOCKED.load(Ordering::SeqCst) {
-                        holen(&app, false);
-                    }
-                }
-                // Erst nach zwei ruhigen Sekunden: Beim Einstecken ordnet macOS mehrmals um
-                Tun::Legen(i) if faellig(FEHL.load(Ordering::SeqCst), gleich) => {
-                    FEHL.fetch_add(1, Ordering::SeqCst);
-                    notiz(&format!("Bild wird neu auf „{}“ gelegt (lag bei {:.0},{:.0} {:.0}×{:.0})", l.schirme[i].name, r[0], r[1], r[2], r[3]));
-                    vor = Some((l.schirme[i].clone(), r));
-                    #[cfg(target_os = "macos")]
-                    on_main(&app, mac::zeigen);
-                    if let Err(e) = legen(&app, Some(i), true) {
-                        notiz(&format!("Neu legen ging nicht: {e}"));
-                    }
-                    anstoss(&app, true);
-                    gleich = 0;
-                }
-                Tun::Legen(_) => {}
+            // Jedes Bild für sich: Fällt ein Beamer aus, bleibt der andere unberührt
+            for (k, w) in w.iter_mut().enumerate() {
+                w.schau(&app, k, &l);
             }
         }
     });
+}
+
+/// Was sich der Beobachter je Bild merkt.
+struct Wacht {
+    gleich: u32,
+    letzt: Tun,
+    /// Womit das letzte Neulegen begann. Sieht es danach genauso aus, liegt das Bild so gut, wie es hier geht
+    vor: Option<(Schirm, [f64; 4])>,
+    fehl: u32,
+}
+
+impl Default for Wacht {
+    fn default() -> Self {
+        Wacht { gleich: 0, letzt: Tun::Nichts, vor: None, fehl: 0 }
+    }
+}
+
+impl Wacht {
+    fn schau(&mut self, app: &AppHandle, k: usize, l: &Lage) {
+        if !VOLL[k].load(Ordering::SeqCst) || k == ZWEI && !l.aus_da || GERADE.load(Ordering::SeqCst) {
+            self.gleich = 0;
+            return;
+        }
+        let ziel = auf(&ZIEL[k]).clone();
+        let wartet = auf(&WARTET[k]).is_some();
+        // Wer die App im laufenden Betrieb von Hand ausblendet, meint das ernst, außer im Live-Modus
+        let mut m = l.clone();
+        if k == ZWEI {
+            m.klein = l.aus_klein;
+        }
+        if !LIVE.load(Ordering::SeqCst) && !lock::LOCKED.load(Ordering::SeqCst) {
+            (m.klein, m.versteckt) = (false, false);
+        }
+        let r = *auf(&RAHMEN[k]);
+        let mut t = plan(ziel.as_ref(), wartet, &m, r);
+        if let (Tun::Legen(i), false, Some((s, q))) = (t, wartet || m.klein || m.versteckt, &self.vor) {
+            if *s == l.schirme[i] && (0..4).all(|k| (q[k] - r[k]).abs() < 2.0) {
+                t = Tun::Nichts;
+            }
+        }
+        self.gleich = if t == self.letzt { self.gleich + 1 } else { 0 };
+        self.letzt = t;
+        match t {
+            Tun::Nichts => self.fehl = 0,
+            Tun::Weg => {
+                // Ein neuer Ausfall zählt nicht zu den Fehlversuchen davor (Wackelkontakt am Kabel)
+                self.fehl = 0;
+                self.vor = None;
+                let n = ziel.map(|z| z.name).unwrap_or_default();
+                notiz(&format!("Bildschirm „{n}“ ist weg: {} läuft weiter und wartet auf ihn", NAME[k]));
+                *auf(&WARTET[k]) = Some(n);
+                if !lock::LOCKED.load(Ordering::SeqCst) {
+                    holen(app, false);
+                }
+            }
+            // Erst nach zwei ruhigen Sekunden: Beim Einstecken ordnet macOS mehrmals um
+            Tun::Legen(i) if faellig(self.fehl, self.gleich) => {
+                self.fehl += 1;
+                notiz(&format!("{} wird neu auf „{}“ gelegt (lag bei {:.0},{:.0} {:.0}×{:.0})", NAME[k], l.schirme[i].name, r[0], r[1], r[2], r[3]));
+                self.vor = Some((l.schirme[i].clone(), r));
+                #[cfg(target_os = "macos")]
+                on_main(app, mac::zeigen);
+                if let Err(e) = legen(app, k, Some(i), true) {
+                    notiz(&format!("Neu legen ging nicht: {e}"));
+                }
+                anstoss(app, k, true);
+                self.gleich = 0;
+            }
+            Tun::Legen(_) => {}
+        }
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -717,6 +896,20 @@ mod tests {
         // Alle Bildschirme kurz weg (macOS ordnet um): abwarten
         l.schirme.clear();
         assert_eq!(plan(Some(&z), false, &l, voll), Tun::Nichts);
+    }
+
+    #[test]
+    fn zwei_beamer_nie_auf_demselben() {
+        let l = [s("Laptop", 0.0, 1512.0, 982.0, true), s("A", 1512.0, 1920.0, 1080.0, false), s("B", 3432.0, 1920.0, 1080.0, false)];
+        // Bild 1 auf A: Bild 2 kommt auf B, auch wenn A gewünscht war
+        assert_eq!(platz(None, Some(1), &l), Some(2));
+        assert_eq!(platz(Some(1), Some(1), &l), Some(2));
+        assert_eq!(platz(Some(2), Some(1), &l), Some(2));
+        // Tauschen: Bild 2 geht dorthin, wo Bild 1 lag
+        assert_eq!(platz(Some(1), Some(2), &l), Some(1));
+        // Nur ein Beamer, und der ist belegt: kein Platz, nie auf den Laptop
+        assert_eq!(platz(None, Some(1), &l[..2]), None);
+        assert_eq!(platz(None, None, &l), Some(1));
     }
 
     #[test]

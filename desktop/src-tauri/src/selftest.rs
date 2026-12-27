@@ -139,12 +139,13 @@ pub fn selftest_terminate(app: AppHandle) -> bool {
 
 /// Zweiten Bildschirm dieser Größe einstecken (0 = abziehen). macOS bildet ihn nach; wo das nicht geht, kommt `false`.
 #[tauri::command(async)]
-pub fn selftest_beamer(app: AppHandle, b: u32, h: u32) -> bool {
+pub fn selftest_beamer(app: AppHandle, b: u32, h: u32, nr: Option<usize>) -> bool {
+    let nr = nr.unwrap_or(0).min(1);
     #[cfg(target_os = "macos")]
-    return super::lock::on_main(&app, move || mac::beamer(b, h)).unwrap_or(false);
+    return super::lock::on_main(&app, move || mac::beamer(b, h, nr)).unwrap_or(false);
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = (app, b, h);
+        let _ = (app, b, h, nr);
         false
     }
 }
@@ -157,7 +158,7 @@ pub async fn selftest_lock(app: AppHandle) -> serde_json::Value {
         .iter()
         .map(|(l, w)| {
             let (z, p) = (w.outer_size().unwrap_or_default(), w.outer_position().unwrap_or_default());
-            serde_json::json!({ "name": l, "groesse": [z.width, z.height], "lage": [p.x, p.y], "vollbild": l == "main" && super::schirm::voll() || w.is_fullscreen().unwrap_or(false), "vorne": w.is_focused().unwrap_or(false) })
+            serde_json::json!({ "name": l, "groesse": [z.width, z.height], "lage": [p.x, p.y], "vollbild": super::schirm::fuellt(l) || w.is_fullscreen().unwrap_or(false), "vorne": w.is_focused().unwrap_or(false) })
         })
         .collect();
     let screen = app.get_webview_window("main").and_then(|w| w.current_monitor().ok().flatten()).map(|m| [m.size().width, m.size().height]);
@@ -261,8 +262,10 @@ mod mac {
     }
 
     /// Nachgebildeter Bildschirm über CGVirtualDisplay (kein öffentlicher Teil von macOS, darum nur im Selbsttest).
-    pub fn beamer(b: u32, h: u32) -> bool {
-        static DA: AtomicPtr<AnyObject> = AtomicPtr::new(std::ptr::null_mut());
+    pub fn beamer(b: u32, h: u32, nr: usize) -> bool {
+        static DAS: [AtomicPtr<AnyObject>; 2] = [AtomicPtr::new(std::ptr::null_mut()), AtomicPtr::new(std::ptr::null_mut())];
+        #[allow(non_snake_case)]
+        let DA = &DAS[nr];
         exception::catch(AssertUnwindSafe(|| unsafe {
             let alt = DA.swap(std::ptr::null_mut(), Ordering::SeqCst);
             if !alt.is_null() {
@@ -278,16 +281,16 @@ mod mac {
                 msg_send![o, init]
             };
             let d = neu(d);
-            let name: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: c"Testbeamer".as_ptr()];
+            let name: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: if nr == 0 { c"Testbeamer" } else { c"Testbeamer 2" }.as_ptr()];
             let _: () = msg_send![d, setName: name];
             let q = libc::dlsym(libc::RTLD_DEFAULT, c"_dispatch_main_q".as_ptr()) as *mut AnyObject;
             let _: () = msg_send![d, setQueue: q];
             let _: () = msg_send![d, setMaxPixelsWide: 1920u32];
             let _: () = msg_send![d, setMaxPixelsHigh: 1080u32];
             let _: () = msg_send![d, setSizeInMillimeters: Mass { b: 600.0, h: 338.0 }];
-            let _: () = msg_send![d, setProductID: 0x5252u32];
+            let _: () = msg_send![d, setProductID: 0x5252u32 + nr as u32];
             let _: () = msg_send![d, setVendorID: 0x4c49u32];
-            let _: () = msg_send![d, setSerialNum: 1u32];
+            let _: () = msg_send![d, setSerialNum: 1u32 + nr as u32];
             let o: *mut AnyObject = msg_send![v, alloc];
             let o: *mut AnyObject = msg_send![o, initWithDescriptor: d];
             if o.is_null() {
