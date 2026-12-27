@@ -3,7 +3,6 @@ on:
   push:
     # „tauri“ veröffentlicht neue Versionen; auf dem Entwicklungszweig wird nur gebaut und geprüft.
     branches: [tauri, 'claude/dazzling-clarke-0asp97']
-    paths-ignore: ['.github/**', 'desktop/src-tauri/selftest.js', 'desktop/src-tauri/src/**'] # vorübergehend: Messversuche brechen den großen Lauf nicht ab
   workflow_dispatch:
 permissions:
   contents: read
