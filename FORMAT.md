@@ -37,13 +37,14 @@ MIDI-Freigabe, Aufnahme-Einstellungen, iPad-Kopplung und der Code der Sperre. Au
 | `ablauf`, `stimmung`, `crossfader` | Überblenden, Autopilot, House/Techno-Einstellungen, Crossfader |
 | `regler` | gesperrte und angeheftete Regler. `festGesperrt`: von Hand gesperrte, die auch Evolve in Ruhe lässt |
 | `evolve` | Set & Forget: `w` Welt (`0` nur Klangskulptur, `1` nur Prisma Legacy, `2` beide), `f` Farben wandern mit, `e` eigene Szenen kommen vor (jeweils `1` oder `0`) |
-| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`). `aura`: Zusatz zur Skulptur an (`1`) oder aus (`0`, ab Werk). `gamepad`: `o` Gamepad benutzen, `r` Zittern (jeweils `1` oder `0`) |
+| `oberflaeche` | `stimmungen`: House und Techno zeigen (`1`) oder ausblenden (`0`). `aura`: Zusatz zur Skulptur an (`1`) oder aus (`0`, ab Werk). `gamepad`: `o` Gamepad benutzen, `r` Zittern (jeweils `1` oder `0`). Seit App-Version 0.69 `menues`: Karten, die anders stehen als ab Werk, mit Namen und `1` (offen) oder `0` (zu), und `seite`: die zuletzt offene Seite |
 | `reaktion` | Audio- und Sensor-Reaktion. `stille`: Bild wird bei Stille zur Linie. `verwandeln`: Klangskulptur nimmt nach Drop und Zerfall die nächste Gestalt an. `kontrolle`: `au` Zerfall von selbst (`0` aus, `1` bei Drops, `2` im Takt), `wt` Welle von selbst (`0` aus, `1` jeden Takt, `2` alle vier Takte, `3` bei Drops), `wa` Wirkung der Welle (`0` Energie, `1` bricht, `2` heilt, `3` Wechsel), `wd` Richtung (`-1` rundum, sonst `0` bis `1` gegen den Uhrzeiger, `0` von rechts) |
 | `bewegungen` | aufgenommene Bewegungen der Regler, siehe unten |
 | `video` | Mischung und Einstellungen für Video und Kamera. `traum`: gewählter Mal-Stil und eigene Stile. `imTakt`: Clips laufen im Takt der Musik |
 | `controller` | MIDI-Zuordnung, eigene Belegung und eigene Farben der Controller, siehe unten |
 | `parameter` | alle Reglernamen, zum Nachschlagen |
 | `medien` | Liste der Bilder und Clips |
+| `stand` | `true` bei einer automatischen Kopie, siehe „Frühere Stände“. Fehlt sonst |
 
 Pflicht sind nur `format`, `version` und `szenen`. Was fehlt, startet mit den Werkseinstellungen. Unbekannte Felder werden ignoriert.
 
@@ -168,6 +169,22 @@ Ein Objekt im Mapping kann sich auf einem Weg bewegen: `"w": { "p": [0, 0, 0.02,
 
 - `p` enthält abwechselnd den Abstand nach rechts und nach oben, in Bildbreiten und Bildhöhen, in gleichen Zeitschritten (4 bis 200 Punkte). `t` ist die Dauer in Sekunden.
 - `m`: `0` Schleife, `1` hin und zurück, `2` Durchlauf. `sp` Tempo (`0.5` = wie aufgezeichnet), `tk` Schub im Takt, `dr` dreht sich mit, `on` bewegt sich.
+
+## Frühere Stände
+
+Seit Version 0.69 legt die Mac-App alle 5 Minuten eine Kopie des Auftritts ab, wenn sich etwas geändert hat. Die Projektdatei selbst ändert sich nur, wenn du sicherst.
+
+```
+Mein Abend.ripple
+Mein Abend Sicherungen/
+├── Mein Abend 2026-12-31 23-50.ripple
+└── Mein Abend 2026-12-31 23-55.ripple
+```
+
+- Die letzten 10 Kopien bleiben, ältere löscht die App. Andere Dateien in dem Ordner rührt sie nicht an.
+- Eine Kopie ist eine normale Projektdatei mit `"stand": true`. Szenen, Mapping, Regler und Belegungen stehen vollständig darin, Bilder und Clips nur als Verweis: `"hier": true` heißt, das Medium liegt im Projekt daneben.
+- Beim Öffnen gehört die Kopie weiter zu ihrem Projekt. „Sichern“ schreibt in die Projektdatei, nicht in die Kopie.
+- Gibt es noch keine Projektdatei, liegen die Kopien im Ordner der App.
 
 ## Die Render-Datei neben dem Video
 

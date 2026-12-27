@@ -31,9 +31,9 @@ pub fn request_quit(app: &AppHandle) {
         }
         notiz("Oberfläche antwortet nicht: Nachfrage über macOS");
         let b = a.clone();
-        // Der vorgewählte Knopf ist immer „Weiterspielen“
+        // Der vorgewählte Knopf ist immer „Abbrechen“
         let mac = cfg!(target_os = "macos");
-        let knoepfe = if mac { ("Weiterspielen", "Beenden") } else { ("Beenden", "Weiterspielen") };
+        let knoepfe = if mac { ("Abbrechen", "Beenden") } else { ("Beenden", "Abbrechen") };
         a.dialog()
             .message("Das Bild geht sofort aus, auch auf dem Beamer.\n\nDie Oberfläche antwortet gerade nicht. Das Bild kann trotzdem noch laufen.")
             .title("RIPPLE LIVE WIRKLICH BEENDEN?")
@@ -54,7 +54,7 @@ pub fn ende_gesehen() {
     GESEHEN.store(true, Ordering::SeqCst);
 }
 
-/// „Weiterspielen“.
+/// „Abbrechen“.
 #[tauri::command]
 pub fn ende_nein() {
     GESEHEN.store(true, Ordering::SeqCst);

@@ -26,6 +26,7 @@
     // Protokoll in einer Datei auf diesem Rechner
     protokoll: zeilen => inv('protokoll', { zeilen }), protokollLesen: kb => inv('protokoll_lesen', { kb }), protokollZeigen: () => inv('protokoll_zeigen'),
     // Beenden: gesehen = die Warnung steht, nein = weiterspielen, ja = lange genug gehalten
+    uiZu: () => inv('ui_destroy'),
     endeGesehen: () => inv('ende_gesehen'), endeNein: () => inv('ende_nein'), endeJa: () => inv('ende_ja'),
     // Gamepad: macOS liest mit, egal welches Fenster vorn ist. Auf anderen Systemen kommt null, dann fragt die Web-App den Browser.
     gamepad: cb => Promise.resolve(listen('gamepad', e => cb(e.payload))).then(() => inv('gamepad')).then(p => p && cb(p)).catch(() => {}),
@@ -123,6 +124,16 @@
   // Render-Datei neben dem Video (Tiefe, Bewegung, gemalte Bilder): finden, lesen, in Stücken schreiben
   RLT.renderDatei = async ({ pfad, groesse, kopf, ende }) => { const r = await inv('render_finden', { pfad, ausweis: { groesse, kopf, ende } }); return r ? stueck((start, len) => inv('render_lesen', { pfad: r.pfad, start, len }), 0, r.groesse, '', '') : null; };
   RLT.renderTeil = (pfad, step, body) => inv('render_teil', body || new Uint8Array(0), { headers: { 'x-path': encodeURIComponent(pfad), 'x-step': step } });
+  // Frühere Stände: eine Kopie des Projekts ablegen (neben dem Projekt oder im Ordner der App), auflisten, zuordnen
+  RLT.stand = async (projekt, zeit, neben, b) => {
+    const teil = (step, body) => inv('stand_teil', body || new Uint8Array(0), { headers: { 'x-projekt': encodeURIComponent(projekt), 'x-zeit': encodeURIComponent(zeit), 'x-ort': neben ? 'neben' : 'app', 'x-step': step } });
+    await teil('neu');
+    try { for (let o = 0; o < b.size; o += STUECK) await teil('dazu', new Uint8Array(await b.slice(o, o + STUECK).arrayBuffer())); return await teil('fertig'); }
+    catch (x) { await teil('weg').catch(() => {}); throw x; }
+  };
+  RLT.standFrei = projekt => inv('stand_frei', { projekt });
+  RLT.staende = projekt => inv('staende', { projekt });
+  RLT.standProjekt = pfad => inv('stand_projekt', { pfad });
   RLT.opened = () => inv('opened');
   RLT.onOpen = f => listen('open-file', f);
   RLT.onMenu = f => listen('menu', e => f(e.payload));

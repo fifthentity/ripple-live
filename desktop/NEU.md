@@ -1,10 +1,12 @@
-Zwei Beamer: jeder mit eigenem Look und eigenem Mapping, umschalten mit einem Griff
+Mehr Kontrolle: Merken und Reload wie am Digitakt, Bewegungen auf den Record-Tasten, automatische Kopien
 
-- Zweiter Beamer: Setup → Ausgabe → „Zweiter Beamer“. Jeder Bildschirm hat dort die Tasten 1 und 2. Damit legst du fest, welcher Beamer wo steht, und tauschst sie
-- Umschalten: In der Live-Ansicht siehst du beide Bilder. Tippe auf 1 oder 2, und Regler, Szenen, Tasten und Controller steuern diesen Beamer. Der andere läuft unverändert weiter. Auf der Tastatur ß oder ⇧B, am APC40 „Bank“
-- Jeder Beamer zeigt wahlweise einen eigenen Look, dasselbe wie der andere, nur seine Mapping-Objekte oder Schwarz
-- Mapping je Beamer: eigene Ecken, Flächen, Objekte und ein eigenes Foto der Wand. Alles steht mit im Projekt
-- Blackout, Sicherer Look, Panic, Takt und Musik-Reaktion wirken immer auf beide. Jeder Beamer spielt seine eigene Szene und hat eigene Regler, Crossfader und Evolve
-- Fällt ein Beamer aus, läuft der andere weiter. Die Live-Ansicht nennt ihn beim Namen, und sein Bild kommt von selbst zurück
-- Der Stresstest prüft bei zwei Beamern auch, ob dein Mac beide Bilder flüssig schafft. Prisma Legacy auf beiden zugleich braucht am meisten
-- Mit nur einem Beamer ändert sich nichts
+- Merken und Reload: „Merken“ hält fest, wie es gerade aussieht. „Reload“ springt im Takt genau dorthin zurück, ohne Merken zum Anfang der Szene. Tastatur ⇧Ü und Ü, am APC40 Shift + Session und Session. Ersetzt „Vor 1 Minute“
+- Bewegungen: am APC40 auf Record Arm 1 bis 8. Schnelles Blinken = Aufnahme, langsames Pulsieren = läuft. Shift + Record Arm löscht, nochmal holt zurück. Auch am Launchpad und mit ⇧+ auf der Tastatur
+- Automatische Kopie alle 5 Minuten: im Ordner „… Sicherungen“ neben deinem Projekt, die letzten 10 bleiben. Dein Projekt ändert sich nur, wenn du sicherst. Zurückholen: Setup → Projekt → „Frühere Stände“
+- Controller: Warnung bei doppelter Belegung, und neben der Zeichnung steht, welche Funktionen noch keine Taste haben
+- Beenden: „Show läuft, wirklich beenden?“, mit Hinweis auf ungesicherte Änderungen und „Sichern und beenden“
+- „Clip importieren“ steht ganz oben auf der Seite „Quellen“
+- Auf- und zugeklappte Menüs merkt sich das Projekt
+- Behoben: Rechtsklick zeigte ein „Reload“-Menü, das die Oberfläche neu lud. Bild und Oberfläche ließen sich versehentlich ziehen (grünes Plus). „Sicherer Look“ sprang immer in einen anderen Modus, jetzt bleiben Modus und Form
+- Sind im Projekt nur Klangskulptur und Encephalon an, verschwinden Funktionen, die dort nichts bewirken
+- Handbuch: mehr als doppelt so ausführlich, mit allen Formen, Schritt-für-Schritt-Anleitungen, Tasten je Controller und Hilfe bei Problemen

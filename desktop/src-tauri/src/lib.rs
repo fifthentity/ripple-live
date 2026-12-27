@@ -412,6 +412,7 @@ mod lock;
 mod pad;
 mod protokoll;
 mod schirm;
+mod staende;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod update;
@@ -636,6 +637,10 @@ pub fn run() {
             neben::render_finden,
             neben::render_lesen,
             neben::render_teil,
+            staende::stand_teil,
+            staende::stand_frei,
+            staende::staende,
+            staende::stand_projekt,
             ui_window_mode,
             ui_destroy,
             ende::app_quit,
