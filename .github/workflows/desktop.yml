@@ -47,7 +47,7 @@ jobs:
           for i in $(seq 1 1260); do kill -0 $P 2>/dev/null || break; sleep 1
             # Nach zwei Minuten noch kein einziger Schritt fertig: nicht weiter warten
             [ $i -eq 120 ] && [ ! -f "$RIPPLE_SELFTEST_DIR/report.json" ] && break; done
-          if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
+          if kill -0 $P 2>/dev/null; then echo "::warning::App hat sich nicht selbst beendet"; touch "$RIPPLE_SELFTEST_DIR/blieb-offen"; screencapture -x "$RIPPLE_SELFTEST_DIR/ende.png" || true; kill -9 $P; fi
           cat "$RIPPLE_SELFTEST_DIR/start.json" || true; echo
           if [ ! -f "$RIPPLE_SELFTEST_DIR/report.json" ]; then
             system_profiler SPDisplaysDataType || true
@@ -82,6 +82,8 @@ jobs:
           grep -q '"warnungBeimSchliessen": true' report.json || { echo "::error::Beim Schließen kam keine Warnung"; exit 1; }
           grep -q '"allesZurueck": true' report.json || { echo "::error::Nach dem Absturz kam nicht alles zurück"; exit 1; }
           grep -q '"haengerZurueck": true' report.json || { echo "::error::Die hängende, gesperrte Seite kam nicht zurück"; exit 1; }
+          [ ! -f blieb-offen ] || { echo "::error::Nach „Sichern und beenden“ blieb die App offen"; exit 1; }
+          unzip -p Ende.ripple projekt.json | grep -q '0\.66' || { echo "::error::„Sichern und beenden“ hat nicht gesichert"; exit 1; }
       # Echtes Update auf einem echten Mac: App in „Programme“, eigener Update-Server, Wegwerf-Schlüssel.
       - name: Update-Probe
         run: |

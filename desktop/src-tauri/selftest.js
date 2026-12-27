@@ -37,8 +37,10 @@
   const schluss = async () => {
     setLive(0, 1); await wait(1200); R.protokoll = LV.log.slice(-25); R.schliessenDatei = REC.name; await flush();
     // Fenster während laufender Aufnahme schließen: Es kommt die Warnung. Erst langes Halten beendet, und die Aufnahme wird sauber zu Ende geschrieben
-    await inv('selftest_close_main'); for (let i = 0; i < 40 && !EN.d; i++) await wait(100); R.warnungBeimSchliessen = !!EN.d; await wait(1200); R.fertig = true; await flush();
-    if (!EN.d) return inv('app_quit'); EN.d.querySelector('.eb').dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true }));
+    // Vorher ändert sich noch etwas am Projekt: „Sichern und beenden“ muss es in die Datei schreiben und die App dann schließen
+    try { const ort = await inv('selftest_ordner') + '/Ende.ripple'; PJ.h = RLT.file(ort); PJ.path = ort; PJ.n = 'Ende'; await pjSave(0, 1); P_[12] = facP(FP[0]); P_[12].v[8] = .66; savP(); R.endeUngesichert = pjDirty(); } catch (e) { R.endeFehler = String(e && e.message || e); }
+    await inv('selftest_close_main'); for (let i = 0; i < 40 && !EN.d; i++) await wait(100); R.warnungBeimSchliessen = !!EN.d; R.sichernUndBeenden = !!(EN.d && EN.d.querySelector('.es')); await wait(1200); R.fertig = true; await flush();
+    if (!EN.d) return inv('app_quit'); (EN.d.querySelector('.es') || EN.d.querySelector('.ek')).dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true }));
   };
   // Eigener Durchlauf „update“: altes Programm findet eine neue Version, installiert sie, startet neu und macht genauso weiter.
   const updateProbe = async () => {
@@ -411,6 +413,7 @@
     // Der eingebaute Stresstest in halber Länge
     await step('stresstest', async () => { LV.live = 0; const o = await strRun(1, .5, 1); if (!o) throw new Error('nicht gelaufen'); if (o.er) throw new Error(o.er + ' Fehler'); return { groesse: o.w, teile: o.L.map(q => q.n + ' ' + q.f.toFixed(0) + ' fps, längstes ' + q.x.toFixed(0) + ' ms' + (q.g ? ', Grafik ' + q.g.toFixed(1) : '')) }; }, 70000);
     await step('updateAnzeige', async () => { const t = document.querySelector('.upb').previousElementSibling.textContent; if (!/^Version \d/.test(t)) throw new Error(t); return t; });
+    if (NUR && NUR.includes('schluss')) return schluss();
     if (NUR) { R.protokoll = LV.log.slice(-25); R.fertig = true; await flush(); return inv('app_quit'); }
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
