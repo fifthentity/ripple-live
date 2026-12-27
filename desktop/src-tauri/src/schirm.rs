@@ -849,6 +849,21 @@ pub mod mac {
         }));
     }
 
+    /// Die Show ist zeitkritisch: macOS darf Zeitgeber nicht bündeln und die App nicht dösen lassen.
+    pub fn zeitkritisch() {
+        #[cfg(feature = "selftest")]
+        if std::env::var_os("RIPPLE_DOESEN").is_some() {
+            return; // Vergleichsmessung ohne diese Einstellung
+        }
+        let _ = exception::catch(AssertUnwindSafe(|| unsafe {
+            let p: *mut AnyObject = msg_send![class!(NSProcessInfo), processInfo];
+            let r: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: c"Live-Bild auf dem Beamer".as_ptr()];
+            // NSActivityUserInitiated | NSActivityLatencyCritical
+            let a: *mut AnyObject = msg_send![p, beginActivityWithOptions: 0xFF_00FF_FFFFu64, reason: r];
+            let _: *mut AnyObject = msg_send![a, retain];
+        }));
+    }
+
     pub fn anstoss(w: &WebviewWindow, stark: bool) {
         let Some(n) = ns(w) else { return };
         let _ = exception::catch(AssertUnwindSafe(|| unsafe {

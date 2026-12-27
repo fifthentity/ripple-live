@@ -816,6 +816,7 @@ pub fn run() {
             // Bildschirm während des Auftritts wach halten (macOS).
             #[cfg(target_os = "macos")]
             {
+                schirm::mac::zeitkritisch();
                 // Kein „App Nap“, wenn das Fenster verdeckt ist (wirkt ab dem nächsten Start).
                 let _ = std::process::Command::new("defaults")
                     .args(["write", "io.github.fifthentity.ripplelive", "NSAppSleepDisabled", "-bool", "YES"])
