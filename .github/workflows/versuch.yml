@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-latest]
+        mac: [macos-latest, macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
@@ -36,7 +36,7 @@ jobs:
           npx tauri build --debug --features selftest --bundles app
       - name: Messen
         run: |
-          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest" RIPPLE_SELFTEST_MODE=nur=umgebung,tempoZwei,zweiBeamer; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
+          export RIPPLE_SELFTEST_DIR="$PWD/selbsttest" RIPPLE_SELFTEST_MODE=nur=umgebung,wach; mkdir -p "$RIPPLE_SELFTEST_DIR"; sw_vers
           "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/app.log" 2>&1 & P=$!
           for i in $(seq 1 330); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null || true
           cat "$RIPPLE_SELFTEST_DIR/start.json" || true; echo; cat "$RIPPLE_SELFTEST_DIR/report.json" || true; tail -30 "$RIPPLE_SELFTEST_DIR/app.log"
