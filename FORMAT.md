@@ -169,6 +169,7 @@ Ein Objekt im Mapping kann sich auf einem Weg bewegen: `"w": { "p": [0, 0, 0.02,
 
 - `p` enthält abwechselnd den Abstand nach rechts und nach oben, in Bildbreiten und Bildhöhen, in gleichen Zeitschritten (4 bis 200 Punkte). `t` ist die Dauer in Sekunden.
 - `m`: `0` Schleife, `1` hin und zurück, `2` Durchlauf. `sp` Tempo (`0.5` = wie aufgezeichnet), `tk` Schub im Takt, `dr` dreht sich mit, `on` bewegt sich.
+- Seit Version 0.72 merkt sich jede Szene mit gespeichertem Mapping, ob sich ein Objekt bewegt (`on`). Der Weg selbst bleibt der zuletzt eingerichtete.
 
 ## Frühere Stände
 
