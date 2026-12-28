@@ -3415,7 +3415,7 @@ function bioLine(T,F,o){if(!biPrg(1))return;while(F.f<24&&!({20:BI.n,21:BI.z,22:
  gl.bindFramebuffer(gl.FRAMEBUFFER,T.f);gl.viewport(0,0,w,h);if(!o.ad){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}gl.useProgram(P);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,FG.t);gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,F.f==20?BI.h:F.f==21?BI.z:F.f==22?BI.b:ST?ST.t:BI.d);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,BI.n);
  const z=kwZ(o.z||0,o),m=o.m??0,di=(o.di||3.5)*(1-.42*tn),dn=o.dn??.5,q=o.te,r=o.tr,L=(o.li??1)*(F.l||1);
  gl.uniform1i(U('uF'),F.f);v4('uQ',F.q);f1('uSt',1);f1('uHd',(KS.hd%KK)+KS.ac%1);f1('uAmp',o.am);f1('uZo',o.zo);f1('uDi',di);f1('uPs',ps);f1('uT',FG.uo?FG.To:FG.T);f1('uMm',m);f1('uHo',o.ho||0);f1('uDf',o.df||0);f1('uFz',o.fz||di);v4('uOf',o.of||[0,0,0,1]);
- gl.uniform2f(U('uAs'),w/h,1);gl.uniform2f(U('uPx'),2/w,2/h);gl.uniform2f(U('uCe'),o.cx||0,o.cy||0);v4('uG',o.uG||[0,0,0,0]);kwU(P,o,F.f==23||F.f==20&&!F.q[0]);v4('uZ',[z,z||m?F.f==23||F.f==20&&!F.q[0]?Math.max(KS.yB,o.zy||0):Math.max(KS.zy,Math.min(1.4,KS.ky),o.zy||0):0,F.f==23||F.f==20?o.sd??KS.sd:KS.zs,0]);gl.uniform3f(U('uTe'),q?q[0]:0,q?q[1]:0,q?q[2]:0);v4('uTr',r?[r[0],KS.tb,r[1],KS.tw]:[0,0,0,0]);
+ gl.uniform2f(U('uAs'),w/h,1);gl.uniform2f(U('uPx'),2/w,2/h);gl.uniform2f(U('uCe'),o.cx||0,o.cy||0);v4('uG',o.uG||[0,0,0,0]);kwU(P,o,F.f==23||F.f==20&&!F.q[0]);v4('uZ',[z,z||m?F.f==23||F.f==20&&!F.q[0]?Math.max(KS.yB,o.zy||0):Math.max(F.f==24&&F.q[0]>11&&F.q[0]<15?Math.max(KS.zy,KS.yz):KS.zy,Math.min(1.4,KS.ky),o.zy||0):0,F.f==23||F.f==20?o.sd??KS.sd:F.f==24&&F.q[0]>11&&F.q[0]<15?KS.zs+KS.sf:KS.zs,0]);gl.uniform3f(U('uTe'),q?q[0]:0,q?q[1]:0,q?q[2]:0);v4('uTr',r?[r[0],KS.tb,r[1],KS.tw]:[0,0,0,0]);
  const rot=(A,B,ro)=>{const ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cr=Math.cos(ro),sr=Math.sin(ro),R=(a,b,c)=>[a*cr-b*sr,a*sr+b*cr,c];gl.uniformMatrix3fv(U('uR'),false,[...R(ca,sa*sb,-sa*cb),...R(0,cb,sb),...R(sa,-ca*sb,ca*cb)])},
   go=(pa,M,N,li,lw,dt=0)=>{gl.uniform1i(U('uPa'),pa);f1('uM',M);f1('uN',N);f1('uLi',li*L);f1('uLw',o.lw*lw);f1('uDo',dt);gl.drawArraysInstanced(gl.TRIANGLES,0,N*6,M)};
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);rot(o.A,o.B,o.ro||0);const d2=2**((dn-.5)*1.6);
@@ -3445,7 +3445,7 @@ function biMal(T,A,B,w,mi){if(A==B||!(w>0))return biOne(T,A,mi(A));if(A.f==20&&B
  biOne(T,A,{...mi(A),li:1.9*(1-w)**.8,tz:kzT()*sst(0,.9,w)});biOne(T,B,{...mi(B),li:1.9*w**.8,tz:kzT()*sst(0,.9,1-w),ad:1})}
 const biDu=(a,b)=>{const A=FGD[a],B=FGD[b],x=A&&A.f>19,y=B&&B.f>19;return x&&y&&A.f==20&&B.f==20?5:x||y?3:2.2};// ZERFALL: Die Skulptur zerspringt in kurze Striche, die in Strömungen auseinandertreiben und sich wieder zur Form zusammenfinden.
 // Nichts wird mitgeführt: Jeder Strich kennt seinen Platz auf der Linie, der Weg hängt nur an KS.z (Menge) und KS.zy (wie weit). Deshalb findet immer alles zurück.
-KS.z=KS.zl=KS.zy=KS.zh=KS.zk=0;KS.zn=1e9;KS.zs=KS.sd=1.7;KS.zj=0;KS.za=0;KS.zf=0;KS.zd=0;KS.zp=0;KS.zv=0;KS.zr=0;KS.zq=4;KS.zg=0;
+KS.z=KS.zl=KS.zy=KS.zh=KS.zk=0;KS.zn=1e9;KS.zs=KS.sd=1.7;KS.sj=KS.sf=KS.yz=0;KS.za=0;KS.zf=0;KS.zd=0;KS.zp=0;KS.zv=0;KS.zr=0;KS.zq=4;KS.zg=0;
 // Dauer eines Umlaufs in Takten: 4, 8, 16 oder 32. Vier Takte springen im Rhythmus; ab acht frisst es sich langsam durch die Form und ist zur nächsten Eins wieder ganz
 const ksDa=x=>4<<Math.round(Math.min(1,Math.max(0,x||0))*3);
 // k = wie viel zerfällt (0..1). Danach verwandelt sich die Form, falls eingeschaltet, solange sie Staub ist
@@ -3471,7 +3471,7 @@ function ksZt(dt,n){{const g=sst(.35,.95,MO.tn);KS.su=g>KS.su?g:KS.su+(g-KS.su)*
   // springt in einem Viertelschlag auseinander, findet in vier bis fünf Schlägen zurück; in der Pause löst sie sich über Takte auf
   up=KS.zh||on&&(!lg||KS.zw)?dt/Math.max(.14,per*.45):KS.zr?dt/(per*KS.zq):lg?db/5:dt/(per*12),dn=lg&&!KS.zf&&!KS.zu?db/4.5:dt/(KS.zf?Math.max(.12,per*.4):KS.zu?.9:per*4.5);
  if(KS.zl<g)KS.zl=Math.min(g,KS.zl+up*zq);else if(KS.zl>g)KS.zl=Math.max(g,KS.zl-dn*zq);if(!(KS.zl>=0&&KS.zl<=1))KS.zl=0;
- if(KS.zl<=0){if(KS.zy){KS.zy=0;KS.zj=1}KS.zf=KS.zu=0;KS.zg=KS.zr?1:0}
+ if(KS.zl<=0){if(KS.zy){KS.zy=0;KS.sj=1;if(!KS.K){const z=KS.zs;KS.zs=(z+2.399)%40;KS.sf+=z-KS.zs}}KS.zf=KS.zu=0;KS.zg=KS.zr?1:0}
  // Kurz: Die Striche fliegen auseinander. Lang: Sie treiben langsam, und die Strömung wandert weiter, damit nie etwas stillsteht
  else if(lg&&!KS.zw&&!KS.zh&&!KS.zr){KS.zy=Math.min(1,KS.zy+db*(.3+.7*KS.zl)/(L*.55));KS.zs+=dt*.021*ZT.f}else KS.zy=Math.min(1,KS.zy+dt*(.1+.25*KS.zl)*Math.min(1,ZT.f));
  if(KS.su)KS.zy=Math.min(KS.zy,1-.75*KS.su);if(KS.zr)KS.zg=1;KS.z=sst(0,1,KS.zl);const h=KS.zh||KS.zu;KS.zB=kRu('zB',a>.02||h||KS.zg?KS.zl:0,dt);KS.zO=kRu('zO',h?KS.zl:0,dt)}
@@ -3600,7 +3600,7 @@ kzUi();
 // Jedes Bild: Halten, Fronten, geglättete Weite. kb ist die ruhige Fassung für Gehirn und DNA
 function kzTick(dt,an){const t=performance.now(),g=KS.nr&&t-KS.nt>380?KS.nr*.12:KS.gr*.8;if(g&&dt>0){const x=Math.min(1,Math.max(0,v[KZI]+g*dt));if(x!==v[KZI]){setP(KZI,x);tc[KZI]=1}}
  let k=XF.act?Math.max(XF.E[0]?XF.E[0][KZI]:0,XF.E[1]?XF.E[1][KZI]:0):e[KZI];if(KS.L.length)k=Math.max(k,s[KZI]);KS.K=k=k>.001?k:0;
- KS.ky+=(kzY(k)-KS.ky)*(1-Math.exp(-dt*4.5*ztR()));if(!k&&KS.ky<.004)KS.ky=0;KS.kb=kRu('kb',k,dt);if(k)KS.zj=1;else if(KS.zj&&!KS.kb&&!KS.zB&&!KS.zO&&!(KS.zl>0)&&!KS.ky&&!(KS.V.fx>0)){KS.zj=0;KS.sd=KS.zs=(KS.zs+2.399)%40}{const g=Math.max(KS.zy,Math.min(.95,KS.ky));KS.yB+=(g-KS.yB)*(1-Math.exp(-dt*ztR()*.55));if(!(KS.yB>.002))KS.yB=0}
+ KS.ky+=(kzY(k)-KS.ky)*(1-Math.exp(-dt*4.5*ztR()));if(!k&&KS.ky<.004)KS.ky=0;KS.kb=kRu('kb',k,dt);KS.yz=Math.max(KS.zy,KS.yz>.002?KS.yz*Math.exp(-dt*ztR()*.9):0);if(k)KS.sj=1;else if(KS.sj&&!KS.kb&&!KS.zB&&!KS.zO&&!(KS.zl>0)&&!KS.ky&&!(KS.V.fx>0)){KS.sj=KS.sf=0;KS.sd=(KS.sd+2.399)%40}{const g=Math.max(KS.zy,Math.min(.95,KS.ky));KS.yB+=(g-KS.yB)*(1-Math.exp(-dt*ztR()*.55));if(!(KS.yB>.002))KS.yB=0}
  // Loses steht nie ganz still: Die Strömung wandert weiter
  if(k)KS.zs+=dt*.016*ZT.f;const z=Math.max(.3,Math.min(1.4,ZT.f**.5)),L=KS.W;if(!an)L.length=0;for(let i=L.length;i--;){const w=L[i];w.f+=w.s*w.v*z*dt;if(w.z!=null)w.z-=dt*4;if((w.s>0?w.f>w.e:w.f<w.e)||w.z<=0)L.splice(i,1)}
  L.forEach((w,i)=>{const o=i*4;kwA[o]=w.x;kwA[o+1]=w.y;kwA[o+2]=w.r;kwA[o+3]=w.f;const u=w.s>0?Math.max(0,1-Math.max(0,w.f)/w.e):Math.min(1,Math.max(0,w.f+.5)/.9);kwB[o]=w.a*Math.min(1,u*1.6)*(w.z??1);kwB[o+1]=w.b;kwB[o+2]=w.d*(w.z??1);kwB[o+3]=w.s})}
