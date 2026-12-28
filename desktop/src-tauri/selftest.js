@@ -9,7 +9,7 @@
   const flush = () => save('report.json', new TextEncoder().encode(JSON.stringify(R, null, 1)));
   const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error('Zeitüberschreitung'); })]);
   let NUR = null; // „nur=gif,sperre“: einzelne Schritte schnell prüfen
-  const step = async (n, f, ms = 30000) => { if (NUR && !NUR.includes(n)) return; try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); await putzen(); } await flush(); };
+  const step = async (n, f, ms = 30000) => { if (NUR && !NUR.includes(n)) return; try { sessionStorage['st-lauf'] = n; } catch (x) { } try { R[n] = await limit(f(), ms) ?? 'ok'; } catch (e) { R[n] = 'FEHLER ' + (e && (e.name + ': ' + e.message) || e); await putzen(); } await flush(); };
   // Ein abgebrochener Schritt darf die nächsten nicht mitreißen: Schwarz aus, Live aus, Kontrollfenster zu
   const putzen = async () => { try { if (LV.lock) return; if (LV.bk) fire('black'); if (v[65] < 1) setP(65, 1); if (LV.live) setLive(0, 1); if (pw) { await inv('selftest_close_ui'); await wait(1500); if (pw) pw.close(); await inv('ui_destroy'); await wait(700); } } catch (e) { } };
   const shot = name => new Promise((ok, no) => requestAnimationFrame(() => { // läuft im selben Bild nach dem Zeichnen
@@ -31,7 +31,7 @@
       return { sekundenBisHier: +((Date.now() - alt.t) / 1000).toFixed(1), modus: MN[mode], speed: v[5], sperre: LV.lock, live: LV.live, aufnahmeLaeuft: !!REC.on, zeitlupe: ZT.sl, neueDatei: REC.name !== alt.rec, frei: LV.free, bild: await shot('nach-absturz.png') }; });
     R.fehlerVorher = n;
     if (alt.zwei) await step('zweiNachAbsturz', async () => { for (let i = 0; i < 300 && !ZB.b; i++) await wait(100); await wait(1500); const w = (await inv('selftest_windows')).filter(q => /^aus-/.test(q)).length, o = { da: !!ZB.b, fenster: w, bild: ZB.b ? performance.now() - ZB.b.LV.frT < 1500 : 0, log: LV.log.slice(-8) }; if (ZB.on) zbSchluss(); if (!o.da || o.fenster !== 1 || !o.bild) throw new Error(JSON.stringify(o)); return o; }, 45000);
-    if (MAC) { SP.c = { s: 'ab', h: spHash('1357', 'ab'), l: 4, b: 0, m: 1 }; spSich(); spAn(); await wait(3500); localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, haengt: 1, R }); await wait(800); for (;;) {} }
+    if (MAC) { SP.c = { s: 'ab', h: spHash('1357', 'ab'), l: 4, b: 0, m: 1 }; spSich(); spAn(); await wait(3500); localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, haengt: 1, R }); await wait(3000); for (;;) {} }
     await schluss();
   };
   const schluss = async () => {
@@ -72,6 +72,9 @@
     // „helfer“: Es läuft eine Show, dann schießt der Test die App ab. „helfer-ende“: Sie wird ordentlich beendet und muss zubleiben
     if (modus.startsWith('helfer')) { setLive(1, 1); await wait(3000); await save(modus + '.json', new TextEncoder().encode(JSON.stringify({ bereit: true, live: LV.live }))); return modus === 'helfer-ende' && inv('app_quit'); }
     if (localStorage['st-alt']) return nachAbsturz();
+    // Die Seite startete mitten im Test neu: nicht still von vorn beginnen, sondern sagen, wo das war
+    if (sessionStorage['st-lauf']) { R.unerwartet = 'FEHLER Seite startete unerwartet neu, zuletzt bei „' + sessionStorage['st-lauf'] + '“'; R.protokoll = LV.log.slice(-40); await flush(); return inv('app_quit'); }
+    sessionStorage['st-lauf'] = 'Start';
     R.zeitlupeAmStart = ZT.sl === 1 && ZT.st === 1 && Math.abs(ZT.f - .125) < .001; ztSl(0); // ab Werk startet die App langsam, gemessen wird im normalen Tempo
     LV.aq = 0; // Messungen mit fester Auflösung
     if (NUR && !MAC) { window.recL = 480; sizeCv(); } // ohne Grafikkarte: klein genug, dass etwas zu messen ist
@@ -434,6 +437,6 @@
     // Zum Schluss: Web-Prozess während einer Aufnahme abschießen. Weiter geht es in nachAbsturz().
     await flush(); setMode(3); setP(5, .22); setLive(1, 1); await wait(800); R.liveModus = { an: LV.live, leiste: getComputedStyle(lvp).display, interfaceWeg: getComputedStyle(ui).display === 'none' }; await recStart(); await wait(4500); R.absturzDatei = REC.name;
     let zwei = 0; if (MAC) try { await zbAuf(1); for (let i = 0; i < 300 && !ZB.b; i++) await wait(100); zwei = ZB.b ? 1 : 0; await wait(1500); } catch (x) {}
-    localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, zwei, R }); await wait(500); await inv('selftest_kill_web');
+    localStorage['st-alt'] = JSON.stringify({ t: Date.now(), rec: REC.name, zwei, R }); sessionStorage['st-lauf'] = 'absichtlicher Absturz'; await wait(3000); await inv('selftest_kill_web'); // Zeit lassen, bis der Merkzettel wirklich auf der Platte liegt
   });
 })();
