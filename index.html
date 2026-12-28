@@ -1715,10 +1715,11 @@ function unfire(k){tkUnf(k);if(k=='stasis')stH=0;else if(k=='kan'||k=='kap')KS.n
 function dropAt(x,y,a){RS.last=[x,y];if((XF.act?XF.k9:mode>8)||KS.L.length)ksHit(x,.8*a);if(!simOn())return;drops.push({x:W*x,y:H*y,a});if(drops.length>8)drops.shift()}
 
 // ---- TAKTUHR: läuft immer (MIDI-Clock > Kicks > Tap > frei) und zählt Schläge und Takte ----
-const BK=zb('BK',{bp:0,n:0,one:0,per:560,px:0});
+const BK=zb('BK',{bp:0,n:0,one:0,per:560,px:0,er:0});
 // Ein Tempo für alles: Tap, MIDI-Clock und die Erkennung schreiben in dieselbe Zahl
 const bpmNow=()=>ZB.m?ZB.m.z.bpmNow():bpm,bpQ=()=>uhrAn()?'MIDI':AE.on&&AE.ab?'AUTO':'BPM';
-function beatTick(dt,t){if(ZB.m)return zbTakt(dt,t);const B=bpmNow();BK.per=B?6e4/B:MO.m?6e4/MDF[MO.m].b:OB.per;if(!(BK.per>200&&BK.per<3000))BK.per=560;{const r=t-(BK.t||t);BK.t=t;BK.bp+=(dt>0?Math.max(dt*1000,Math.min(600,r)):0)/BK.per}if(BK.px){const q=Math.sign(BK.px)*Math.min(Math.abs(BK.px),Math.max(0,dt)*250/BK.per);BK.bp+=q;BK.px=Math.abs(BK.px-q)<1e-4?0:BK.px-q}if(!isFinite(BK.bp))BK.bp=BK.px=0;if(BK.one){BK.one=0;BK.bp=Math.ceil(BK.bp/4-.02)*4}
+// Schritt je Bild geglättet (dG), in der Summe aber immer die echte Zeit: er ist, was noch fehlt oder zu viel war
+function beatTick(dt,t,dG){if(ZB.m)return zbTakt(dt,t);const B=bpmNow();BK.per=B?6e4/B:MO.m?6e4/MDF[MO.m].b:OB.per;if(!(BK.per>200&&BK.per<3000))BK.per=560;{const d=Math.min(600,dG||dt*1000),r=BK.t?t-BK.t:d;BK.t=t;if(dt>0){const x=(BK.er+=Math.min(600,r))-d,a=Math.max(0,Math.abs(x)>60?d+x:d+x*.12);BK.er-=a;BK.bp+=a/BK.per}}if(BK.px){const q=Math.sign(BK.px)*Math.min(Math.abs(BK.px),Math.max(0,dt)*250/BK.per);BK.bp+=q;BK.px=Math.abs(BK.px-q)<1e-4?0:BK.px-q}if(!isFinite(BK.bp))BK.bp=BK.px=0;if(BK.one){BK.one=0;BK.bp=Math.ceil(BK.bp/4-.02)*4}
  const n=Math.floor(BK.bp);if(n!=BK.n){BK.n=n;onBeat(n)}
  // Freier Lauf der Objekt-Schläge, wenn kein Takt (mehr) kommt
  if(t-OB.rt>Math.max(1500,OB.per*2.6)){const P=B?6e4/B:MO.m?6e4/MDF[MO.m].b:620;OB.per=P;if(t-OB.tb>=P){OB.tb=t-OB.tb>2*P?t:OB.tb+P;OB.n++}}}
@@ -5844,7 +5845,7 @@ function gtZeit(d){const p=GT.p;if(!p)return d;const x=(d+GT.er)/p,m=Math.abs(x-
 function frame(t){
  if(!BTK.eig)cancelAnimationFrame(LV.raf);LV.raf=rafN();LV.frT=performance.now();if(!BTK.eig&&!BTK.q){BTK.ra=LV.frT;gtMess(t)}if(gtFrueh(t-lt+(t>lt?GT.er:0)))return;const pk0=LV.frT;
  try{if(STR.on)strBeg();
- const dG=gtZeit(t-lt),dt=Math.min(.05,dG/1e3),dX=Math.max(dt,Math.min(.12,dG/1e3));lt=t;tm+=dt;beatTick(dt,t);perfTick(t);if(tv>3600||tcl>3600||Math.abs(wo[0])+Math.abs(wo[1])>60){startFade(8);clkZero()}fp+=(1/Math.max(dt,1e-3)-fp)*.05;
+ const dG=gtZeit(t-lt),dt=Math.min(.05,dG/1e3),dX=Math.max(dt,Math.min(.12,dG/1e3));lt=t;tm+=dt;beatTick(dt,t,dG);perfTick(t);if(tv>3600||tcl>3600||Math.abs(wo[0])+Math.abs(wo[1])>60){startFade(8);clkZero()}fp+=(1/Math.max(dt,1e-3)-fp)*.05;
  if(tm>grT)gr=6;const al=1-Math.exp(-dt*gr);tkTick(dt);fnTick(dt);v.forEach((x,i)=>{if(i!=66)s[i]+=((TK.on[i]?TK.y[i]:x)-s[i])*al});s[81]=TK.on[81]?TK.y[81]:v[81];xfTick(dt,al);
  const ui_=(uiT+=dt)>.05&&zbAn();if(ui_)uiT=0;const ft=tm<SC.until?Math.max(.05,SC.T):.5*120**s[37];{const stz=gr<5.9?Math.max(.6,1.2/gr):.6,om=2/stz,x=om*dt,ex=1/(1+x+.48*x*x+.235*x*x*x),zt=tkV(31),ch=zs-zt,tp=(zvel+om*ch)*dt;zvel=(zvel-om*tp)*ex;zs=zt+(ch+tp)*ex}
  gfTick();rgTick(dt,t);
@@ -6598,7 +6599,7 @@ if(!window.RLT&&!ZB.m)addEventListener('beforeunload',ev=>{if(!LV.bye&&!LV.noSav
 // Für beide zugleich gelten Blackout, Sicherer Look, Takt, Musik, Live-Modus und Sperre. Ist nur ein Beamer da, ist von alldem nichts zu sehen, und das Bild ist Punkt für Punkt dasselbe.
 const ZBI=n=>['Eigener Look','Wie Beamer '+(3-n),'Nur Objekte','Schwarz'],zbSel=()=>ZB.a==2&&ZB.b?ZB.b:ZBB,zbPw=()=>pw&&!pw.closed;
 // ---- Takt und Musik der zweiten Maschine: Sie zählt nicht selbst, sie hört auf die Uhr der ersten. Lädt die gerade neu, läuft die Uhr hier weiter ----
-function zbTakt(dt,t){if(t-(BK.t||0)>400&&dt>0)BK.bp+=Math.max(dt*1000,Math.min(600,t-(ZB.t||t)))/BK.per;ZB.t=t;const n=Math.floor(BK.bp);if(n!=ZB.n){ZB.n=n;onBeat(n)}
+function zbTakt(dt,t){if(t-(BK.t||0)>400&&dt>0)BK.bp+=Math.min(600,t-(ZB.t||t))/BK.per;ZB.t=t;const n=Math.floor(BK.bp);if(n!=ZB.n){ZB.n=n;onBeat(n)}
  if(t-OB.rt>Math.max(1500,OB.per*2.6)){const B=bpmNow(),P=B?6e4/B:MO.m?6e4/MDF[MO.m].b:620;OB.per=P;if(t-OB.tb>=P){OB.tb=t-OB.tb>2*P?t:OB.tb+P;OB.n++}}}
 function zbHoer(t){if(!AE.on||!AE.an){ZB.h[0]=ZB.h[1]=0;return}const H=ZB.h;if(H[0]){const a=H[0];H[0]=0;kiWelle(.6+.4*Math.min(1,AE.o[0]),1);obBeat(2,t);sAct(AE.kick,a)}if(H[1]){H[1]=0;sAct(AE.snare,.7)}
  const src=[AE.o[0],AE.o[1],AE.o[2],AE.k];AE.rt.forEach((r,i)=>{if(r.d>=0)e[r.d]+=r.a*src[i]*1.6*AE.amt})}
