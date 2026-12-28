@@ -405,6 +405,7 @@ fn open_project(app: &AppHandle, path: &Path) {
     }
 }
 
+mod ablage;
 mod clips;
 mod neben;
 mod ende;
@@ -658,6 +659,7 @@ pub fn run() {
             schirm::zurueckholen,
             schirm::vorn,
             schirm::wechseln,
+            ablage::kopieren,
             protokoll::protokoll,
             protokoll::protokoll_lesen,
             protokoll::protokoll_zeigen,
@@ -678,6 +680,8 @@ pub fn run() {
             update::update_check,
             update::update_install,
             update::update_restart,
+            #[cfg(feature = "selftest")]
+            ablage::ablage_lesen,
             #[cfg(feature = "selftest")]
             selftest::selftest_save,
             #[cfg(feature = "selftest")]

@@ -25,6 +25,8 @@
     ausAnstoss: stark => inv('aus_anstoss', { stark: !!stark }), ausDa: () => inv('aus_da'), ausWeg: () => inv('aus_weg'),
     // Protokoll in einer Datei auf diesem Rechner
     protokoll: zeilen => inv('protokoll', { zeilen }), protokollLesen: kb => inv('protokoll_lesen', { kb }), protokollZeigen: () => inv('protokoll_zeigen'),
+    // Zwischenablage ohne den Umweg über den Browser, der nur gleich nach einem Klick kopieren darf
+    kopieren: text => inv('kopieren', { text }),
     // Beenden: gesehen = die Warnung steht, nein = weiterspielen, ja = lange genug gehalten
     uiZu: () => inv('ui_destroy'),
     endeGesehen: () => inv('ende_gesehen'), endeNein: () => inv('ende_nein'), endeJa: () => inv('ende_ja'),
