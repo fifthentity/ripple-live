@@ -1,12 +1,7 @@
-Löwenzahn, Ferrofluid, Controller-Editor als eigenes Fenster, kaputte Objekte ohne Kasten
+Controller-Editor per Taste am Gerät öffnen, kein Ruck mehr nach langer Laufzeit
 
-- Klangskulptur „Löwenzahn“ (Gruppe Wesen): Kaputt löst die Schirmchen nacheinander, sie fliegen mit dem Wind davon. Ganz holt sie zurück. Die Welle ist eine Böe und bestimmt die Windrichtung
-- Klangskulptur „Ferrofluid“ (Gruppe Teilchen): Bei Stille ein glatter Tropfen, mit Bass stellen sich die Stacheln auf, einzelne Töne ziehen Arme heraus. Kaputt zerlegt ihn in Tropfen, Ganz lässt sie zusammenfließen
-- Zwei Regler nur für das Ferrofluid, auch im Live-Modus: Gegenlicht und Arme
-- Beide gibt es auch als Mapping-Objekt
-- Quallen: Der Schwarm schwimmt über den Bildrand hinaus, und an einem Rand kommen Tiere wieder herein
-- Quallen rucken nicht mehr, wenn die Show sehr lange läuft
-- APC40: Der Controller-Editor ist ein eigenes Fenster. Du kannst es neben dem Live-Modus offen lassen, Tasten umbelegen und sofort spielen. Öffnen: links unter „MIDI“ auf den APC40 klicken, im Live-Modus oben auf „APC40“
-- Drückst du eine Taste am Gerät, zeigt der Editor unten, was sie macht. Ausgewählt und geändert wird nur mit der Maus
-- Kaputte Objekte haben keine rechteckige Kante mehr: Die Teile fliegen frei hinaus. Soll ein Objekt seine Teile behalten, gib ihm unter „Rahmen“ eine Form
-- Deine Belegungen, Tastenfarben, Szenen, Flächen und Objekte bleiben beim Update genau so, wie sie sind
+- Neue Funktion für alle Controller: „Controller-Editor auf/zu“. Im Editor eine freie Taste anklicken und die Funktion unter „Oberfläche“ wählen. Am APC40 passt „Detail View“, sie ist ab Werk frei
+- Die Taste leuchtet, solange das Fenster offen ist, und geht auch im Live-Modus. Noch einmal drücken schließt es
+- Läuft die Show sehr lange, springen Galaxie, Sonne, Attraktor, Blasenkammer, Glühwürmchen und einige Formen in Encephalon nicht mehr
+- Schwarzes Loch: Die Gasscheibe bleibt auch nach Stunden ruhig
+- Es liegt nichts von selbst auf einer Taste: Deine Belegungen, Tastenfarben, Szenen, Flächen und Objekte bleiben beim Update genau so, wie sie sind
