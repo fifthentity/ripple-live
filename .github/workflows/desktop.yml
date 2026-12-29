@@ -77,6 +77,7 @@ jobs:
             [ -f $f.png ] && ffmpeg -nostdin -v error -y -i $f.png -vf "scale=426:266:force_original_aspect_ratio=decrease,pad=426:266:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24" n$i.png && i=$((i+1)); done
           ffmpeg -v error -y -start_number 0 -i n%d.png -vf tile=4x3 -frames:v 1 -q:v 6 uebersicht2.jpg || true
           echo BILD2_ANFANG; base64 -i uebersicht2.jpg | fold -w 1000; echo BILD2_ENDE
+          for f in editor ohne-kasten; do [ -f $f.png ] && sips -s format jpeg -s formatOptions 70 -Z 1000 $f.png --out $f.jpg > /dev/null && { echo "BILD3_ANFANG $f"; base64 -i $f.jpg | fold -w 1000; echo BILD3_ENDE; } || true; done
           grep -q '"fertig": true' report.json
           if grep -q 'FEHLER ' report.json; then echo "::error::Ein Schritt ist fehlgeschlagen"; exit 1; fi
           grep -q '"warnungBeimSchliessen": true' report.json || { echo "::error::Beim Schließen kam keine Warnung"; exit 1; }
