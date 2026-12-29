@@ -1,6 +1,8 @@
 // Selbsttest der Desktop-App (nur Feature „selftest“).
 (() => {
-  if (window.top !== window || location.href === 'about:blank' || window.__st) return; window.__st = 1;
+  // window.opener: Fenster, in die die App selbst schreibt (Beamer 2, Bedienung, Editor), tragen danach die Adresse der Hauptseite. Dort
+  // lief sonst eine zweite Kopie des Selbsttests mit und löschte den Merkzettel „st-alt“ vor dem absichtlichen Absturz
+  if (window.top !== window || window.opener || location.href === 'about:blank' || window.__st) return; window.__st = 1;
   const MAC = /Mac/.test(navigator.platform), R = { errors: [] }, inv = (...a) => window.__TAURI__.core.invoke(...a), wait = ms => new Promise(r => setTimeout(r, ms));
   const ce = console.error; console.error = (...a) => { R.errors.push(a.map(String).join(' ').slice(0, 400)); ce.apply(console, a); };
   addEventListener('error', e => R.errors.push('error: ' + e.message + ' @' + e.lineno));

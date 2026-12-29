@@ -2065,7 +2065,7 @@ function pfKopf(){const h=PUf.el&&PUf.el.querySelector('.pft');if(!h)return;cons
 function pfTog(g){const l=LV.live,T=tog('Gerät wählt nur aus',!PUf.te&&!l,x=>{if(LV.live)return pfSag('Im Live-Modus spielt der APC40 immer');PUf.te=x?0:1;T.set(x);if(x)MNK.z[pfTo]=1;else delete MNK.z[pfTo];mnS();pfKopf();puFuss()},'An: Druck am Gerät wählt hier die Taste aus, statt sie auszulösen. Im Live-Modus ist das immer aus.',g);T.b.classList.toggle('dim',!!l)}
 // Fußzeile: was man am Gerät gerade anfasst, und Rückmeldungen
 function pfSag(t){if(!PUf.f)return;PUf.f.textContent=t;PUf.f.classList.add('neu');PUf.mk='';PUf.mt=performance.now()+3200}
-function pfZeigt(k){PUf.mt=performance.now()+2600;if(PUf.mk===k)return;const e=PUG.apc.L.find(e=>e.k==k),q=mdTg(puV('apc'),k);PUf.mk=k;PUf.f.classList.add('neu');PUf.f.textContent=(e?e.n:k)+' · '+(q?puNm(q):'ohne Funktion')}
+function pfZeigt(k){PUf.mt=performance.now()+2600;const q=mdTg(puV('apc'),k),m=k+'|'+q;if(PUf.mk===m)return;const e=PUG.apc.L.find(e=>e.k==k);PUf.mk=m;PUf.f.classList.add('neu');PUf.f.textContent=(e?e.n:k)+' · '+(q?puNm(q):'ohne Funktion')}
 pfSg=t=>{if(PUf.el&&PU_E===PUf&&performance.now()-PU_T<80)pfSag(t)};pfWi=()=>pfDa()?PF.w.document.documentElement:0;
 function pfTakt(t){if(!pfDa()){if(!ZB.m)pfWeg();return}if(PUf.mt&&t>PUf.mt){PUf.mt=0;PUf.mk='';puMit(PUf,puFuss)}if(PF.w.document.hidden||LV.live&&t-PF.lt<140)return;PF.lt=t;puMit(PUf,()=>puZei(t))}
 // Nach einem Wechsel in den Live-Modus oder heraus
