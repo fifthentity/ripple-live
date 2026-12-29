@@ -71,6 +71,7 @@ Fehlt das Feld, sind alle Modi an. Bei Projekten von vor 0.65 bleiben `legacy`, 
 
 - `stimmung` ist `frei`, `house` oder `techno`, `platz` zählt von 1 bis 16.
 - `regler` haben Namen statt Nummern und gehen von 0 bis 1. Fehlt einer, gilt sein Werkswert. Werte außerhalb werden begrenzt.
+- `farbe` ist die eigene LED-Farbe der Szene auf den Controllern, zum Beispiel `"#1f8bff"`. Optional: Ohne sie nimmt die App eine Farbe aus dem Vorschaubild.
 - `mischung` ist die zweite Seite des Crossfaders, `anteil` ihre Stärke. Nur bei gemischten Szenen.
 - `clip` ist die Kennung des Clips (Medium der Art `quelle`), der mit der Szene erscheint, `einblenden` die Art: `landschaft`, `wasser`, `wolke`, `tropfen`, `mischen`, `screen`, `overlay`, `differenz`, `hell-key` oder `dunkel-key`. Beides ist optional: Ohne Angabe läuft der Clip weiter, der gerade zu sehen ist.
 - `stil` und `tiefe` gehören zum Clip und sind optional: `"stil": "neon"`, `"tiefe": { "himmel": 0.4, "nebel": 0.2, "lichtwelle": 0, "traum": 0.9, "schweben": 0.5 }`.
