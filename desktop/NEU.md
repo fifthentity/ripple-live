@@ -1,13 +1,9 @@
-Szenen im Live-Modus speichern, eigener MIDI-Bereich, Belegungen kopieren, Reload halten
+Controller-Editor als eigenes Fenster, kaputte Objekte ohne Kasten
 
-- Live-Modus: immer acht Szenen auf einen Blick, ein Schalter wechselt zwischen 1–8 und 9–16
-- Szenen speichern während der Show: „Speichern“ antippen, dann den Platz. Ist er belegt, fragt die App nach, erst der zweite Druck überschreibt. Geht auch am Controller
-- Neuer Bereich „MIDI“ links in der Leiste: Controller, Tastatur und die Liste aller Tasten
-- Belegung kopieren: von einer gewählten Taste auf eine andere ziehen, oder ⌘C und ⌘V, auch auf ein anderes Gerät. Liegt dort schon etwas, fragt die App erst: Ersetzen, Tauschen oder Abbrechen
-- Rückgängig und Wiederholen für jede Änderung an Tasten und Farben, auch mit ⌘Z und ⇧⌘Z
-- Reload halten: Das Bild gleitet langsam zum gemerkten Stand und kommt auf einer Eins an. Loslassen bringt es gleich ganz dorthin. Kurz antippen bleibt, wie es war
-- Jede Szene kann eine eigene LED-Farbe haben, sie gilt auf allen Controllern: Rechtsklick auf die Szene, oder unter MIDI die Szenen-Taste antippen
-- APC40: Die Energiewelle läuft nicht mehr über die Pads
-- „Alles wie ab Werk“ steht jetzt im Setup unter „Controller zurücksetzen“ und fragt zweimal nach
-- „Tasten wirken dabei“ bleibt so, wie du es zuletzt eingestellt hast
-- Behoben: Ein getippter Szenen-Name ging verloren, wenn die App vor dem Bestätigen zuging, zum Beispiel bei einem Update
+- APC40: Der Controller-Editor ist jetzt ein eigenes Fenster. Du kannst es neben dem Live-Modus offen lassen, Tasten umbelegen und sofort spielen
+- Öffnen: links unter „MIDI“ auf den APC40 klicken, im Live-Modus oben auf „APC40“, oder in der Schnellsuche „Controller-Editor“
+- Drückst du eine Taste am Gerät, zeigt der Editor unten, was sie macht. Ausgewählt und geändert wird nur mit der Maus. Mit „Gerät wählt nur aus“ suchst du dir eine Taste am Gerät, ohne dass sie etwas auslöst
+- Zeigt das Kontrollfenster eine Frage oder Warnung, geht der Editor dahinter. Er legt sich nie von selbst auf den Beamer
+- Kaputte Objekte haben keine rechteckige Kante mehr: Die Teile fliegen frei hinaus und gehen in die Hauptfigur über
+- Soll ein Objekt seine Teile behalten, gib ihm unter „Rahmen“ eine Form oder eine leuchtende Kontur
+- Deine Belegungen, Tastenfarben, Szenen, Flächen und Objekte bleiben beim Update genau so, wie sie sind

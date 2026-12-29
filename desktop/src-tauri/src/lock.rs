@@ -61,7 +61,10 @@ pub async fn set_locked(app: AppHandle, on: bool) {
         notiz(if on { "Gesperrt" } else { "Entsperrt" });
     }
     show_mark(&app);
-    let mut ws: Vec<_> = app.webview_windows().into_iter().collect();
+    if on {
+        super::editor::weg(&app); // gesperrt gibt es keine Bedienung
+    }
+    let mut ws: Vec<_> = app.webview_windows().into_iter().filter(|(l, _)| !l.starts_with(super::editor::VOR)).collect();
     ws.sort_by_key(|(l, _)| if l.starts_with("ui-") { 2 } else { (l != "main") as u8 }); // erst die Bilder, dann das Interface: Es liegt oben und bekommt die Tasten
     if on {
         // Nach einem Absturz kommen die Fenster genau hier wieder.
@@ -428,7 +431,7 @@ pub mod mac {
         };
         let want = match mode {
             0 => false,
-            1 => app.webview_windows().keys().any(|l| !l.starts_with("ui-") && over(l)),
+            1 => app.webview_windows().keys().any(|l| !l.starts_with("ui-") && !l.starts_with(crate::editor::VOR) && over(l)),
             _ => app.webview_windows().keys().any(|l| over(l)),
         };
         if want != HIDDEN.load(Ordering::SeqCst) {

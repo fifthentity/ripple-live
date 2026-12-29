@@ -407,6 +407,7 @@ fn open_project(app: &AppHandle, path: &Path) {
 
 mod ablage;
 mod clips;
+mod editor;
 mod neben;
 mod ende;
 mod lock;
@@ -434,6 +435,7 @@ fn ui_window_mode(app: AppHandle, on_top: bool) {
 
 #[tauri::command]
 fn ui_destroy(app: AppHandle) {
+    editor::loesen(&app);
     for (label, w) in app.webview_windows() {
         if label.starts_with("ui-") {
             let _ = w.destroy();
@@ -605,13 +607,14 @@ pub fn run() {
             RECORDING.store(false, Ordering::SeqCst);
             protokoll::notiz("Web-Teil ist abgestürzt: wird neu geladen");
             lock::ruhe();
+            editor::weg(w.app_handle());
             ui_destroy(w.app_handle().clone());
             let _ = w.reload();
         }
     });
     builder
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(lage_merken()).build())
+        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(lage_merken()).with_filter(|l| !l.starts_with(editor::VOR)).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(update::Found::default())
         .manage(MidiState {
@@ -644,6 +647,10 @@ pub fn run() {
             staende::stand_projekt,
             ui_window_mode,
             ui_destroy,
+            editor::ed_an,
+            editor::ed_da,
+            editor::ed_oben,
+            editor::ed_zu,
             ende::app_quit,
             ende::ende_gesehen,
             ende::ende_nein,
@@ -696,6 +703,8 @@ pub fn run() {
             selftest::selftest_windows,
             #[cfg(feature = "selftest")]
             selftest::selftest_close_ui,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_editor,
             #[cfg(feature = "selftest")]
             selftest::selftest_cover,
             #[cfg(feature = "selftest")]
@@ -764,7 +773,23 @@ pub fn run() {
                     // window.open() der Web-App („Interface-Fenster“ / „Schwebend“) → echtes zweites Fenster,
                     // das mit dem Hauptfenster verbunden bleibt (gleiche WebView-Konfiguration).
                     // Hat die Web-App es angekündigt, ist es das Bild für Beamer 2.
-                    let aus = schirm::aus_kommt();
+                    let (aus, ed) = (schirm::aus_kommt(), editor::kommt());
+                    if ed {
+                        // Der Controller-Editor: nur Bedienung, er braucht keinen eigenen Bildtakt
+                        let b = WebviewWindowBuilder::new(&opener, editor::name(), WebviewUrl::External(url))
+                            .inner_size(1000.0, 600.0)
+                            .window_features(features)
+                            .min_inner_size(560.0, 420.0)
+                            .disable_drag_drop_handler()
+                            .title("Controller-Editor · APC40 mkII");
+                        return match b.build() {
+                            Ok(window) => NewWindowResponse::Create { window },
+                            Err(e) => {
+                                eprintln!("Controller-Editor: {e}");
+                                NewWindowResponse::Deny
+                            }
+                        };
+                    }
                     let label = format!("{}-{}", if aus { "aus" } else { "ui" }, UI_N.fetch_add(1, Ordering::SeqCst));
                     let mut b = WebviewWindowBuilder::new(&opener, &label, WebviewUrl::External(url))
                         .inner_size(1280.0, 820.0)
@@ -849,6 +874,10 @@ pub fn run() {
                     // Das Bild von Beamer 2 geht nur nach Rückfrage zu
                     api.prevent_close();
                     let _ = window.app_handle().emit_to("main", "aus-close-req", ());
+                } else if label.starts_with(editor::VOR) {
+                    // Erst räumt die Web-App auf, dann geht das Fenster zu
+                    api.prevent_close();
+                    let _ = window.app_handle().emit_to("main", "ed-close-req", ());
                 } else if label == "main" {
                     api.prevent_close();
                     ende::request_quit(window.app_handle());

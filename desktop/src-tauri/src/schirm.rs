@@ -97,13 +97,13 @@ pub fn fuellt(label: &str) -> bool {
 }
 
 /// Fenster mit diesem Anfang im Namen, das neueste zuletzt
-fn reihe(app: &AppHandle, vor: &str) -> Vec<WebviewWindow> {
+pub fn reihe(app: &AppHandle, vor: &str) -> Vec<WebviewWindow> {
     let mut l: Vec<_> = app.webview_windows().into_iter().filter(|(l, _)| l.starts_with(vor)).collect();
     l.sort_by_key(|(l, _)| l[vor.len()..].parse::<u32>().unwrap_or(0));
     l.into_iter().map(|(_, w)| w).collect()
 }
 
-fn ui(app: &AppHandle) -> Option<WebviewWindow> {
+pub fn ui(app: &AppHandle) -> Option<WebviewWindow> {
     reihe(app, "ui-").pop()
 }
 
@@ -124,7 +124,7 @@ fn teiler(skala: f64) -> f64 {
     }
 }
 
-fn rahmen(w: &WebviewWindow) -> [f64; 4] {
+pub fn rahmen(w: &WebviewWindow) -> [f64; 4] {
     let t = teiler(w.scale_factor().unwrap_or(1.0));
     let (p, z) = (w.outer_position().unwrap_or_default(), w.outer_size().unwrap_or_default());
     [p.x as f64 / t, p.y as f64 / t, z.width as f64 / t, z.height as f64 / t]
@@ -297,6 +297,7 @@ fn legen_(app: &AppHandle, k: usize, i: Option<usize>, an: bool) -> Result<(), S
     let andere_auf = if k == EINS { l.aus.filter(|_| l.aus_voll) } else { l.bild.filter(|_| l.voll) };
     if an {
         daneben(app, &[Some(nr), andere_auf], &l.schirme);
+        crate::editor::platz_machen(app);
     }
     anstoss(app, k, false);
     notiz(&format!("{} liegt auf „{}“ ({}×{}), {}", NAME[k], z.name, z.b, z.h, if an { "füllt ihn" } else { "als Fenster" }));
@@ -346,6 +347,44 @@ fn daneben(app: &AppHandle, bilder: &[Option<usize>], l: &[Schirm]) {
         let _ = u.show();
         let _ = u.set_focus();
     });
+}
+
+/// Welche Bildschirme füllt gerade ein Bild?
+fn gefuellt(l: &Lage) -> [Option<usize>; 2] {
+    [l.bild.filter(|_| l.voll), l.aus.filter(|_| l.aus_voll)]
+}
+
+/// Liegt dieses Bedienfenster auf einem Bild, obwohl ein anderer Bildschirm frei wäre? Nur auf dem Haupt-Thread.
+pub fn verdeckt_bild(app: &AppHandle, w: &WebviewWindow) -> bool {
+    let (l, r) = (lage_(app), rahmen(w));
+    let g = gefuellt(&l);
+    let liegt = l.schirme.iter().position(|s| s.enthaelt(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0));
+    g.contains(&liegt) && liegt.is_some() && (0..l.schirme.len()).any(|i| !g.contains(&Some(i)))
+}
+
+/// Ein Bedienfenster hinlegen: wo es zuletzt lag, sonst mitten auf den Bildschirm des Kontrollfensters, nie auf ein Bild, solange ein anderer Bildschirm frei ist. Nur auf dem Haupt-Thread.
+pub fn hinlegen(app: &AppHandle, w: &WebviewWindow, lag: Option<[f64; 4]>) {
+    let l = lage_(app);
+    if let Some(r) = hinlegen_(&l, rahmen(w), lag) {
+        setze(w, r);
+    }
+}
+
+fn hinlegen_(l: &Lage, jetzt: [f64; 4], lag: Option<[f64; 4]>) -> Option<[f64; 4]> {
+    let g = gefuellt(l);
+    let frei = |i: &usize| !g.contains(&Some(*i));
+    let alt = lag.and_then(|r| l.schirme.iter().position(|s| s.enthaelt(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))).filter(frei);
+    let i = alt
+        .or(l.ui.filter(frei))
+        .or_else(|| l.schirme.iter().position(|s| s.eigen).filter(frei))
+        .or_else(|| (0..l.schirme.len()).find(frei))
+        .or(l.bild)
+        .unwrap_or(0);
+    let s = l.schirme.get(i)?;
+    let r = lag.unwrap_or(jetzt);
+    let (b, h) = (r[2].min(s.b - 20.0), r[3].min(s.h - 60.0));
+    let (x, y) = if alt.is_some() { (r[0], r[1]) } else { (s.x + (s.b - b) / 2.0, s.y + (s.h - h) / 2.0) };
+    Some([x.clamp(s.x, s.x + s.b - b), y.clamp(s.y, s.y + s.h - h), b, h])
 }
 
 /// Beim Sperren: Bild und Kontrollfenster auf verschiedene Bildschirme bringen.
@@ -445,7 +484,7 @@ fn anstoss(app: &AppHandle, k: usize, stark: bool) {
         let a = app.clone();
         on_main(app, move || {
             for (l, w) in a.webview_windows() {
-                if l.starts_with("aus-") == (k == ZWEI) {
+                if l.starts_with("aus-") == (k == ZWEI) && !l.starts_with(crate::editor::VOR) {
                     mac::anstoss(&w, stark);
                 }
             }
@@ -483,11 +522,21 @@ pub fn zurueckholen(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Bringt „bild“ oder „ui“ nach vorn.
+/// Bringt „bild“, „ui“ oder „ed“ (Controller-Editor) nach vorn.
 #[tauri::command(async)]
 pub fn vorn(app: AppHandle, was: String) {
-    if !lock::LOCKED.load(Ordering::SeqCst) {
-        holen(&app, was == "bild");
+    if lock::LOCKED.load(Ordering::SeqCst) {
+        return;
+    }
+    if was != "ed" {
+        return holen(&app, was == "bild");
+    }
+    if let Some(w) = crate::editor::fenster(&app) {
+        on_main(&app, move || {
+            let _ = w.unminimize();
+            let _ = w.show();
+            let _ = w.set_focus();
+        });
     }
 }
 
@@ -819,6 +868,30 @@ pub mod mac {
         }
     }
 
+    /// Ein Fenster über einem anderen halten: Es geht mit ihm nach vorn, nach hinten und auf andere Bildschirme. Ohne `eltern` steht es wieder für sich.
+    pub fn kind(w: &WebviewWindow, eltern: Option<&WebviewWindow>) {
+        let Some(k) = ns(w) else { return };
+        let p = eltern.and_then(ns);
+        unsafe {
+            let alt: *mut AnyObject = msg_send![k, parentWindow];
+            if !alt.is_null() {
+                let _: () = msg_send![alt, removeChildWindow: k];
+            }
+            if let Some(p) = p {
+                // 1 = NSWindowAbove
+                let _: () = msg_send![p, addChildWindow: k, ordered: 1isize];
+            }
+        }
+    }
+
+    #[cfg(feature = "selftest")]
+    pub fn hat_eltern(w: &WebviewWindow) -> bool {
+        ns(w).is_some_and(|k| unsafe {
+            let p: *mut AnyObject = msg_send![k, parentWindow];
+            !p.is_null()
+        })
+    }
+
     pub fn zeigen() {
         unsafe {
             let a: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
@@ -885,6 +958,25 @@ mod tests {
 
     fn s(name: &str, x: f64, b: f64, h: f64, eigen: bool) -> Schirm {
         Schirm { name: name.into(), x, y: 0.0, b, h, skala: 1.0, eigen }
+    }
+
+    #[test]
+    fn editor_liegt_nie_auf_dem_bild() {
+        let laptop = s("Laptop", 0.0, 1512.0, 982.0, true);
+        let beamer = s("Beamer", 1512.0, 1920.0, 1080.0, false);
+        let mut l = Lage { schirme: vec![laptop, beamer], bild: Some(1), voll: true, ui: Some(0), ..Default::default() };
+        let neu = [2000.0, 100.0, 1000.0, 600.0];
+        // Er ginge auf dem Beamer auf: Er kommt mitten auf den Laptop
+        assert_eq!(hinlegen_(&l, neu, None), Some([256.0, 191.0, 1000.0, 600.0]));
+        assert_eq!(hinlegen_(&l, neu, Some(neu)), Some([256.0, 191.0, 1000.0, 600.0]));
+        // Lag er zuletzt frei, bleibt er genau dort, nur nie über den Rand hinaus
+        assert_eq!(hinlegen_(&l, neu, Some([20.0, 40.0, 900.0, 500.0])), Some([20.0, 40.0, 900.0, 500.0]));
+        assert_eq!(hinlegen_(&l, neu, Some([700.0, 300.0, 1000.0, 600.0])), Some([512.0, 300.0, 1000.0, 600.0]));
+        // Nur der Laptop da, das Bild füllt ihn: Dann eben darüber
+        l.schirme.pop();
+        (l.bild, l.ui) = (Some(0), None);
+        assert_eq!(hinlegen_(&l, neu, None), Some([256.0, 191.0, 1000.0, 600.0]));
+        assert_eq!(hinlegen_(&Lage::default(), neu, None), None);
     }
 
     #[test]

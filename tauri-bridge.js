@@ -23,6 +23,8 @@
     // Zweiter Beamer: ausAn kündigt sein Fenster an, ausAuf legt es auf einen Bildschirm (Antwort: dessen Name, leer = keiner frei)
     ausAn: an => inv('aus_an', { an: !!an }), ausAuf: (schirm, voll, name) => inv('aus_auf', { schirm: schirm == null ? null : schirm, voll: !!voll, name: name || null }),
     ausAnstoss: stark => inv('aus_anstoss', { stark: !!stark }), ausDa: () => inv('aus_da'), ausWeg: () => inv('aus_weg'),
+    // Controller-Editor: edAn kündigt sein Fenster an, edDa legt es hin, edOben hält es über dem Kontrollfenster (oder darunter, solange dort eine Frage offen ist)
+    edAn: an => inv('ed_an', { an: !!an }), edDa: () => inv('ed_da'), edOben: an => inv('ed_oben', { an: !!an }), edZu: () => inv('ed_zu'),
     // Protokoll in einer Datei auf diesem Rechner
     protokoll: zeilen => inv('protokoll', { zeilen }), protokollLesen: kb => inv('protokoll_lesen', { kb }), protokollZeigen: () => inv('protokoll_zeigen'),
     // Zwischenablage ohne den Umweg über den Browser, der nur gleich nach einem Klick kopieren darf
@@ -330,7 +332,9 @@
     listen('menu', e => { try { if (e.payload === 'wechsel') agTab(); else if (e.payload === 'voll') toggleFS(); else if (e.payload === 'holen') agHol(); } catch (x) {} });
     listen('aus-close-req', () => { try { zbAus(); } catch (x) {} });
     listen('quit-ask', () => { try { enFrage(); } catch (x) {} });
-    // Reste von vor einem Neustart des Web-Teils: Dieses Kontrollfenster gehört zu keiner Seite mehr
+    listen('ed-close-req', () => { try { if (!SP.on) pfZu(); } catch (x) {} });
+    // Reste von vor einem Neustart des Web-Teils: Diese Fenster gehören zu keiner Seite mehr
+    inv('ed_zu').catch(() => {});
     inv('ui_destroy').catch(() => {});
 
     // Fenster wird während einer Aufnahme geschlossen: erst sauber beenden, dann die App verlassen.

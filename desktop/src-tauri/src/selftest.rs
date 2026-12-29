@@ -75,6 +75,26 @@ pub fn selftest_close_ui(app: AppHandle) {
     }
 }
 
+/// Controller-Editor: (Zahl der Fenster, liegt über dem Kontrollfenster, Rahmen). Mit `zu`: wie ein Klick auf den roten Schließen-Knopf.
+#[tauri::command(async)]
+pub fn selftest_editor(app: AppHandle, zu: bool) -> (usize, bool, [f64; 4]) {
+    let l = crate::schirm::reihe(&app, crate::editor::VOR);
+    let Some(w) = l.last().cloned() else { return (0, false, [0.0; 4]) };
+    let r = crate::lock::on_main(&app, move || {
+        #[cfg(target_os = "macos")]
+        let e = crate::schirm::mac::hat_eltern(&w);
+        #[cfg(not(target_os = "macos"))]
+        let e = false;
+        let r = crate::schirm::rahmen(&w);
+        if zu {
+            let _ = w.close();
+        }
+        (e, r)
+    });
+    let (e, r) = r.unwrap_or_default();
+    (l.len(), e, r)
+}
+
 /// Kontrollfenster genau über das Hauptfenster legen (Prüfung: läuft das Bild verdeckt weiter?).
 #[tauri::command]
 pub fn selftest_cover(app: AppHandle) -> bool {
