@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ripple Live Ambient</title>
+<title>Ripple Lite</title>
 <!--
-  RIPPLE LIVE AMBIENT · die ruhige, schlanke Fassung für eine Nebeninstallation.
+  RIPPLE LITE · die ruhige, schlanke Fassung für eine Nebeninstallation.
   Eine einzige Datei: kein Internet, keine Installation, kein Ton, keine Verbindung zur großen App.
   Doppelklick auf die Datei, Chrome-Fenster auf den Beamer ziehen, einmal klicken. Danach läuft alles von allein.
   Tasten: H Hilfe · → nächste Form · 1–9 nur diese Form · 0 alle Formen · ↑ ↓ Helligkeit · + − Tempo · Esc Vollbild aus
@@ -36,7 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="start"><b id="st1">Klicken = Vollbild</b><small id="st2">Fenster vorher auf den Beamer ziehen. Danach läuft alles von allein.</small></div>
 <div id="wort"></div>
 <div id="hilfe">
-<h1>Ripple Live Ambient</h1>
+<h1>Ripple Lite</h1>
 <table>
 <tr><td>Klick oder F</td><td>Vollbild</td></tr>
 <tr><td>→</td><td>nächste Form</td></tr>
@@ -64,8 +64,8 @@ const JE_FORM=7*60,      // Sekunden je Form
       STUFEN=[1080,900,756,630,540,432]; // Bildhöhe, mit der gerechnet wird; passt sich der Grafik an
 const $=i=>document.getElementById(i),TP=Math.PI*2,sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,x)=>a+(b-a)*x;
 const EIN={hell:1,tempo:1,form:0};
-try{const q=JSON.parse(localStorage.rippleAmbient||'{}');if(q.hell>=.2&&q.hell<=2)EIN.hell=q.hell;if(q.tempo>=.2&&q.tempo<=4)EIN.tempo=q.tempo;if(q.form>=1&&q.form<=9)EIN.form=q.form|0}catch(e){}
-const merken=()=>{try{localStorage.rippleAmbient=JSON.stringify(EIN)}catch(e){}};
+try{const q=JSON.parse(localStorage.rippleLite||'{}');if(q.hell>=.2&&q.hell<=2)EIN.hell=q.hell;if(q.tempo>=.2&&q.tempo<=4)EIN.tempo=q.tempo;if(q.form>=1&&q.form<=9)EIN.form=q.form|0}catch(e){}
+const merken=()=>{try{localStorage.rippleLite=JSON.stringify(EIN)}catch(e){}};
 
 // ======================================================================= Formeln für die Grafikkarte
 const VS_KOPF=`#version 300 es
@@ -271,7 +271,7 @@ function prog(gl,vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_S
 const ort=(q,n)=>n in q.u?q.u[n]:q.u[n]=Z.gl.getUniformLocation(q.p,n);
 // 1 = bereit, 0 = noch nicht, -1 = geht auf dieser Grafik nicht
 function bereit(q,warten){if(!q)return 0;if(q.ok)return q.ok;const gl=Z.gl;if(!warten&&Z.par&&!gl.getProgramParameter(q.p,Z.par.COMPLETION_STATUS_KHR))return 0;if(gl.isContextLost())return 0;if(gl.getProgramParameter(q.p,gl.LINK_STATUS))return q.ok=1;
- console.error('Ambient: '+(gl.getProgramInfoLog(q.p)||'')+gl.getAttachedShaders(q.p).map(s=>gl.getShaderInfoLog(s)).join(' '));return q.ok=-1}
+ console.error('Ripple Lite: '+(gl.getProgramInfoLog(q.p)||'')+gl.getAttachedShaders(q.p).map(s=>gl.getShaderInfoLog(s)).join(' '));return q.ok=-1}
 function ziel(w,h,mip){const gl=Z.gl,t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,mip?Math.floor(Math.log2(Math.max(w,h)))+1:1,Z.hf?gl.RGBA16F:gl.RGBA8,w,h);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)==gl.FRAMEBUFFER_COMPLETE;return{t,f,w,h,ok}}
