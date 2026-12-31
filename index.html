@@ -4034,7 +4034,7 @@ function fnTick(dt){if(FN.r&&dt>0&&performance.now()-FN.t>380){const f=fnSuch();
 const fnAus=()=>{FN.r=0;FN.sh=0;xkAus()};
 // MIDI: Solange ⇧ gehalten wird (Tastatur oder Shift am Controller), zählt eine Drehung nur ein Achtel. 128 Stufen werden so zu gut tausend.
 // Danach passt die Stellung des Knopfs nicht mehr zum Wert. Darum folgt der Wert dem Knopf erst anteilig, bis beide sich treffen: nichts springt, nichts muss abgeholt werden.
-const fnAn=()=>CTL.sh||FN.sh;
+const fnAn=()=>CTL.sh||FN.sh,shLos=()=>{FN.sh=0};
 function fnMidi(d,k,q,C,b,x,nm,t){const en=d.enc(k),ref=en?(d.led[k]==null||typeof d.led[k]!='number'?b:d.led[k])/127:C.x;if(en){C.t=t;d.led[k]=b}else{C.x=x;C.q=q;C.p=0;C.sk=1}if(ref!=null)mdSet(q,Math.min(1,Math.max(0,mdV(q)+(x-ref)/8)));C.v=mdV(q);mdSag(d,k,q,nm+' '+(q=='g:bp'?bpTx():(mdV(q)*100).toFixed(1).replace('.',',')+' %')+' · fein','fein')}
 function fnFolg(q,C,x){const u=mdV(q),p=C.x;if(C.q!==q||p==null||Math.abs(u-C.v)>.004){C.sk=0;return 0}const dx=x-p,y=dx>0?u+(1-u)*Math.min(1,dx/Math.max(1-p,1e-6)):u+u*Math.max(-1,dx/Math.max(p,1e-6));C.x=x;mdSet(q,Math.min(1,Math.max(0,y)));C.v=mdV(q);if(Math.abs(C.v-x)<.006){C.sk=0;C.p=1}return 1}
 // Von selbst: auf die Eins, nie in der Pause der Musik oder in der Stille
@@ -6083,6 +6083,7 @@ addEventListener('pagehide',()=>{if(ZB.m)return;LV.geht=1;pw&&pw.close()});
 const RHT='input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=button]),textarea,[contenteditable=true]',rhD=new WeakSet();
 function ruhig(w){const d=w.document;if(rhD.has(d))return;rhD.add(d);const el_=t=>t&&(t.nodeType==1?t:t.parentElement);
  w.addEventListener('contextmenu',ev=>{const t=el_(ev.target);if(!(t&&t.closest&&t.closest(RHT)))ev.preventDefault()},true);
+ w.addEventListener('pointermove',ev=>{if(!ev.shiftKey){shLos();zbAuch('shLos')}},{capture:true,passive:true});
  // Sortieren in der Lagenliste bleibt: Nur was ausdrücklich zum Ziehen da ist, lässt sich ziehen
  w.addEventListener('dragstart',ev=>{const t=el_(ev.target);if(!(ev.target&&ev.target.nodeType==1&&t.closest&&t.closest('[draggable=true]')))ev.preventDefault()},true)}
 ruhig(window);
@@ -7384,7 +7385,7 @@ function zbWarum(){const n=zbNr();if((ZB.m||ZB.on)&&ZB.i==3)return[2,'Beamer '+n
 // Die Brücke: was die beiden Maschinen voneinander brauchen
 const ZBB={ZB,win:window,jetzt:()=>performance.now(),ui,lvp,pv,cv,stg,SP,MX,P_,BK,CTL,AUD,AE,PJ,LV,KBD,ST,KE,GP,AG,VID,MD,PK,OB,XF,XK,MNK,FX,MO,KS,ZT,PG,PUH,PF,s,v,e,SVG,
  get TH(){return TH},get pmap(){return pmap},get pw(){return pw},get wahl(){return ZB.a},get mode(){return mode},get clockT(){return clockT},get bpm(){return bpm},get pgK(){return pgK},get surf(){return surf},get curP(){return curP},get RLT(){return window.RLT},get geraete(){return navigator.mediaDevices},get fp(){return fp},
- z:{fire,beat:()=>beat(),bpmNow,uhrAn,abSet,bpSet,bpDreh,mtUI,pfAuf,pfZu,pfTaste,pfVorn,pfRein,pfLos,pfKn:()=>pfKn(),sag:t=>{ZB.z=1;try{msg(t)}finally{ZB.z=0}},lvLog,pkZ,safeLook:()=>safeLook(),setLive:x=>setLive(x,1),setLock,openWin:x=>window.openWin(x),toggleFS:()=>window.toggleFS(),agHol,takt:()=>{BTK.ra=performance.now();rafNeu()},agAuf,agTab,pjCmd,liveState,saveLive,modeUp,markP,moUI:()=>{if(!mOk(mode))xfMode(MA()[0],1);moUI()},moAn:x=>{MOA=x;moKl();markP()},kbNeu,ctlUI,audToggle,audWahl:async x=>{await devFill().catch(()=>{});audSel.value=x;return audPick(x)},enFrage,spAn,spEv,gpLies,
+ z:{fire,beat:()=>beat(),bpmNow,uhrAn,abSet,bpSet,bpDreh,mtUI,shLos,pfAuf,pfZu,pfTaste,pfVorn,pfRein,pfLos,pfKn:()=>pfKn(),sag:t=>{ZB.z=1;try{msg(t)}finally{ZB.z=0}},lvLog,pkZ,safeLook:()=>safeLook(),setLive:x=>setLive(x,1),setLock,openWin:x=>window.openWin(x),toggleFS:()=>window.toggleFS(),agHol,takt:()=>{BTK.ra=performance.now();rafNeu()},agAuf,agTab,pjCmd,liveState,saveLive,modeUp,markP,moUI:()=>{if(!mOk(mode))xfMode(MA()[0],1);moUI()},moAn:x=>{MOA=x;moKl();markP()},kbNeu,ctlUI,audToggle,audWahl:async x=>{await devFill().catch(()=>{});audSel.value=x;return audPick(x)},enFrage,spAn,spEv,gpLies,
   kd:zbKd,ku:zbKu,taste:zbTaste,onMidi,wahl:zbWahl,tausch:zbTausch,geh:zbGeh,komm:zbKomm,sicht:zbSicht,los:zbLos,gast:zbGast,gr:()=>{if(ui.classList.contains('edit'))edView()},warum:()=>lvWarum(),ausAuf:zbAusAuf,ende:zbEnde,neu:zbNeu,da:zbDa,lebt:f=>{if(f===ZB.fn)ZB.lb=1},auf:zbAuf,aus:zbAus,ort:zbOrt,leiste:zbLeiste,kx:zbKx,inh:zbInh,inMerk:zbIM,strom:zbStQ,clips:zbClips,probe:zbProbe,panic:x=>{pT=x},sichern:zbSich,mdLoad,mnZu,seite:k=>showPg(k),lmz:()=>{if(LM.on)closeEd()},
   sperr:()=>{zbLos();if(ui.classList.contains('edit'))closeEd();if(lrn)setLrn(0);ctxX();fiX()},holen:()=>{paused=false;pT=0;pvNeu();rafNeu()}}};
 if(ZB.m){const M=ZB.m;// Was nur einmal da ist, gehört der ersten Maschine

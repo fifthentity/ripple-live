@@ -9,6 +9,7 @@ Prisma als Film über Klangskulptur und Encephalon, Hauptfigur ausblenden, Clips
 - APC40 mkII: Bank Select ◀ ▶ ersetzt den Crossfader. Wahlweise fährt ein Druck weich ganz zu Seite A oder B, oder er blendet in kleinen Schritten von 2, 5, 10 oder 25 % weiter, gehalten läuft es durch. Einstellen unter Szenen → Ablauf → „Tasten A / B“, Shift nimmt die jeweils andere Art. Der Schieber funkt danach nicht mehr dazwischen, bis du ihn abholst
 - Audio-Reaktion ohne Mitten: Ab Werk bewegen nur noch Bass und Kick sowie HiHat und Clap das Bild. Stimmen, Akkorde und Synths lassen es in Ruhe, dadurch zittert es weniger. Zwei Schalter: „Auf Mitten reagieren“ und „Auf Höhen reagieren“. Beide an ist wie bis 0.79, beide aus hört nur auf Bass und Kick
 - Im Live-Modus legt die Taste „Objekte“ keine Vorlage mehr an, wenn es noch keine Objekte gibt
+- Behoben: Shift an der Tastatur konnte hängen bleiben, wenn das Loslassen verloren ging. Dann liefen alle Regler am Controller nur in Feinschritten
 - Behoben: Mit zwei Beamern galt „Trance und Haut auf Reglern“ nur auf Beamer 1
 - Im Live-Modus: Hauptfigur, Prisma, Video-Mix und Verschmelzen liegen in einer Reihe
 - Keine Werksszenen mehr: Ein neues Projekt startet mit leeren Szenenplätzen, und auch nach einem Update taucht keine wieder auf. Liegen in deinem Projekt noch welche, entfernt Setup → Projekt → „Werksszenen entfernen“ alle, die du nie verändert hast
