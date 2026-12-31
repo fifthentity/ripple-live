@@ -2753,7 +2753,7 @@ function obBlink(){OB.bl=.17;OB.ri++;OB.tb=performance.now()}
 // Neues Objekt: Vorgaben; Lichtmuster ohne dunklen Kasten dahinter
 const oBg=k=>OT[k].c==2||OT[k].fg||[12,13,17,27,28,32].includes(k)?0:.5;
 function oDef(k){const o={k,r:OT[k].r,g:0,sd:+Math.random().toFixed(4),q:dQ(k),s:dS(k),fm:0,mi:0,bl:0};ON.forEach(([n,,,a,b])=>o[n]=b??a);o.bg=oBg(k);if(OT[k].c>1)o.m=0;if(OT[k].fg||OT[k].nu){o.h=.6;o.sa=OT[k].sa??.13;o.u=.14;o.wb=.1;Object.assign(o,OT[k].d)}if(OT[k].tx)o.tx='RIPPLE';return o}
-function obToggle(){if(!nObj()){snap();TPL[0].f();saveS();if(ui.classList.contains('edit'))draw();return msg('Vorlage „'+TPL[0].n+'“ angelegt, noch ausgeblendet. Einblenden unter „Mapping“')}OB.on=OB.on?0:1;OB.err=0;MW.err=0;RS.dirty=1;msg(OB.on?'Objekte an: '+nObj():'Objekte aus');if(ui.classList.contains('edit'))draw()}
+function obToggle(){if(!nObj()){if(LV.live||ZB.m&&ZB.m.LV.live)return msg('Noch keine Objekte im Mapping');snap();TPL[0].f();saveS();if(ui.classList.contains('edit'))draw();return msg('Vorlage „'+TPL[0].n+'“ angelegt, noch ausgeblendet. Einblenden unter „Mapping“')}OB.on=OB.on?0:1;OB.err=0;MW.err=0;RS.dirty=1;msg(OB.on?'Objekte an: '+nObj():'Objekte aus');if(ui.classList.contains('edit'))draw()}
 const full=(o,n=1)=>{if(o?nObj()+n>MAXO:nImg()+n>MAXI){msg(o?'Mehr als '+MAXO+' Objekte gehen nicht':'Mehr als '+MAXI+' Flächen gehen nicht');return true}return false};
 function shapeO(k,cx,cy,h){const w=h*(OT[k].a||OT[k].w)*cv.height/cv.width,a=w/2,b=h/2;return{t:0,id:uid(),lv:0,p:[[cx-a,cy-b],[cx+a,cy-b],[cx+a,cy+b],[cx-a,cy+b]],o:oDef(k)}}
 function addO(k,x,y){if(full(1))return;snap();const n=nObj(),s=shapeO(k,x??.5+((n%5)-2)*.13,y??.55-((n/5|0)%3)*.16,cv.width<cv.height?.22:.36);obNeu([s]);surf.unshift(s);setSel([s]);edV=0;saveS();draw();msg(OT[k].n+' hinzugefügt, noch ausgeblendet');return s}
@@ -2761,7 +2761,7 @@ const sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const obSt=(id,o)=>{let q=OB.st.get(id);if(!q){const sd=o&&o.sd!=null?o.sd:Math.random();q={op:o&&(o.r==7||o.r==null)?1:0,g:0,nx:1+Math.random()*3,b:0,ph:sd,t:OB.t,gx:0,gy:0,ix:0,iy:0,gn:0,wv:0,wl:0,fk:.5,mE:0,mL:0};OB.st.set(id,q)}return q};
 // Rhythmus: wie weit soll das Objekt / die Fläche gerade offen sein? RG = [Ziel, Tempo auf, Tempo zu]
 const RG=[1,14,26];
-function rhy(r,q,dt,t,cx,seq,cnt,age){let g=1,up=14,dn=26;const bs=AE.on;if((r==6||r==9)&&!bs)r=1;
+function rhy(r,q,dt,t,cx,seq,cnt,age){let g=1,up=14,dn=26;const bs=AE.on;if((r==6||r==9)&&!bs||r==9&&!AE.ho)r=1;
  if(r==0){q.nx-=dt;q.b-=dt;if(q.nx<=0){q.b=.1+Math.random()*.1;q.nx=Math.random()<.22?.32:1.2+Math.random()*Math.random()*7}g=q.b>0?0:1}
  else if(r==1){q.ph=(q.ph+dt/9)%1;g=sst(.22,.7,.5-.5*Math.cos(6.28318*q.ph));up=dn=9}
  else if(r==2){q.ph=(q.ph+dt/1.15)%1;g=sst(.25,.6,.5-.5*Math.cos(6.28318*q.ph));up=dn=30}
@@ -2952,22 +2952,23 @@ const kS=[0,3,-2,5];function ksSyn(o,b,dt,g){KS.ph=(KS.ph+dt)%628.318;const f=((
  add(7+2*Math.sin(p*.21),3.4,.25+.85*Math.exp(-f*5));[[23,.41],[30.5,.53],[37,.37],[48,.61]].forEach(([c,r],i)=>{const a=.32+.3*Math.sin(p*r+i*1.7);add(c+sh,1.5,a);add(c+sh+12.8,1.3,a*.55);add(c+sh+20.3,1.2,a*.3)});add(80+5*Math.sin(p*.33),5,.55*Math.exp(-((f-.5)**2)*60))}
 // Ohne Mitten: links Bass und Kick (42 bis 230 Hz), rechts HiHat und Clap (3,8 bis 13 kHz), in der Mitte weich verbunden, damit die ganze Form lebt.
 // Beide Hälften pegeln sich getrennt ein. Höhen sind Rauschen: gemittelt statt Spitzenwert, sonst flimmert es
-const KMUN=50,KMOB=62;let kMBT=null;
-function ksOhne(dt){const F=KS.fd,hz=KS.hz;if(!kMBT||kMBT.hz!=hz){const L=[],O=[];for(let i=0;i<KMOB;i++){const x=42*2**(i/(KMOB-1)*2.45)/hz,w=Math.max(1,x*.05),a=Math.max(1,Math.floor(x-w)),q=[];for(let k=a;k<=x+w+1;k++)q.push(Math.max(0,1-Math.abs(k-x)/(w+1)));L.push([a,q])}
-  for(let i=KMUN;i<KB;i++){const x=3800*2**((i-KMUN)/(KB-1-KMUN)*1.78)/hz,w=x*.07,a=Math.min(F.length-2,Math.floor(x-w)),q=[];let s=0;for(let k=a;k<=x+w&&k<F.length;k++){const z=1-Math.abs(k-x)/(w+1);q.push(z);s+=z}O.push([a,q.map(z=>z/(s||1))])}kMBT={hz,L,O,b:new Float32Array(KB),o:new Float32Array(KB)}}
+// Ohne Höhen füllt der Bass die ganze Form
+const KMUN=50;let kMBT=null;
+function ksOhne(dt){const F=KS.fd,hz=KS.hz,ho=AE.ho,KMOB=ho?62:KB;if(!kMBT||kMBT.hz!=hz||kMBT.ho!=ho){const L=[],O=[];for(let i=0;i<KMOB;i++){const x=42*2**(i/(KMOB-1)*2.45)/hz,w=Math.max(1,x*.05),a=Math.max(1,Math.floor(x-w)),q=[];for(let k=a;k<=x+w+1;k++)q.push(Math.max(0,1-Math.abs(k-x)/(w+1)));L.push([a,q])}
+  for(let i=KMUN;i<KB;i++){const x=3800*2**((i-KMUN)/(KB-1-KMUN)*1.78)/hz,w=x*.07,a=Math.min(F.length-2,Math.floor(x-w)),q=[];let s=0;for(let k=a;k<=x+w&&k<F.length;k++){const z=Math.max(0,1-Math.abs(k-x)/(w+1));q.push(z);s+=z}O.push([a,q.map(z=>z/(s||1))])}kMBT={hz,ho,L,O,b:new Float32Array(KB),o:new Float32Array(KB)}}
  const{L,O,b,o}=kMBT,A=x=>x>-110?4.76*10**(x/20):0;let mb=0,mo=0;b.fill(0);o.fill(0);
  for(let i=0;i<KMOB;i++){const[a,q]=L[i];let m=0;for(let k=0;k<q.length;k++){const x=A(F[a+k])*q[k];if(x>m)m=x}b[i]=m*(1+i/KMOB*.9);if(b[i]>mb)mb=b[i]}
- for(let i=KMUN;i<KB;i++){const[a,q]=O[i-KMUN];let m=0;for(let k=0;k<q.length;k++){const x=A(F[a+k]);m+=x*x*q[k]}o[i]=Math.sqrt(m)*(1+(i-KMUN)/(KB-KMUN)*.8);if(o[i]>mo)mo=o[i]}
- const fo=(f,m)=>{if(!(f>0&&f<9))f=.02;return f+(m-f)*(1-Math.exp(-dt*(m>f?13:.24)))};KS.fl=fo(KS.fl,mb);KS.fh=Math.max(fo(KS.fh,mo),KS.fl*.004);
- const g=.7+.6*AE.sens,sb=g/(KS.fl+.01),so=.85*g/(KS.fh+3e-5);for(let i=0;i<KB;i++){const z=Math.min(1,Math.max(0,(i-KMUN)/(KMOB-1-KMUN))),c=z*z*(3-2*z);kR0[i]=b[i]*sb*(1-c)+o[i]*so*c}
+ if(ho)for(let i=KMUN;i<KB;i++){const[a,q]=O[i-KMUN];let m=0;for(let k=0;k<q.length;k++){const x=A(F[a+k]);m+=x*x*q[k]}o[i]=Math.sqrt(m)*(1+(i-KMUN)/(KB-KMUN)*.8);if(o[i]>mo)mo=o[i]}
+ const fo=(f,m)=>{if(!(f>0&&f<9))f=.02;return f+(m-f)*(1-Math.exp(-dt*(m>f?13*Math.min(8,Math.max(1,m/(f+1e-6)-.5)):.24)))};/* großer Sprung (Einsatz nach dem Break): Pegel folgt sofort, sonst schießt die Form über */KS.fl=fo(KS.fl,mb);KS.fh=Math.max(fo(KS.fh,mo),KS.fl*.004);
+ const g=.7+.6*AE.sens,sb=g/(KS.fl+.01),so=.85*g/(KS.fh+3e-5);for(let i=0;i<KB;i++){const z=ho?Math.min(1,Math.max(0,(i-KMUN)/(KMOB-1-KMUN))):0,c=z*z*(3-2*z);kR0[i]=b[i]*sb*(1-c)+o[i]*so*c}
  for(let r=0;r<2;r++){let l=kR0[KB-1];const l0=kR0[0];for(let i=0;i<KB;i++){const c=kR0[i],n=i<KB-1?kR0[i+1]:l0;kR0[i]=(l+2*c+n)/4;l=c}}for(let i=0;i<KB;i++)kR0[i]*=1-KS.sy}
 // Rohwerte → weich geführte Bänder (schneller Anstieg, weicher Abfall). rl: Nachklang 0…1
 function ksBand(dt,b,rl,re){kR0.fill(0);
- if(re){KS.an.getFloatFrequencyData(KS.fd);if(!AE.mi)ksOhne(dt);else{const F=KS.fd;let mx=0;for(let k=0;k<KS.mx;k++){const x=F[k];F[k]=x>-110?4.76*10**(x/20):0}for(let i=0;i<KB;i++){const[a,q]=KS.w[i];let m=0;for(let k=0;k<q.length;k++){const x=F[a+k]*q[k];if(x>m)m=x}m*=1+i/KB*5;kR0[i]=m;if(m>mx)mx=m}
+ if(re){KS.an.getFloatFrequencyData(KS.fd);if(!AE.mi)ksOhne(dt);else{const F=KS.fd;let mx=0;for(let k=0;k<KS.mx;k++){const x=F[k];F[k]=x>-110?4.76*10**(x/20):0}for(let i=0;i<KB;i++){const[a,q]=KS.w[i];let m=0;for(let k=0;k<q.length;k++){const x=F[a+k]*q[k];if(x>m)m=x}m*=1+i/KB*5;if(!AE.ho)m*=Math.min(1,Math.max(0,(85-i)/6));kR0[i]=m;if(m>mx)mx=m}
   if(!(KS.fl>0&&KS.fl<9))KS.fl=.02;KS.fl+=(mx-KS.fl)*(1-Math.exp(-dt*(mx>KS.fl?13:.24)));let l=kR0[KB-1];const l0=kR0[0];for(let i=0;i<KB;i++){const c=kR0[i],r=i<KB-1?kR0[i+1]:l0;kR0[i]=(l+2*c+r)/4;l=c}
   const s=(.7+.6*AE.sens)/(KS.fl+.01);for(let i=0;i<KB;i++)kR0[i]*=s*(1-KS.sy)}}
  if(KS.sy>.01)ksSyn(kR0,b,dt,KS.sy*(re?.5:1));
- const zg=ZT.f<1?ZT.f**.7:1,up=1-Math.exp(-dt*23*zg),ru=re&&!AE.mi,dn=1-Math.exp(-dt*(ru?4:7)*16**(.5-rl)*zg),kd=Math.exp(-dt*4.5);for(let i=0;i<KB;i++){const q=ru?Math.max(0,Math.pow(kR0[i]+kIm[i],1.05)-.07):Math.max(0,Math.pow(kR0[i]+kIm[i],.75)-.05);kIm[i]*=kd;kB1[i]+=(q-kB1[i])*(q>kB1[i]?ru&&q<kB1[i]*1.35+.06?0:up:dn);if(!(kB1[i]>=0&&kB1[i]<9))kB1[i]=0}}
+ const zg=ZT.f<1?ZT.f**.7:1,up=1-Math.exp(-dt*23*zg),ru=re&&!AE.mi?1-KS.sy:0,dn=1-Math.exp(-dt*(7-3*ru)*16**(.5-rl)*zg),kd=Math.exp(-dt*4.5);for(let i=0;i<KB;i++){let q=Math.max(0,Math.pow(kR0[i]+kIm[i],.75)-.05);if(ru)q+=(Math.max(0,Math.pow(kR0[i]+kIm[i],1.05)-.07)-q)*ru;kIm[i]*=kd;kB1[i]+=(q-kB1[i])*(q>kB1[i]?ru&&q<kB1[i]*(1+.35*ru)+.06*ru?0:up:dn);if(!(kB1[i]>=0&&kB1[i]<9))kB1[i]=0}}
 // Berührung oder Tropfen klingt an: links tief, rechts hoch
 function ksHit(x,a){const c=x*KB;for(let i=Math.max(0,c-9|0);i<Math.min(KB,c+9);i++){const d=(i-c)/3.2;kIm[i]=Math.min(1.6,kIm[i]+a*Math.exp(-d*d))}}
 // 96 Bänder → 289 Punkte (weiche Kurve), an beiden Enden zur Mitte geführt
@@ -5317,19 +5318,20 @@ function stDraw(t){if(!(ST.a>0)){ST.R=null;return}if(ST.bad||!pST.ok)return;try{
 const AE=zb('AE',{on:0,ac:null,an:null,fd:null,pv:null,sens:.5,kf:.3,vp:.6,amt:.5,kick:'drop',snare:'',
  B:[[30,150],[250,2000],[4000,12000]],o:[0,0,0],pk:[.05,.05,.05],fl:[-1,-1,-1],k:0,sn:0,
  F:[[40,160],[1800,7000]],fm:[0,0],fv:[.001,.001],kT:0,sT:0,ons:[],bpm:0,ab:1,
- mi:0,lm:0,F2:[4200,12500],rt:[{n:'Bass',d:7,a:.45},{n:'Mitten',d:8,a:.3},{n:'Höhen',d:44,a:.35},{n:'Kick',d:-1,a:.5}]});
-if(!ZB.m)try{const o=JSON.parse(localStorage.rl41a);['sens','kf','vp','amt','kick','snare','ab','mi'].forEach(k=>{if(k in o)AE[k]=o[k]});(o.rt||[]).forEach((r,i)=>AE.rt[i]&&Object.assign(AE.rt[i],{d:r.d,a:r.a}))}catch(x){}
-const saveAE=()=>{try{localStorage.rl41a=JSON.stringify({ab:AE.ab,mi:AE.mi,sens:AE.sens,kf:AE.kf,vp:AE.vp,amt:AE.amt,kick:AE.kick,snare:AE.snare,rt:AE.rt.map(r=>({d:r.d,a:r.a}))})}catch(x){}};
+ mi:0,ho:1,lm:0,F2:[4200,12500],rt:[{n:'Bass',d:7,a:.45},{n:'Mitten',d:8,a:.3},{n:'Höhen',d:44,a:.35},{n:'Kick',d:-1,a:.5}]});
+if(!ZB.m)try{const o=JSON.parse(localStorage.rl41a);['sens','kf','vp','amt','kick','snare','ab','mi','ho'].forEach(k=>{if(k in o)AE[k]=o[k]});(o.rt||[]).forEach((r,i)=>AE.rt[i]&&Object.assign(AE.rt[i],{d:r.d,a:r.a}))}catch(x){}
+const saveAE=()=>{try{localStorage.rl41a=JSON.stringify({ab:AE.ab,mi:AE.mi,ho:AE.ho,sens:AE.sens,kf:AE.kf,vp:AE.vp,amt:AE.amt,kick:AE.kick,snare:AE.snare,rt:AE.rt.map(r=>({d:r.d,a:r.a}))})}catch(x){}};
 const aeD=grp('Audio-Reaktion',1,'mod');PG.mod.prepend(aeD);const aeB=tog('Audio-Reaktion',0,()=>fire('aud'),'').b,aeC=el('canvas','',null,cg);aeC.className='aec';
 const abB=tog('Tempo automatisch erkennen',AE.ab,x=>abSet(x),'Liest das Tempo aus der Musik, vor allem aus dem Bass. Tippst du selbst ein Tempo, gilt deins und der Schalter geht aus'),abH=hint('');
 // Sagt immer, welches Tempo gilt und was die App hört – auch bevor man umschaltet
 function abUI(){abB.set(AE.ab);const b=Math.round(bpmNow()),h=Math.round(AE.bpm),t=uhrAn()?'Die MIDI-Clock gibt das Tempo vor.':!AE.on?AE.ab?'Vor allem aus dem Bass. Wirkt, sobald die Audio-Reaktion an ist.':'Es gilt das Tempo, das du tippst.':AE.ab?h?'Erkannt: '+h+' BPM. Gilt überall.':b?'Gerade kein klarer Takt zu hören, es bleibt bei '+b+' BPM.':'Hört zu …':h?b?Math.abs(h-b)<=1?'Zu hören: '+h+' BPM, passt zu deinem Tempo.':'Zu hören: '+h+' BPM. Es gilt dein Tempo: '+b+'.':'Zu hören: '+h+' BPM. Einschalten oder selbst tippen.':b?'Es gilt dein Tempo: '+b+' BPM.':'Es gilt das Tempo, das du tippst.';if(abH.textContent!==t)abH.textContent=t}
 const audSel=dd('Eingang',[['','Standard-Eingang']],'',x=>audPick(x));audSel.onfocus=devFill;hint('Pegelt sich selbst ein. Der gewählte Eingang gilt auch für Mikro und Aufnahme.');{const b=tog('Stille, wenn die Musik verstummt',ST.an,()=>{ST.an=ST.an?0:1;b.set(ST.an);stSave();msg(ST.an?'Verstummt die Musik, wird das Bild zu einer Linie'+(AE.on?'':' – dafür die Audio-Reaktion einschalten'):'Das Bild läuft bei Stille weiter')},'Alles zieht sich zu einer feinen Linie zusammen und atmet. Mit dem ersten Ton ist das Bild zurück')}
 {const g=box('g2'),S_=(n,k)=>fader(n,AE[k],x=>{AE[k]=x;saveAE()},{d:.5},g);S_('Empfindlich','sens');S_('Wirkung','amt');S_('Kick-Licht','kf');S_('Tropfen-Puls','vp')}
-const mtSw=tog('Auf Mitten reagieren',AE.mi,x=>{AE.mi=x?1:0;saveAE();mtUI();zbAuch('mtUI');msg(AE.mi?'Stimmen und Akkorde bewegen das Bild wieder mit':'Nur Bass, Kick und Höhen bewegen das Bild')},'Aus: Stimmen, Akkorde und Synths lassen das Bild in Ruhe. Es bewegen Bass und Kick, HiHat und Clap');
-dd('Kick löst aus',AOL,AE.kick,x=>{AE.kick=x;saveAE()});dd('Snare löst aus',AOL,AE.snare,x=>{AE.snare=x;saveAE()});
-let mtGr=null;function mtUI(){mtSw.set(AE.mi);if(mtGr)mtGr.style.display=AE.mi?'':'none'}
-AE.rt.forEach((r,ri)=>{const g=box('g2');if(ri==1)mtGr=g;dd(r.n,LDS,r.d,x=>{r.d=+x;saveAE()},g).parentNode.firstChild.style.minWidth='40px';fader('Tiefe',r.a,x=>{r.a=x;saveAE()},{d:.4},g)});mtUI();
+const mtSw=tog('Auf Mitten reagieren',AE.mi,x=>{AE.mi=x?1:0;saveAE();mtUI();zbAuch('mtUI');mtMs()},'Aus: Stimmen, Akkorde und Synths lassen das Bild in Ruhe'),hoSw=tog('Auf Höhen reagieren',AE.ho,x=>{AE.ho=x?1:0;saveAE();mtUI();zbAuch('mtUI');mtMs()},'Aus: HiHat, Clap und Snare lassen das Bild in Ruhe, auch „Snare löst aus“ ruht');
+function mtMs(){msg('Das Bild reagiert auf '+(AE.mi?AE.ho?'Bass, Mitten und Höhen':'Bass und Mitten':AE.ho?'Bass und Höhen':'Bass und Kick')+(AE.on?'':', sobald die Audio-Reaktion an ist'))}
+dd('Kick löst aus',AOL,AE.kick,x=>{AE.kick=x;saveAE()});const snDd=dd('Snare löst aus',AOL,AE.snare,x=>{AE.snare=x;saveAE()});
+let mtGr=null,hoGr=null;function mtUI(){mtSw.set(AE.mi);hoSw.set(AE.ho);if(mtGr)mtGr.style.display=AE.mi?'':'none';if(hoGr)hoGr.style.display=AE.ho?'':'none';snDd.parentNode.style.display=AE.ho?'':'none'}
+AE.rt.forEach((r,ri)=>{const g=box('g2');if(ri==1)mtGr=g;if(ri==2)hoGr=g;dd(r.n,LDS,r.d,x=>{r.d=+x;saveAE()},g).parentNode.firstChild.style.minWidth='40px';fader('Tiefe',r.a,x=>{r.a=x;saveAE()},{d:.4},g)});mtUI();
 async function audToggle(){if(ZB.m)return zbR('audToggle');LV.wa=AE.on?0:1;try{return await audToggle_()}finally{LV.wa=0}}
 async function audToggle_(){
  if(AE.on){AE.on=0;try{AE.ac.close()}catch(x){}AE.ac=AE.an=AE.sink=AE.src=AE.from=null;audFree();aeB.classList.remove('on');return msg('Audio-Reaktion aus')}
@@ -5375,7 +5377,7 @@ function abSet(x,still){if(ZB.m)return zbR('abSet',x,still);AE.ab=x?1:0;saveAE()
 let aeFt='',aeAk='';
 function aeDraw(){const c=aeC,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const D=c.ownerDocument.defaultView,r=Math.min(3,Math.max(1,D&&D.devicePixelRatio||1)),x=c.getContext('2d');if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);const S=(D||window).getComputedStyle(ui);aeFt=S.fontFamily||'system-ui'}
  aeAk=ACC[mode]||'#cfe0ff';x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.textBaseline='middle';const re=Math.min(150,Math.max(104,w*.3)),g=12,b=(w-24-re-g*2)/3,bal=(X,Y,B,v,f)=>{const H=4;x.fillStyle='#ffffff1c';x.beginPath();x.roundRect(X,Y,B,H,2);x.fill();if(v>.004){x.fillStyle=f;x.beginPath();x.roundRect(X,Y,Math.max(H,B*Math.min(1,v)),H,2);x.fill()}};
- ['Bass',AE.mi?'Mitte':'Mitte aus','Höhen'].forEach((n,j)=>{const X=12+j*(b+g),v=Math.min(1,Math.max(0,AE.o[j]));x.font='500 12px '+aeFt;x.fillStyle=AE.on&&(j!=1||AE.mi)?'#fffffff0':'#ffffff80';x.textAlign='left';x.fillText(n,X,h/2-8);bal(X,h/2+7,b,v,aeAk)});
+ ['Bass',AE.mi?'Mitte':'Mitte aus',AE.ho?'Höhen':'Höhen aus'].forEach((n,j)=>{const X=12+j*(b+g),v=Math.min(1,Math.max(0,AE.o[j]));x.font='500 12px '+aeFt;x.fillStyle=AE.on&&(j!=1||AE.mi)&&(j!=2||AE.ho)?'#fffffff0':'#ffffff80';x.textAlign='left';x.fillText(n,X,h/2-8);bal(X,h/2+7,b,v,aeAk)});
  const X=w-12-re+14;[['Kick',AE.k],['Snare',AE.sn]].forEach(([n,v],j)=>{const Y=h/2-10+j*20;x.fillStyle='#ffffff2a';x.beginPath();x.arc(X+4,Y,4,0,7);x.fill();if(v>.02){x.globalAlpha=Math.min(1,v);x.fillStyle=aeAk;x.beginPath();x.arc(X+4,Y,4+1.5*v,0,7);x.fill();x.globalAlpha=1}x.font='500 11px '+aeFt;x.fillStyle='#ffffffa0';x.fillText(n,X+14,Y)});
  x.textAlign='right';x.font='600 17px '+aeFt;{const b=bpmNow();x.fillStyle=b?'#fff':'#ffffff70';x.fillText(b?Math.round(b):'–',w-12,h/2-7)}x.font='500 10px '+aeFt;x.fillStyle='#ffffff90';x.fillText(bpQ(),w-12,h/2+10);x.textAlign='left'}// Hören und Zeichnen getrennt: Rechnet das Bild gerade schwer, hört die App dazwischen weiter, damit Kick, Snare und Tempo genau bleiben
 let aeZt=0;const aeH=[0,0,0];
@@ -5391,12 +5393,12 @@ function aeHoer(dt,t){aeZt=performance.now();const an=AE.an,fd=AE.fd,pv=AE.pv,hz
   const gn=.6+.9*AE.sens,ex=1.5-AE.sens;
   for(let j=0;j<3;j++){const i0=Math.max(1,Math.round(AE.B[j][0]/hz)),i1=Math.min(N-1,Math.max(i0,Math.round(AE.B[j][1]/hz)));let v=0;for(let i=i0;i<=i1;i++)v+=fd[i];v/=(i1-i0+1)*255;if(v>0)LV.sig=t;
    if(AE.fl[j]<0)AE.fl[j]=v;AE.fl[j]=v<AE.fl[j]?AE.fl[j]+(v-AE.fl[j])*(1-Math.exp(-dt*14)):AE.fl[j]+dt*.02;AE.pk[j]=Math.max(v,AE.pk[j]-dt*.02,AE.fl[j]+.08);
-   const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=j==1&&!AE.mi?0:Math.pow(n,j?ex:ex*1.9);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?10:11)))}
-  AE.lm+=(.6*Math.min(1,AE.o[0]+AE.o[2])-AE.lm)*(1-Math.exp(-dt/1.5));
-  for(let f=0;f<2;f++){const fb=f&&!AE.mi?AE.F2:AE.F[f],i0=Math.max(1,Math.round(fb[0]/hz)),i1=Math.min(N-1,Math.round(fb[1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;aetB[f]=fx;AE.fp[f]=Math.max(fx,AE.fp[f]*Math.exp(-dt/4));
+   const n=Math.min(1,Math.max(0,(v-AE.fl[j])/(AE.pk[j]-AE.fl[j])*gn)),y=j==1&&!AE.mi||j==2&&!AE.ho?0:Math.pow(n,j?ex:ex*1.9);AE.o[j]+=(y-AE.o[j])*(1-Math.exp(-dt*(y>AE.o[j]?30:j==0?10:11)))}
+  AE.lm+=(.6*Math.min(1,AE.ho?AE.o[0]+AE.o[2]:AE.o[0]*1.4)-AE.lm)*(1-Math.exp(-dt/1.5));if(!(AE.lm>=0))AE.lm=0;
+  for(let f=0;f<2;f++){const fb=f&&!AE.mi?AE.F2:AE.F[f],i0=Math.max(1,Math.round(fb[0]/hz)),i1=Math.min(N-1,Math.round(fb[1]/hz));let fx=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)fx+=d}fx/=(i1-i0+1)*255;aetB[f]=fx;if(f&&!AE.mi){const k0=Math.max(1,Math.round(AE.F[f][0]/hz)),k1=Math.min(N-1,Math.round(AE.F[f][1]/hz));let y=0;for(let i=k0;i<=k1;i++){const d=fd[i]-pv[i];if(d>0)y+=d}aetB[f]=y/((k1-k0+1)*255)}AE.fp[f]=Math.max(fx,AE.fp[f]*Math.exp(-dt/4));
    const thr=AE.fm[f]+(1.2+1.6*(1-AE.sens))*Math.sqrt(AE.fv[f])+.012,a=1-Math.exp(-dt/.6);
    if(fx>thr&&fx>AE.fp[f]*.42){if(f==0&&t-AE.kT>220&&AE.o[0]>.25){AE.kT=t;aeH[0]=Math.min(1,.4+AE.o[0]*.6);if(ZB.b)ZB.b.ZB.h[0]=aeH[0]}
-    else if(f==1&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;aeH[1]=1;if(ZB.b)ZB.b.ZB.h[1]=1}}
+    else if(f==1&&AE.ho&&t-AE.sT>160&&t-AE.kT>60){AE.sT=t;aeH[1]=1;if(ZB.b)ZB.b.ZB.h[1]=1}}
    const dm=Math.min(fx,thr)-AE.fm[f];AE.fm[f]+=dm*a;AE.fv[f]=Math.max(1e-6,AE.fv[f]+(dm*dm-AE.fv[f])*a)}
   {const i0=Math.round(160/hz),i1=Math.min(N-1,Math.round(1200/hz));let x=0;for(let i=i0;i<=i1;i++){const d=fd[i]-pv[i];if(d>0)x+=d}aetB[2]=x/((i1-i0+1)*255);aeBpm(t,aetB)}}
 // VIDEO BENDING ENGINE: eigene Clips als Textur, von der Wellensimulation gebogen
@@ -6926,7 +6928,7 @@ const HBT=[
 ['Von allein','Klangskulptur und Encephalon hören schon ohne Einstellung zu, sobald **Audio-Reaktion** an ist. **Empfindlich** und **Wirkung** regeln, wie stark. Ist das Bild zu nervös, hilft zuerst **Nachklang** auf der Seite Look.','mod/Audio-Reaktion'],
 ['Tempo automatisch erkennen','Die App liest das Tempo vor allem aus dem Bass und legt den Schlag auf die Kick. Das dauert etwa sechs Sekunden. In Breaks, bei Gerede oder wenn nichts Klares zu hören ist, bleibt das letzte Tempo stehen.\nUnter dem Schalter steht immer, was die App gerade hört. Ist er aus, siehst du dort schon vorher, welches Tempo beim Einschalten gelten würde.\nHört sie das Tempo doppelt oder halb, tippe es selbst mit [[T]]. Den Schalter kannst du auch auf eine Taste oder einen Controller legen: **Auto-Tempo**.','mod/Audio-Reaktion'],
 ['Bass, Mitten, Höhen, Kick','Jedem Bereich gibst du einen Regler, den er bewegt, und eine Tiefe. Beispiel: Bass → **Zoom**, Tiefe 20, und das Bild atmet mit der Bassline.\nKick und Snare können auch etwas auslösen, etwa Objekte im Mapping. „Wirkung“ regelt alles zusammen.','mod/Audio-Reaktion'],
-['Nur Bass und Höhen','Ab Werk bewegen nur Bass und Kick sowie HiHat und Clap das Bild. Stimmen, Akkorde und Synths lassen es in Ruhe, dadurch zittert es weniger. In einem Break ohne Schlagzeug wird die Form deshalb ruhig, mit der Kick kommt sie zurück.\nMöchtest du die Mitten dabeihaben, schalte **Auf Mitten reagieren** ein. Dann ist alles wie bis 0.79, und die Zeile **Mitten** erscheint wieder.','mod/Audio-Reaktion'],
+['Worauf das Bild hört','Zwei Schalter in der **Audio-Reaktion**:\n- **Auf Mitten reagieren** (ab Werk aus): Stimmen, Akkorde und Synths\n- **Auf Höhen reagieren** (ab Werk an): HiHat, Clap und Snare\nBass und Kick bewegen das Bild immer. Sind beide Schalter aus, bleibt nur der Bass. Er füllt dann die ganze Form. Was aus ist, verschwindet auch aus der Liste darunter. Ohne Höhen ruht zusätzlich **Snare löst aus**, deine Auswahl bleibt gespeichert. Objekte mit dem Rhythmus **Höhen** laufen dann langsam weiter wie ohne Musik.\nIn einem Break ohne Schlagzeug wird die Form ruhig, mit der Kick kommt sie zurück. Sind beide Schalter an, ist alles wie bis 0.79. Das erkannte Tempo hängt nicht von den Schaltern ab.','mod/Audio-Reaktion'],
 ['LFOs','Drei langsame Schwinger bewegen Regler von selbst, frei oder im Takt. Beispiel: LFO 1 → **Blickwinkel**, Sinus, 32 Beats: Die Kamera fährt in acht Takten einmal hin und zurück.','mod/LFO 1'],
 ['Der Abend als Skulptur','Die App merkt sich, wie laut welche Tonhöhe war, und formt daraus eine Skulptur deines ganzen Sets. Als Bild in Postergröße oder als Datei für den 3D-Druck. Ton wird nicht gespeichert.','mod/Der Abend als Skulptur'],
 ]],
@@ -7036,7 +7038,7 @@ function lvTick(){if(!LV.live||!zbAn())return;const n=performance.now(),cu=camUp
  C.classList.toggle('on',cu);C.classList.toggle('er',!!(cu&&CAM.lost));A.classList.toggle('on',!!AE.on);A.classList.toggle('er',!!(AE.on&&!al&&!LV.ab));
  const set=(q,t)=>{if(q.textContent!==t)q.textContent=t};set(C.querySelector('em'),cs);set(A.querySelector('em'),au);set(lcF.nm,CAM.dm==1?'Stärke':'Größe');
  lqa('.lsg button').forEach(b=>b.classList.toggle('on',CAM.dm==+b.dataset.d||(CAM.dm==2&&b.dataset.d=='1')));lcF.set(v[lcI()]);laF.set(AE.amt);lvF.forEach(q=>{q.F.set(tkV(q.i));set(q.F.nm,altN(mode,q.i)||q.n)});
- lqa('.lvu i').forEach((q,i)=>q.style.setProperty('--p',Math.round(AE.o[i]*100)+'%'));lqa('#md2 button').forEach(b=>b.classList.toggle('on',+b.dataset.mo==mode));{const h=lvMd[mode]&&lvMd[mode].classList.contains('hp'),q=lq('#md2').classList.contains('all');lvMM.classList.toggle('on',!h&&!q);set(lvMM.firstChild,q?'Fertig':h?'Andere':MDN.find(z=>z[0]==mode)[1]);
+ lqa('.lvu i').forEach((q,i)=>{q.style.setProperty('--p',Math.round(AE.o[i]*100)+'%');q.style.display=i==1&&!AE.mi||i==2&&!AE.ho?'none':''});lqa('#md2 button').forEach(b=>b.classList.toggle('on',+b.dataset.mo==mode));{const h=lvMd[mode]&&lvMd[mode].classList.contains('hp'),q=lq('#md2').classList.contains('all');lvMM.classList.toggle('on',!h&&!q);set(lvMM.firstChild,q?'Fertig':h?'Andere':MDN.find(z=>z[0]==mode)[1]);
  if(window.lvGU)lvGU();lq('.zur').disabled=!LH.length&&!pT}
  if(st!==lvM){lvM=st;lvMt=n}const w=n-lvMt<5000,L=lq('.lst'),b=bpmNow();set(L.firstChild,w?st:L.firstChild.dataset.r=(woTx()?'Szene '+woTx()+' · ':'')+Math.round(LV.rate)+' fps · '+MN[mode]+(b?' · '+Math.round(b)+' BPM':'')+(LV.free!=null?' · '+(LV.free/1e9).toFixed(0)+' GB frei':'')+(RC.dc?' · iPad verbunden':'')+(REC.on?' · Aufnahme '+fmtT((n-REC.t0)/1000):'')+(LV.midi.length?' · MIDI':'')+(TOUCH||lvp.ownerDocument!=document?'':' · Maus ruhig = Leiste verschwindet'));L.classList.toggle('w',w&&/⚠|weg|fehlt/.test(st));{const W=lvWarum(),A=lq('.lwa'),l=W?W[0]:w&&/⚠/.test(st)?1:0;L.classList.toggle('w1',l==1);L.classList.toggle('w2',l==2);A.classList.toggle('ab',!!(W&&W[3]));const ra=st===RA.m,z=w&&!ra?st:'',T=[W?W[1]:z||L.firstChild.dataset.r||'',W?z:'',W&&W[2]||''];for(const Q of LWA){Q.classList.toggle('ab',!!(W&&W[3]));Q.classList.toggle('zw',!!T[1]);Q.classList.toggle('w1',l==1);Q.classList.toggle('w2',l==2);[0,1,2].forEach(i=>set(Q.children[i],T[i]))}raMal();if(window.lmTick)lmTick()}}
 setInterval(lvTick,150);
