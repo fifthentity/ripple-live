@@ -448,6 +448,11 @@ body.pop #lvp>.fmg.fo.lv.zw:has(.vgz:not(.no)) .fm i{inset:1px auto 1px 3px;widt
 
 /* Farben des Creator-Fensters */
 #cr .cpk{gap:0;overflow:hidden}#cr .cpk i{width:11px;height:22px;background:var(--a)}#cr .cpk i+i{background:var(--c)}#cr .cpf{position:absolute;right:14px;top:62px;z-index:9;width:332px;padding:14px;background:#0a1116;box-shadow:0 0 0 1.5px var(--a),0 18px 50px #000c;display:flex;flex-direction:column;gap:11px}#cr .cpf b{font-size:16px}#cr .cpf small{color:var(--mu);font-size:13px}#cr .cpp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#cr .cpp button{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 1.5px var(--ln);padding:6px;gap:0 0;cursor:pointer}#cr .cpp button i{height:20px}#cr .cpp button span{grid-column:1/3;font-size:13px;padding-top:5px}#cr .cpp button.v{box-shadow:inset 0 0 0 2px var(--a)}#cr .cpe{display:grid;grid-template-columns:1fr 1fr;gap:9px}#cr .cpe label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu)}#cr .cpe input{width:100%;height:36px;padding:0;border:0;background:none;cursor:pointer}#cr .cpe input::-webkit-color-swatch-wrapper{padding:0}#cr .cpe input::-webkit-color-swatch{border:0;border-radius:0}
+#cr .cwt{display:flex;gap:16px}#cr .cwt button{background:none;border:0;padding:0 0 3px;font:inherit;font-size:16px;font-weight:600;color:#6d8792;cursor:pointer;border-bottom:2px solid transparent}#cr .cwt button.v{color:var(--tx,#eef6f8);border-color:var(--a)}
+#cr .cwo{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}#cr .cze.wo .cwo{display:flex}#cr .cze.wo :is(.czf,.cst,.csy){display:none}
+#cr .cwz{display:flex;gap:8px}#cr .cwz input{flex:1;min-width:0;height:40px;padding:0 12px;background:var(--pn);border:0;box-shadow:inset 0 0 0 1.5px var(--ln);color:#eef6f8;font:inherit;font-size:15px;outline:0}#cr .cwz input:focus{box-shadow:inset 0 0 0 1.5px var(--a)}#cr .cwz input::placeholder{color:#5d737d}#cr .cwz button{flex:none;width:96px;height:40px}
+#cr .cwa{margin:0;min-height:34px;font-size:12.5px;line-height:17px;color:#7f99a4}#cr .cwa b{color:#eef6f8;font-weight:600}#cr .cwc{flex:1;align-content:flex-start;overflow:hidden}
+@media(max-width:1400px){#cr .ckt,#cr .cmu{flex-wrap:nowrap;gap:2px}#cr .ckt .crx{font-size:15px;padding:0 7px!important}#cr .cmu .cmc{padding:0 7px!important}#cr .cmu .crx{padding:0 6px!important;font-size:13px;white-space:nowrap}#cr .ckr b{font-size:13px}#cr .ckr svg{width:38px;height:38px}#cr .cff .cb{padding:0 6px;font-size:12px}}
 /* Live: Leere und Ein Farbton liegen unter „Mehr“ */
 #lvp:not(.mr) .lmi .slf{display:none}#lvp.mr .lmi{grid-template-columns:repeat(6,minmax(0,1fr))}#lvp.mr .lmi .f b,#lvp.mr .lmi .f span{font-size:13.5px;letter-spacing:-.03em}
 </style></head><body>
@@ -4351,12 +4356,14 @@ const vwTk=x=>(x<=.5?.25*8**(x*2):2*16**(x*2-1))*(VW.mo?3:1),vwSek=p=>p&&p.du>0?
 // Wird je Bild aus fgZ gefragt: Welche Formen, wie weit? null = bisheriger Übergang
 function vwZ(V,z,dt){let p=VW.p;if(dt>0)VW.dt=dt;if(p&&p.V!==V){vwZu();p=null}
  if(!p){if(z==V.fa||!vwKann(V.fa,z))return null;p=VW.p={V,a:V.fa,b:z,x:0,J:null,r:0,t0:performance.now(),N:null,ve:0,du:VW.du||0};VW.du=0;for(const k in VW.S)VW.S[k].sg='';V.fb=z;V.fx=1e-3}
- // Neues Ziel mitten im Weg: Die laufende Verwandlung geht weiter, bis die neue Zuordnung fertig ist, dann übernimmt die neue an genau dieser Stelle
- if(z!=p.b){if(!p.r){vwZu();V.fx=0;return vwZ(V,z,dt)}if(!p.N||p.N.b!=z){if(p.N)vwWeg(p.N.J);if(!vwKann(-1,z)){vwZu();V.fa=p.b;V.fx=0;return null}p.N={b:z,J:null,t0:performance.now(),du:VW.du||0};VW.du=0;VW.S.N.sg='';VW.S.S.sg=''}}else if(p.N){vwWeg(p.N.J);p.N=null}
+ // Neues Ziel mitten im Weg: Die laufende Verwandlung geht weiter, bis die neue Zuordnung fertig ist, dann übernimmt die neue an genau dieser Stelle. Ist das Programm des neuen Ziels noch nicht übersetzt, läuft sie ruhig zu Ende
+ if(z!=p.b){if(!p.r){vwZu();V.fx=0;return vwZ(V,z,dt)}if(!p.N||p.N.b!=z){if(p.N)vwWeg(p.N.J);p.N=null;if(vwKann(-1,z)){p.N={b:z,J:null,t0:performance.now(),du:VW.du||0};VW.du=0;VW.S.N.sg='';VW.S.S.sg=''}}}else if(p.N){vwWeg(p.N.J);p.N=null}
  if(p.J){vwHol(p.J);p.k=(p.k|0)+1;if(p.J.x||!p.r&&p.k>60&&performance.now()-p.t0>2500){V.fx=1e-3;V.fb=p.b;vwZu();VW.bad++;VW.nix=V;return null}if(p.J.r){vwLad(p.J.r);VW.ms=p.J.r.ms;p.n=p.J.r.N;p.mo=p.J.mo;p.cam=p.J.r.cam;p.J=null;p.r=1}}
  if(p.N&&p.N.J){vwHol(p.N.J);if(p.N.J.x){p.N=null}else if(p.N.J.r){const r=p.N.J.r,S=VW.S,mo=p.N.J.mo;vwLad(r);const o=S.A;S.A=S.S;S.S=o;const b=S.B;S.B=S.N;S.N=b;VW.p=p={V,a:-1,b:p.N.b,x:0,J:null,r:1,mo,n:r.N,t0:performance.now(),N:null,ve:1e-6,vt:0,vd:VW.dt||.016,du:p.N.du};V.fa=-1;V.fb=p.b}}
  if(p.r){const d=dt/vwSek(p);p.x+=d;if(p.a==-1)p.vt+=dt}
  if(p.x>=1&&!p.N){V.fa=p.b;V.fx=0;vwZu();VW.bad=0;return[V.fa,V.fa,0]}p.x=Math.min(1,p.x);V.fx=Math.max(1e-3,Math.min(.999,p.x));return[p.a,p.b,p.x,p]}
+// Notbremse: sofort die Zielform zeigen. Nach drei Fehlern bleibt die Verwandlung bis zum nächsten Start aus
+function vwNot(x){const V=VW.p&&VW.p.V||KS.V;vwZu();VW.on=0;V.fa=V.fb=null;V.fx=0;V.fm=null;lvLog('Verwandlung abgebrochen, Zielform steht: '+x.message);if((VW.fe=(VW.fe|0)+1)>2){VW.bad=9;lvLog('Verwandlung bis zum nächsten Start aus')}}
 // Mischt der Crossfader zwei Formen, hängt die Verwandlung an ihm: Er kann stehen bleiben, zurückgehen, alles bleibt weich
 function vwX(a,b,w){let p=VW.p;if(p&&(!p.xf||p.a!=a||p.b!=b)){vwZu();p=null}if(!p){if(a==b||!vwKann(a,b))return null;p=VW.p={xf:1,a,b,x:w,J:null,r:0,t0:performance.now(),N:null,ve:0};for(const k in VW.S)VW.S[k].sg=''}
  if(p.J){vwHol(p.J);if(p.J.x){vwZu();VW.bad++;return null}if(p.J.r){vwLad(p.J.r);VW.ms=p.J.r.ms;p.n=p.J.r.N;p.mo=p.J.mo;p.cam=p.J.r.cam;p.J=null;p.r=1;p.w0=w}}p.x=w;return p}
@@ -4379,12 +4386,12 @@ const vwStatt=m=>VW.an&&VW.st==2&&VW.bad<4&&mode>8&&m>8&&!XF.act,vwSz=q=>{const 
 // Verwandlung: V.fa steht, V.fb kommt, V.fx läuft von 0 bis 1. Mischt der Crossfader zwei Formen, hängt die Verwandlung an ihm
 const fgWr=x=>{const T=6.2831853;x=(x%T+T)%T;return x>Math.PI?x-T:x};
 function fgZ(m,dt){const V=KS.V;if(XF.c>1){const a=fgI(m,e[81]);V.fa=V.fb=a;V.fx=0;V.fm=m;return[a,a,0]}if(XF.act&&!XF.two){const k=XF.vk,vj=VW.an&&VW.st==2,a=xfHas(k)?fgI(vj?xfM(k):m,XF.E[k][81]):0;V.fa=V.fb=a;V.fx=0;V.fm=m;const j=1-k;if(XF.w>0&&XF.w<1&&xfHas(j)&&(xfM(j)==m||vj&&m>8&&xfM(j)>8)){const b=fgI(vj?xfM(j):m,XF.E[j][81]);if(vj){const P=k?b:a,Q=k?a:b,q=vwX(P,Q,XF.w);if(q)return[P,Q,sst(0,1,XF.w),q]}return k?[b,a,sst(0,1,XF.w)]:[a,b,sst(0,1,XF.w)]}return[a,a,0]}
- let z=fgI(m,e[81]);if(V.fa!=null&&V.fa!=-1&&!crBer(z))z=V.fa;if(VW.p&&VW.p.V===V||VW.an&&V.fm!==m&&V.fm>8&&m>8&&V.fa!=null)V.fm=m;if(V.fm!==m||V.fa==null){V.fm=m;V.fa=V.fb=z;V.fx=0}if(VW.an&&!(V.fx>0&&!VW.p)){const q=vwZ(V,z,dt);if(q)return q}if(V.fa==-1){V.fa=V.fb=z;V.fx=0}if(!(V.fx>0)){if(z==V.fa)return[z,z,0];V.fb=z;V.fx=1e-3}else if(z==V.fa&&V.fx<.5){V.fa=V.fb;V.fb=z;V.fx=1-V.fx}
+ let z=fgI(m,e[81]);if(V.fa!=null&&(V.fa!=-1||VW.p)&&!crBer(z))z=VW.p&&VW.p.V===V?VW.p.b:V.fa;if(VW.p&&VW.p.V===V||VW.an&&V.fm!==m&&V.fm>8&&m>8&&V.fa!=null)V.fm=m;if(V.fm!==m||V.fa==null){V.fm=m;V.fa=V.fb=z;V.fx=0}if(VW.an&&!(V.fx>0&&!VW.p)){const q=vwZ(V,z,dt);if(q)return q}if(V.fa==-1){V.fa=V.fb=z;V.fx=0}if(!(V.fx>0)){if(z==V.fa)return[z,z,0];V.fb=z;V.fx=1e-3}else if(z==V.fa&&V.fx<.5){V.fa=V.fb;V.fb=z;V.fx=1-V.fx}
  V.fx+=dt/(z==V.fb?biDu(V.fa,V.fb):.7);if(V.fx>=1){V.fa=V.fb;V.fx=0;return[V.fa,V.fa,0]}return[V.fa,V.fb,sst(0,1,V.fx)]}
 // Kamera der Figuren: Sie pendelt um den Blick auf dem Bild und läuft nicht davon. Nur Umlauf (17) dreht ganz herum; in der Mitte findet sie zurück
 function fgKam(V,D,F){const T=6.2831853,sp=2*e[5],q=(e[17]-.5)*2,c=e[45];if(D!=null){V.fp=((V.fp||0)+D*sp*.17)%T;V.r=fgWr((V.r||0)+D*(Math.abs(q)>.02?q*Math.abs(q)*2.2:0)+(F.h?0:D*sp*c*.4));if(Math.abs(q)<=.02&&(F.h||V.fx>0))V.r=Math.abs(V.r)<.002?0:V.r*Math.exp(-D*1.5)}
  const p=V.fp||0,r=V.r||0;if(F.h>2)return F.h==6?[(e[40]-.5)*2.6+F.a+1.5*c*Math.sin(p)+r,F.b+.5*c*Math.cos(p)]:F.h==3?[(e[40]-.5)*2.6+(F.a||0)+.9*c*Math.sin(p)+r,.1+.3*c*Math.cos(p)]:F.h==4?[(e[40]-.5)*2.6+1.2*c*Math.sin(p)+r,.05+.35*c*Math.cos(p)]:[1.5*(e[40]-.3)+.5*c*Math.sin(p)+r,.22+.5*c*Math.cos(p)];return F.h==2?[(e[40]-.5)*2.6+1.1*c*Math.sin(p)+r,.04+.22*c*Math.cos(p)]:F.h?[1.3*c*Math.sin(p)+r,1.42*e[40]+.45*c*Math.cos(p)]:[.6+r,.08+1.42*Math.min(1,Math.max(0,e[40]+c*.5*Math.sin(p)))]}
-function fgMal(T,Z,D){const[a0_,b,w]=Z,a=a0_==-1?b:a0_,V=KS.V,o=ksMo(),ar=T.a,A=FGD[a],B=FGD[b],zo=2.2*o.wz*2**((e[15]-.5)*3),q={gr:1,cx:o.cx,cy:o.cy,am:o.am,lw:o.lw*1.12,li:1.9,ge:e[72],re:e[48],ro:e[16]*Math.PI,te:o.te,tr:o.tr,kr:o.kr,z:o.z,zB:o.zB,dn:e[82],ey:FG.g},zi=F=>zo*(F.h>2?F.s*(F.h==3?Math.min(1,ar/1.45):F.h==5?1:Math.min(1,ar/.9)):F.h==2?.95*Math.min(1,ar/.8):Math.min(1,ar/1.3)),ka=fgKam(V,D,B||A),mi=(F,G)=>{const x=fgKam(V,null,F),y=G?fgKam(V,null,G):x,k=G?w:0;return{...q,A:x[0]+(y[0]-x[0])*k+GP.x,B:x[1]+(y[1]-x[1])*k+GP.y,zo:zi(F)+(G?(zi(G)-zi(F))*k:0)}};
+function fgMal(T,Z,D){const[a0_,b,w]=Z,a=a0_==-1?b:a0_,V=KS.V,o=ksMo(),ar=T.a,A=FGD[a],B=FGD[b],zo=2.2*o.wz*2**((e[15]-.5)*3),q={gr:1,cx:o.cx,cy:o.cy,am:o.am,lw:o.lw*1.12,li:1.9,ge:e[72],re:e[48],ro:e[16]*Math.PI,te:o.te,tr:o.tr,kr:o.kr,z:o.z,zB:o.zB,dn:e[82],ey:FG.g},zi=F=>zo*(F.h>2?F.s*(F.h==3?Math.min(1,ar/1.45):F.h==5?1:Math.min(1,ar/.9)):F.h==2?.95*Math.min(1,ar/.8):Math.min(1,ar/1.3)),ka=fgKam(V,D,B||A||{}),mi=(F,G)=>{const x=fgKam(V,null,F),y=G?fgKam(V,null,G):x,k=G?w:0;return{...q,A:x[0]+(y[0]-x[0])*k+GP.x,B:x[1]+(y[1]-x[1])*k+GP.y,zo:zi(F)+(G?(zi(G)-zi(F))*k:0)}};
  if(Z[3]){const fo=(t,i,li,ad)=>{if(i){const F=FGD[i],q_={...mi(F),li:1.9*li,ad};return F.f>19?biOne(t,F,q_):fgLine(t,i,i,0,q_)}const x=ksCam(V,D0_,e[40],e[45],e[17],2*e[5],ksG(e[72]));D0_=0;ksLine(t,V,x,{...o,dm:1-li})};let D0_=D;if(vwMal(T,Z[3],fo))return}if(a&&b)return A.f>19||B.f>19?biMal(T,A,B,w,mi):fgLine(T,a,b,w,mi(A,B));const x=ksCam(V,D,e[40],e[45],e[17],2*e[5],ksG(e[72]));ksLine(T,V,x,{...o,dm:a?1-w:w});{const F=A||B,o={...mi(F),li:1.9*(a?1-w:w),ad:1};F.f>19?biOne(T,F,{...o,tz:kzT()*sst(0,.9,a?w:1-w)}):fgLine(T,a||b,a||b,0,o)}}
 // Werden die Figuren gerade gebraucht?
 const fgSoll=M=>{if(CU.fg)return 1;if(M&&!(CU.k9&&!XF.act&&mode<9)){if(!XF.act){if(fgI(mode,e[81])||mode==10||KS.V.fm==mode&&(KS.V.fa||KS.V.fb))return 1}else for(const k of[0,1])if(xfHas(k)&&xfM(k)>8&&fgI(xfM(k),XF.E[k][81]))return 1}return KS.L.some(s=>fgOb(s.o))};
@@ -4511,7 +4518,7 @@ if(!ZB.m){setTimeout(()=>{rkOrd();rkHol()},9000);addEventListener('pagehide',()=
 // ALS NÄCHSTES: drei Formen, die auf die laufende gut folgen. Gerechnet wird nur auf diesem Gerät, und von selbst wechselt nie etwas.
 // Es zählen: wohin du von dieser Form aus sonst gehst, wie lange du eine Form spielst, ob Thema und Linienbild zueinander passen, wie viel Druck die Musik gerade hat und wann die Form zuletzt zu sehen war.
 // Was im Bild zu weit weg ist (viel heller, viel voller, ganz andere Linien) oder sich nicht verwandeln kann, erscheint gar nicht erst
-const VGL=zb('VGL',{U:{},z:{},q:[{},{}],i:0,f:0,L:[],k:'',t:0,tp:-1e9,e:.5,ek:1,M:null,w:0}),VOT={Klang:{Kosmos:.55,Teilchen:.6,Leben:.35,Wesen:.35},Kosmos:{Teilchen:.8,Neuronen:.4},Teilchen:{Neuronen:.5,Wesen:.4,Leben:.4},Leben:{Insekten:.7,Wesen:.85,Neuronen:.7,Gehirn:.4},Insekten:{Wesen:.7,Wachstum:.55},Linien:{Klang:.75,Kosmos:.5,Teilchen:.5,Wachstum:.4,Wesen:.35},Mikroben:{Leben:.85,Wesen:.7,Wachstum:.8,Insekten:.5,Neuronen:.6,Teilchen:.45},Wachstum:{Leben:.75,Neuronen:.8,Wesen:.6,Gehirn:.5,Teilchen:.4,Kosmos:.3},Wesen:{Kopf:.5},Kopf:{Gehirn:.85,Neuronen:.6},Gehirn:{Neuronen:.95}},
+const VGL={U:{},z:{},q:[{},{}],i:0,f:0,L:[],k:'',t:0,tp:-1e9,e:.5,ek:1,M:null,w:0},VOT={Klang:{Kosmos:.55,Teilchen:.6,Leben:.35,Wesen:.35},Kosmos:{Teilchen:.8,Neuronen:.4},Teilchen:{Neuronen:.5,Wesen:.4,Leben:.4},Leben:{Insekten:.7,Wesen:.85,Neuronen:.7,Gehirn:.4},Insekten:{Wesen:.7,Wachstum:.55},Linien:{Klang:.75,Kosmos:.5,Teilchen:.5,Wachstum:.4,Wesen:.35},Mikroben:{Leben:.85,Wesen:.7,Wachstum:.8,Insekten:.5,Neuronen:.6,Teilchen:.45},Wachstum:{Leben:.75,Neuronen:.8,Wesen:.6,Gehirn:.5,Teilchen:.4,Kosmos:.3},Wesen:{Kopf:.5},Kopf:{Gehirn:.85,Neuronen:.6},Gehirn:{Neuronen:.95}},
  voGr=k=>{const[m,i]=k.split('.').map(Number);if(m==9&&i>199)return'Eigene';for(const[n,L]of FGT[m]||[])if(L.includes(i))return n;return''},voTh=(a,b)=>{const x=voGr(a),y=voGr(b);return x==y?1:x=='Eigene'||y=='Eigene'?.55:(VOT[x]||{})[y]??(VOT[y]||{})[x]??.12},
  // Nur Linienformen, die sich ineinander verwandeln können. Ferrofluid ist eine Fläche
  voOk=k=>{const[m,i]=k.split('.').map(Number);return m>8&&fvOk(k)&&mOk(m)&&!(m==9&&(FML[9][i]||[])[0]=='Ferrofluid')},
@@ -4551,6 +4558,8 @@ function voGo(i){const q=voL()[i];if(!q)return msg('Gerade kein Vorschlag');VGL.
 let voE=null,voN=-1;function voBau(par){voE=el('div','vgz',null,par);el('small','vgt','<b>Als</b><b>Nächstes</b>',voE);voE.B=[0,1,2].map(i=>{const b=el('button','vgk','<i></i><span></span><em></em>',voE);b.onpointerdown=()=>{VGL.fi=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{VGL.fi=0};b.onclick=()=>{const q=voE.L&&voE.L[i];VGL.fi=0;if(!q)return;VGL.tp=performance.now();const[m,j]=q.k.split('.').map(Number);foGo(m,j)};return b});return voE}
 function voZeig(){if(!voE||!voE.isConnected)return;const L=voL();voE.classList.toggle('no',!L.length);if(voN!=VGL.n){voN=VGL.n;voE.L=L;L.forEach((q,i)=>{const b=voE.B[i],[m,j]=q.k.split('.').map(Number),p=(FMP[m]||[])[j];b.children[0].style.backgroundImage=p?`url(${p})`:'';b.children[1].textContent=foN(m,j);b.children[2].textContent=q.g;b.title='„'+foN(m,j)+'“ zeigen: '+q.g;b.classList.remove('neu');void b.offsetWidth;b.classList.add('neu')});voE.B.forEach((b,i)=>b.style.visibility=L[i]?'':'hidden')}
  voE.B.forEach((b,i)=>{const q=voE.L&&voE.L[i],[m,j]=q?q.k.split('.').map(Number):[];b.classList.toggle('cu',!!q&&!!CU.k&&CU.k==foK(m,j))})}
+// Beamer 2 schlägt für seine eigene Form vor. Messwerte, Lieblingswege und der Druck der Musik kommen von der ersten Maschine
+if(ZB.m){for(const k of['M','S','K','U','e','ek'])Object.defineProperty(VGL,k,{configurable:true,get:()=>ZB.m.VGL[k],set(){}});setInterval(()=>{if(LV.live)voZeig()},400)}
 if(!ZB.m){setTimeout(voLade,5200);let t0=0;setInterval(()=>{const t=performance.now(),d=Math.min(5,(t-(t0||t))/1000);t0=t;voDruck(t,d);if(!document.hidden||pw&&!pw.closed)if(LV.live)voZeig()},400)}
 // Nächste und vorige Form: ab zwei Favoriten nur durch die Favoriten, sonst wie bisher durch alle Formen derselben Art
 function foStep(d){const F=fvL().filter(q=>mOk(q[0])),[m,i]=foJe();if(F.length>1){let k=F.findIndex(q=>q[0]==m&&q[1]==i);if(k<0){const a=FV[FVS.i];k=a==null?d>0?-1:0:F.findIndex(q=>q.join('.')==a)}const q=F[(k+d+F.length)%F.length];return foGo(q[0],q[1])}
@@ -5432,7 +5441,7 @@ function ksRun(dt,t,stm){if(KS.bad>9)return;try{
   const nG=Vz?[...g.values()].filter(G=>G.q.some(([s])=>!Vz.has(s.id))).length:g.size;let i=0;for(const G of g.values()){if(fgOb(G.o)){FG.uo=1;try{i=fgObj(G,i,Do,fg)}finally{FG.uo=0}continue}const o=G.o,Q=o.q,q0=G.q[0][1],V=q0.kv||(q0.kv={a:.6,p:1.2}),gs=ksG(o.s[1]>3?(o.s[1]-3)/3:0),x=ksCam(V,Do*(o.tp<.02?0:2**((o.tp-.5)*4)),Q[2],Q[4],Q[3],1,gs);for(const[s,q]of G.q){const z=q.kv||(q.kv={});z.a=V.a;z.p=V.p;z.w=V.w;z.q=V.q}
    const h=ksQ(G.h),zA=Math.max(KS.zh||KS.zu?KS.z:0,kzZ(v[KZI])),T=kxTg('o'+i++,Math.min(4096,Math.max(64,Math.round(h*G.ar/16)*16)),h,Math.min(1,G.ar**.5+.25*(1-x)),zA,32,G),ky=T.k?T.k[1]:1;ksLine(T,V,x,{sh:h,am:4**((Q[0]-.5)*2),ln:1+4*Q[1],zo:2.12*Math.min(1,G.ar**.5+.25*(1-x))/ky,lw:.45+2.6*Q[6],tw:(Q[5]-.5)*4*Math.abs(Q[5]-.5)*2,fm:o.s[1]>3?0:o.s[1]|0,gs,z:zA,ev:G.ev,ro:ksRo(G.ar),hv:nG>4});const n=performance.now();for(const[s]of G.q)KS.m.set(s.id,{T,use:n})}}
  if(ey){KS.E.a=(KS.E.a+D*.22)%6.2831853;const h=Math.min(1024,ksQ(ey*2));ksLine(ksTg('ey',h,h),KS.E,1,{am:.85,ln:3.1,zo:1.25,lw:1.1,tw:0,fm:0,ev:0,z:Math.max(KS.zh||KS.zu?KS.z:0,kzZ(s[KZI]))})}
- KS.bad=0}catch(x){if(++KS.bad==10){lvLog('Klangskulptur abgeschaltet: '+x.message);msg('⚠ Klangskulptur abgeschaltet, Bild läuft weiter')}}}
+ KS.bad=0}catch(x){if(++KS.bad==2&&VW.p)vwNot(x);else if(KS.bad==10){lvLog('Klangskulptur abgeschaltet: '+x.message);msg('⚠ Klangskulptur abgeschaltet, Bild läuft weiter')}}}
 const ksTex=s=>{const i=s.id;if(i&&i[0]=='#')return KS.T.get('ey')||mdNo;const q=KS.m.get(i);return q?q.T:!i&&KS.T.get('th')||mdNo};
 // Skulptur aus der Pupille: liegt als Licht über dem Auge, folgt Blick, Lid und Verzerrung
 const kEo={k:32,q:[-1,0,0,0,0,0,0,0],s:[0,0],bg:0,mn:0,mx:1,m:0,ct:0,sf:0,wb:0,fm:0,mi:0,bl:1};
@@ -5555,7 +5564,9 @@ const crTg=()=>{try{localStorage.rl85g=JSON.stringify({n:CRT.n,an:CRT.an,w:Objec
 // Ein Auftrag je Kind. a: kreuz, a, b, neu, strich
 // Gemischt: Die Kinder kommen aus möglichst vielen verschiedenen Familien
 function crGen(L,fe){const F=crFaL().sort(()=>Math.random()-.5),x=CRZ.m&&F.includes(CRZ.m)?CRZ.m:0;CRZ.J=L.map((a,i)=>({i,a,m:x||F[i%F.length]||1,n:0,C:[],r:null}));CRZ.K=L.map(()=>null);CRZ.fe=fe||null;CRZ.M.clear()}
-function crKind(a,m=1){const R=Math.random,s=CRZ.s,A=CRZ.A,B=CRZ.B;let M=crMa(1);if(a=='strich'){const g=M.neu(R);for(const[i,x,y]of CRS[CRZ.st][1])g[i]=x+(y-x)*R();g[27]=crSyG[CRZ.sy]??.1;g[29]=CRZ.sy>1?.3+.5*R():.1;g[49]=.5+(R()-.5)*.5;g[48]=.35+(R()-.5)*.4;return crNeuW(g,{z:CRZ.z})}
+// Kinder von Wort-Formen behalten die Regler, die aus den Worten kamen
+function crKind(a,m){if(a=='wort')return woKind(CRZ.wo);const w=crKin0(a,m),P=a=='strich'||a=='neu'||!CRZ.A?null:CRZ.B&&(a=='b'||w.m!=CRZ.A.m||w.m==CRZ.B.m&&Math.random()<.5)?CRZ.B:CRZ.A;if(P&&P.wo&&P.k)Object.assign(w,{k:[...P.k],l:{...(P.l||{})},wo:1,n:(P.n||'').replace(/ \d+$/,'')});return w}
+function crKin0(a,m=1){const R=Math.random,s=CRZ.s,A=CRZ.A,B=CRZ.B;let M=crMa(1);if(a=='strich'){const g=M.neu(R);for(const[i,x,y]of CRS[CRZ.st][1])g[i]=x+(y-x)*R();g[27]=crSyG[CRZ.sy]??.1;g[29]=CRZ.sy>1?.3+.5*R():.1;g[49]=.5+(R()-.5)*.5;g[48]=.35+(R()-.5)*.4;return crNeuW(g,{z:CRZ.z})}
  if(a=='neu'||!A){M=crMa(m);return crNeuW(M.neu(R),{m})}
  // Zwei Familien lassen sich nicht mischen: Das Kind folgt einem Elternteil und bekommt die Farbe des anderen
  let P=a=='b'&&B?B:A;if(a=='kreuz'&&B&&A.m!=B.m){P=R()<.5?A:B;const O=P==A?B:A,g=crMa(P.m).mut(P.g,.08+s*.7,R),x=crFaG(P.m),y=crFaG(O.m);if(O.c!==0)x.forEach((k,i)=>g[k]=O.g[y[i]]);return crNeuW(g,{m:P.m,...(P.z?{z:P.z}:{}),e:[A.i,B.i]})}
@@ -5581,6 +5592,170 @@ const crRuht=()=>LV.live||REC.on||STR.on;
 function crRech(ms){const t=performance.now();if(CRZ.J.length)while(CRZ.J.length&&performance.now()-t<(ms||5))crSchritt();else if(CRN.an&&!ZB.m&&!crRuht()){const d=t-CRN.t;CRN.t=t;if(d>0&&d<5e3)CRN.sek+=d/1e3;while(performance.now()-t<(ms||3))crNacht();if(t-CRN.ts>6e4){CRN.ts=t;crNs()}}}
 // Ist das Fenster verdeckt, steht das Bild still. Dann übernimmt ein Wecker
 if(!ZB.m)setInterval(()=>{if(document.hidden&&(CRN.an||CRZ.J.length))try{crRech(60)}catch(x){CRN.an=0}},250);
+// MIT WORTEN ZÜCHTEN: „zarte Wurzel aus Eis“ wird zu neun Kindern. Kein Internet, kein Sprachmodell: ein Wörterbuch aus Formen, Reglern und Farben.
+// Zeile: Wortstämme | @fertige Form als Vorbild, Ziffer = Familie | Regler in Zehnteln (h Hülle, f Faltung, w Wuchs, s Symmetrie/Menge, d Drall, r Raster, g Glas, i Signal) | Farbton,Kraft | a Unruhe der Kamera, n Nachleuchten, p Dichte in Prozent
+// Kennt Ripple ein Wort nicht, hört es auf den Klang: Harte Laute (k, t, z, i) werden spitz, weiche (b, m, l, o, u) werden rund. So hören es auch die meisten Menschen
+const WOA=`eis frost gefror frier kalt kaelte kuehl winter gletscher ice cold freez|5 1 @Stachelstern @Kieselalge|r5 g6 h-2 i-3|200,55
+schnee flocke snow|@Kieselalge @Siebeneck 8|s5 g4 h-3|205,18
+kristall mineral quarz diamant edelstein salz crystal|@Kieselalge @Siebeneck @Gitterraum @Stachelstern 1|r8 g7 f-2|185,35
+glas glaes durchsichtig transparent klar glass|@Seifenhaut 1 6|g8 h3|190,20
+feuer flamme brenn lodern fire flame|@Magnetkugel 5 1|w4 i6 f3|18,90|a5 n4
+lava magma glut glueh ember|@Glut @Riss 4|g6 i4|12,95|n5
+funke zuend spark|@Distel 8 5|h-4 g7 i6|40,70|a6
+sonne sun solar korona|@Distel @Pollen 5|s6 g5|42,75
+stern star stellar|@Stachelstern @Korallenstern 5|s5 r3 g5|50,25
+mond moon lunar|@Adernkugel 1|f-3 i-5|215,12|a-3
+galaxie kosmos kosmisch weltall universum planet all space cosmic|@Turbine @Strömung 1 8|d6 i4|250,55
+nebel dunst fog mist|@Schimmelwald 1|h-5 g-4 i-5|215,14|a-4 n5 p22
+rauch qualm smoke|@Seifenhaut 1 9|h-4 f6 d3|220,8|n6 p26
+wolke cloud|1 @Nest|h6 f5 i-5|210,12|a-4
+luft wind sturm boe air storm|9 7 @Strömung|d6 a3 h-3|195,30|a3 n4
+blitz gewitter donner strom elektr lightning|@Riss 4 9|f7 i8 g6 h-3|205,65|a7
+wasser fluss meer ozean see welle tide water ocean wave sea|@Strömung 9 6|f3 d3 i3|200,65|n3
+regen tropfen tropf rain drop|@Kokken 6|h4 w-2|205,45
+bach delta muendung river|@Delta 4|w4|200,60
+tiefsee abgrund tiefe deep abyss|@Staatsqualle @Medusa 6|g5 i5|215,75
+qualle medusa jellyfish|@Medusa @Rippenqualle @Schirmqualle @Blasenqualle 6|
+krake tintenfisch tentakel fangarm oktopus octopus|@Staatsqualle @Medusa 6|w6 f5|285,45
+koralle riff coral reef|@Korallenstern 3|s4 h2|350,65
+alge plankton kiesel|@Kieselalge|s4|150,55
+muschel schnecke shell snail|@Jahresringe @Falte 1|d7|28,35
+polarlicht nordlicht aurora|@Strömung @Membran @Seifenhaut 1|h4 i3 g4|150,75|n5
+wueste sand duene desert|@Magnetteppich @Strömung 9|f3 i-2|38,50
+rost rust oxid|@Flechten @Knäuel 3 1|r3 f4|20,75
+stadt urban city haeuser|@Gitterraum @Stachelfeld 5|r8 s5 i5|35,55
+schlange aal wurm snake worm|@Schleife @Ösen 9|f4 d4|110,55
+maske gesicht mask face|@Siebenstern @Falter 1 7|s-4 h3|30,15
+krone crown koenig|@Kranz @Stachelstern 1|s7 g5|46,70
+fisch schuppe wal fish whale|7 @Falter|r3|195,55
+auge blick iris eye|@Jahresringe @Siebenstern 1|s5 g4|165,45
+wurzel rhizom root|@Wurzelwerk 3 4|w3|30,45
+myzel hyphe pilz schimmel spore fungus mushroom mycel|@Hyphen @Hexenring @Schimmelwald @Köpfchenschimmel 3|w3|45,25
+schleim slime|@Slime-Mold 4|w5 h3|55,80
+flechte moos lichen moss|@Flechten 3|s5|105,55
+baum ast zweig wald tree branch forest|@Wurzelwerk @Schimmelwald 3|w4|115,40
+farn ranke fern vine|3 @Flechten|d5 f4|125,60
+blatt blaetter laub leaf|@Membran 4 7|h4|110,60
+blume bluete rose bluehend flower bloom petal|@Rose @Kelch @Dolde 8|s5 h3 f3|335,65
+knospe samen keim saat seed bud|@Pollen @Distel 8|w-2|65,45
+loewenzahn pusteblume dandelion|@Dolde 8|w3|60,15
+pollen staub dust|@Pollen 8 2|h-5|48,55
+distel klette thistle|@Distel 8 5|g3|300,50
+gras wiese halm grass|3 5|w4 h-4|95,60
+ader vene blut arterie vein blood|@Adernkugel @Slime-Mold 4|i6 h3|355,85|a3
+nerv neuron synapse gehirn denken gedanke brain nerve|3 @Hyphen 4|i8 h-3|210,40|a3
+haut membran skin|@Seifenhaut @Membran 1|h6 f2|20,35
+knochen skelett gerippe bone skeleton|@Reuse @Gitterraum 1|r5 h-2|45,12
+herz puls heart pulse|@Doppelkern 1|h4 i7|352,80|a7
+atem atmen breath|@Seifenhaut 6|h3 i-4|190,20|a-2 n3
+zelle plasma embryo cell|@Kokken @Kapsid 2|h3|165,40
+bakterie mikrobe keime bacteria microb|@Bakterien 2|w2|130,55
+virus viren seuche|@Virus @Kapsid 2|g3|350,60
+phage|@Phage @Angriff 2|r3|
+befall angriff parasit attack|@Befall @Angriff 2|s5|0,70|a4
+spinne netz gewebe web spider|@Käfig 4|h-4 r2|220,10
+gitter raster netzwerk grid mesh|@Gitterraum @Käfig 4|r8 i4|175,45
+insekt libelle fluegel insect dragonfly wing|@Nadelflügler @Blauflügel 7|
+falter schmetterling motte butterfly moth|@Falter @Falterschwarm @Blauflügel 7|h3|265,55
+kaefer panzer ameise biene wespe beetle ant bee|@Käfer 7|g5|160,60
+schwarm herde vogel voegel swarm flock bird|@Falterschwarm @Quallenzug 7 6|s8 h-2|
+feder feather|7 8 @Membran|h-3 w4|200,12|a-3
+stachel dorn nadel igel spike thorn needle spine|@Stachelfeld @Nadelkissen @Stachelstern @Seeigel 5|f5 w5|
+magnet ferro magnetic|@Magnetkugel @Magnetteppich @Stachelfeld 5|d5|230,20
+metall stahl eisen chrom silber metal steel silver|1 5 @Kapsid|g7 r3|215,10
+gold messing golden||g6|44,75
+maschine motor turbine zahnrad robot machine engine|@Turbine @Kapsid 1|r6 d4 i5|190,30|a4
+beton ziegel concrete|@Gitterraum 1|r8 f-4|40,5
+stoff samt seide tuch velvet silk fabric|@Seifenhaut @Falte 1 9|f5 h5 i-4|320,45|a-3
+faden garn wolle haar thread hair|9 @Knäuel @Hyphen|h-7 f4|
+knaeuel knoten verschlungen wirr knot tangle|@Knäuel 1 9|f8|
+schleife endlos unendlich loop infinity|@Schleife 9|f2|
+linie strich minimal reduziert line|@Eine Linie 9|s-6 h-6 f-4|0,0|p12
+schrift brief zeichen signatur schreib poesie poem writing|@Handschrift @Signatur 9|w3|0,0
+kreis rund kugel ring ball circle sphere|@Adernkugel @Kranz 1|f-5 r-5|
+spirale wirbel strudel drehung spiral vortex|@Turbine @Strömung 8|d9|
+dreieck quadrat wuerfel eckig kantig kante angular cube square|@Siebeneck @Gitterraum 1|r9 g3|
+turm saeule tower column|@Reuse @Kelch 1|h-2 w3|
+nest korb basket|@Nest @Käfig 1|f5|35,30
+portal tunnel tor gate|@Kranz @Kelch @Jahresringe 1|h6|270,60
+zart zerbrechlich fein duenn fragil delicate thin fragile|8 9 7|h-7 g3 i-3||a-3 p20
+weich sanft soft gentle|6 1|r-6 f-2 i-5||a-4 n4
+rau grob hart harsh rough hard|5 1|r5 f5||a6
+spitz scharf schneid sharp|5 7|r4 g4 f4||a4
+dick fett schwer massiv heavy thick fat|1 4|h8||p48
+leicht schweb light float|8 6|h-4 i-3||a-3 p22
+gross riesig gewaltig huge big|1|h6 w4||p50
+klein winzig tiny small|2 8|h-3||p16
+viel tausend masse zahlreich many|6 2 7|s8|
+einsam allein einzeln leer alone lonely empty|9 1|s-7 h-4||a-3 p12
+still ruhig leise stille calm quiet silent|9 6|i-7 f-4|210,15|a-7 n5
+wild chaotisch chaos verrueckt irre crazy|1 3|f8 i6 d4||a7
+wut zorn aggress boese rage angry evil|5 1|f6 r3 i5|2,95|a8
+traurig trauer melanch sad sorrow|9 6|w-4 i-5|222,55|a-5 n6
+froh glueck freude happy joy|8 7|s4 w4|48,70|a3
+liebe zaertlich kuss love|@Rose @Doppelkern 1|h4 r-4|342,65|a1
+angst horror schrecken unheim fear creepy|@Befall 3 7|f6 h-4|0,35|a4
+traum schlaf surreal dream sleep|6 1 @Seifenhaut|h3 d3 i-4|265,45|n7 a-3
+geist gespenst seele ghost spirit soul|@Seifenhaut 6 1|h-4 g5|195,12|n7
+alien ausserirdisch fremd xeno|@Phage @Rippenqualle @Nadelflügler 2 6 7|d4 i5|140,70
+gift giftig toxisch saeure poison toxic acid|2 3 @Slime-Mold|i5 f3|85,95|a3
+radioaktiv atom neon laser|1 5|g7 i6|95,95|a4
+techno industrie bass|@Gitterraum 1 5|r6 i6||a8
+glitch digital pixel code daten data|@Gitterraum 4 1|r9 i7|165,70|a5
+hypnot trance psyched|@Jahresringe @Turbine 8|d7 s6 i4|290,70|n5
+alt uralt antik zerfall ancient old decay|@Flechten @Knäuel 3|w-5 h-2|32,30
+neugeboren jung frisch geburt birth new|@Doppelkern 2 8|w5|130,35
+explosion explod urknall bombe burst|@Distel @Stachelstern 5 8|w7 g5 i5|25,85|a8
+wachs wuchern grow|3 4|w8|
+fliess stroem flow|9 8 @Strömung|d3 f3||n4
+leucht licht hell glanz glow bright shine|1 6|g7|
+dunkel schwarz nacht finster dark black night|1 4|g5 i-3|240,25|p20
+heilig tempel kirche sakral holy sacred|@Kranz @Siebenstern 1 8|s8 g4|45,40
+mandala ornament muster symmetr pattern|@Siebenstern @Siebeneck 8 1|s9 r2|
+musik klang ton sound music|9 @Strömung|i5 f3||a5
+zeit uhr jahresring time|@Jahresringe 8|d3|35,30
+rot rote roter rotes roten scharlach red||| 0,92
+orange apricot|||25,92
+gelb gelbe gelber yellow|||52,90
+gruen green|||130,85
+tuerkis cyan petrol turquoise|||178,85
+blau blue|||215,90
+violett lila purpur purple violet|||275,80
+pink rosa magenta|||325,80
+weiss grau farblos white grey gray|||0,0
+braun erde erdig brown earth|||26,55
+bunt regenbogen farbig colorful rainbow|||-1,90`,
+ WOM='sehr extrem total super richtig ganz voll very'.split(' '),WOL='etwas leicht bisschen wenig eher slightly'.split(' '),WON='nicht kein keine keinen ohne nie no not without'.split(' '),WOX='aus und der die das den dem des ein eine einer einem einen mit in im am an auf von vom zu zum zur wie als fuer ueber unter bei es ist sind so made the a an of with and in on like from'.split(' '),
+ WOB=['Eis','Wurzel','Rauch','Qualle','Kristall','Nerven','Traum','Lava','Samt','Spinnennetz','Schwarm','Koralle','Stille','Virus','Gold','Tiefsee','Blitz','Knochen','zart','wild','spitz','weich','uralt','kalt','fremd','giftig','leuchtend','verschlungen','Löwenzahn','Libelle','Tempel','Glut','Myzel','Galaxie','Puls','Seide','Stahl','Geist','Chaos','Mond'],
+ woN=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[^a-z]/g,'');
+let WOL_=null;
+// Wörterbuch einmal aufbauen: Stamm → Eintrag
+function woLex(){if(WOL_)return WOL_;const E=[],S=[];for(const z of WOA.split('\n')){const[st,f='',k='',c='',x='']=z.split('|'),q={st:st.split(' '),F:[],A:[],k:{},c:c.trim()?c.split(',').map(Number):null,a:0,n:0,p:0};const re=/@([^@|\d]+?)(?=\s+[@\d]|\s*$)|(\d)/g;let m;while(m=re.exec(f))m[1]?q.A.push(m[1].trim()):q.F.push(+m[2]);for(const y of(k+' '+x).trim().split(/\s+/))if(y){const n=+y.slice(1);if('hfwsdrgi'.includes(y[0]))q.k['hfwsdrgi'.indexOf(y[0])]=n/10;else q[y[0]]=n/(y[0]=='p'?100:10)}E.push(q);for(const s of q.st)S.push([s,q])}S.sort((a,b)=>b[0].length-a[0].length);return WOL_={E,S}}
+const woLev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;let i=0;while(i<a.length&&a[i]==b[i])i++;const A=a.slice(i),B=b.slice(i);return A==B?0:A.slice(1)==B.slice(1)||A.slice(1)==B||A==B.slice(1)||A[0]==B[1]&&A[1]==B[0]&&A.slice(2)==B.slice(2)?1:9};
+// Ein Wort nachschlagen. Bei zusammengesetzten Wörtern steht das Ding hinten: „Eiswurzel“ ist eine Wurzel aus Eis
+function woFind(t){const{S}=woLex(),ex=S.filter(q=>q[0]==t);if(ex.length)return[ex[0][1]];const o=[],P=new Map();let r=t;for(const[s,q]of S){const e=s.length,i=e>3?r.indexOf(s):[0,r.length-e].find(p=>p>=0&&r.startsWith(s,p)&&(p?r[p-1]=='.'||p>3:!r[e]||r[e]=='.'||r.length>e+3||/^(e|er|es|en|em)$/.test(r.slice(e))))??-1;if(i<0||s.length==4&&i>0&&i+4<r.length)continue;if(!o.includes(q)){o.push(q);P.set(q,i)}r=r.slice(0,i)+'.'+r.slice(i+s.length);if(o.length>2)break}if(o.length&&!(o.length==1&&t.length>9&&r.replace(/\./g,'').length>t.length-4))return o.sort((a,b)=>P.get(b)-P.get(a));if(t.length>5)for(const[s,q]of S)if(s.length>4&&s[0]==t[0]&&woLev(t.slice(0,s.length),s)<2)return[q];return o}
+// Unbekanntes Wort: Der Klang entscheidet
+function woKlang(t){let h=0,x=0,y=0,n=0;const V={a:8,e:60,i:190,o:285,u:225};let vx=0,vy=0;for(const c of t){if('ktpzxcqsf'.includes(c))h++;else if('bmlnwgdvjrh'.includes(c))h-=.8;if(c=='i'||c=='e')h+=.5,y--;if(c=='o'||c=='u')h-=.7,y++;if(V[c]!=null){vx+=Math.cos(V[c]/57.3);vy+=Math.sin(V[c]/57.3);n++}x++}h=Math.max(-1,Math.min(1,h/Math.max(3,x)*1.7));y=Math.max(-1,Math.min(1,y/Math.max(2,n)));
+ return{h,st:[t],F:h>.2?[5,7,1,5]:h<-.2?[6,1,8,6]:[1,3,9],A:[],k:{0:y*.5,1:Math.abs(h)*.3,5:h*.6,6:Math.max(0,h)*.5},c:[(Math.atan2(vy,vx)*57.3+360)%360,40],a:h*.4,n:-h*.3,p:0}}
+// Satz → Ziel. T = was verstanden wurde, U = nur nach Klang. „X aus Y“: X gibt die Form, Y den Stoff (Farbe und Regler). Eigenschaften allein geben die Form nur, wenn kein Ding genannt ist
+function woLies(s){const o={T:[],U:[],k:Array(8).fill(0),F:[],A:[],C:[],V:[],a:0,n:0,p:0,z:{}},W=[];let m=1,st=0;for(const roh of String(s).split(/[\s,.;:!?+\/&-]+/)){const t=woN(roh);if(!t)continue;if(['aus','of'].includes(t)){st=o.F.length||W.length?1:0;continue}if(WON.includes(t)){m*=-1;continue}if(WOM.includes(t)){m*=1.5;continue}if(WOL.includes(t)){m*=.5;continue}if(WOX.includes(t))continue;
+  let Q=woFind(t),un=0;if(!Q.length){Q=[woKlang(t)];un=1}Q.forEach((q,i)=>W.push([q,m,i?1:st]));(un?o.U:o.T).push((m<0?'nicht ':'')+roh+(un?(Q[0].h>.2?' (spitz)':Q[0].h<-.2?' (rund)':' (offen)'):''));m=1}
+ const ding=W.some(([q,m,st])=>m>0&&!st&&q.A.length),nurF=W.some(([q,m])=>m>0&&q.c&&!q.F.length&&!q.A.length);let pw=0;
+ for(const[q,m,st]of W){for(const i in q.k)o.k[i]+=q.k[i]*m;o.a+=q.a*m;o.n+=q.n*m;if(m<=0){if(q.c&&q.c[1]>40)o.V.push(q.c[0]);continue}const g=m*(st?.15:ding&&!q.A.length?.2:1);for(const f of q.F)o.F.push([f,g/q.F.length]);for(const a of q.A)o.A.push([a,g/q.A.length]);if(q.p){o.p+=q.p*m;pw+=m}if(q.c){const rein=!q.F.length&&!q.A.length;if(!nurF||rein)o.C.push([q.c,m*(st?4:1)*(q.c[1]+12)/60])}}
+ // „nicht rot“ streicht auch alles, was rot nahekommt
+ o.C=o.C.filter(c=>c[0][0]<0||!o.V.some(h=>Math.abs((h-c[0][0]+540)%360-180)<48));
+ o.k=o.k.map(x=>Math.max(-1,Math.min(1,x)));if(pw)o.p/=pw;o.n_=o.T.length+o.U.length;o.t=crNm(s).replace(/\s+/g,' ');if(crNm(s).length>23)o.t=o.t.replace(/[\s,.;:!?-]+\S*$/,'');{const L=o.t.split(' ');while(L.length>1&&[...WOX,...WON,...WOM,...WOL,'aus','of'].includes(woN(L[L.length-1])))L.pop();o.t=L.join(' ').replace(/[,.;:]+$/,'')}o.t=o.t.charAt(0).toUpperCase()+o.t.slice(1);return o}
+const woAnk=n=>{const N=woN(n);return(WOL_.k||(WOL_.k={}))[N]??(WOL_.k[N]=[...CRWF.map(q=>({n:q[0],m:q[1],g:q[3]})),...(CRP.L||[])].find(q=>woN(q.n)==N&&q.g&&crMa(q.m))||0)},
+ woZieh=(L,R)=>{let s=0;for(const q of L)s+=q[1];let r=R()*s;for(const q of L){r-=q[1];if(r<=0)return q[0]}return L.length?L[L.length-1][0]:null},
+ woSat=(m,s)=>{const y=Math.min(1,s/90),x=.5-Math.sin(Math.asin(1-2*y)/3);return m==1?.35+.65*x:.3+.7*x};
+// Farbe eines Kindes: eine der genannten Farben, leicht zu einer zweiten hin verschoben. Gemittelt würde aus Braun und Eisblau ein Grün, das niemand gemeint hat
+const woFa=(C,R,V)=>{const a=woZieh(C,R);if(!a){if(!V||!V.length)return a;let h=R()*360;for(let i=0;i<20&&V.some(v=>Math.abs((v-h+540)%360-180)<60);i++)h=R()*360;return[h,45+40*R()]}if(a[0]<0)return a;const b=woZieh(C,R),d=((b[0]-a[0]+540)%360)-180;return b[0]<0?a:[(a[0]+(Math.abs(d)<75?d*R()*.6:0)+360)%360,a[1]*.8+b[1]*.2]};
+// Ein Kind: Vorbild verändern, zwei Vorbilder kreuzen oder in der passenden Familie neu würfeln, dann Farbe und Regler nach den Worten stellen. o.z zählt mit, damit nicht dreimal dasselbe Vorbild kommt
+function woKind(o){const R=Math.random,Fa=crFaL(),z=o.z,frei=m=>Fa.includes(m)&&(!CRZ.m||m==CRZ.m),A=o.A.map(([a,w])=>[woAnk(a),w/(1+3*(z[a]||0)),a]).filter(q=>q[0]&&frei(q[0].m)),F=o.F.filter(q=>frei(q[0])).map(([f,w])=>[f,w/(1+1.5*(z[f]||0))]);let m,g;const s=.14+CRZ.s*.6;
+ if(A.length&&(R()<.74||!F.length)){const q=woZieh(A,R),n=A.find(x=>x[0]==q)[2],j=z[n]=(z[n]||0)+1,M=crMa(m=q.m),B=A.filter(x=>x[0]!=q&&x[0].m==m);g=B.length&&R()<.4?M.mut(M.kreuz(q.g,woZieh(B,R).g,R),s*.4,R):M.mut(q.g,Math.min(.9,s*(.4+.45*j)),R)}
+ else{m=CRZ.m||woZieh(F,R)||Fa[R()*Fa.length|0];z[m]=(z[m]||0)+1;const M=crMa(m);let bq=1e9;for(let i=0;i<7;i++){const h=M.neu(R),x=crO(crNeuW(h,{m})),q=Math.abs(x.ke.deck-(o.p||.32))*2+(M.gut(x)?0:1);if(q<bq){bq=q;g=h}}}
+ g=[...g];const c=woFa(o.C,R,o.V);if(c){const[a,b]=crFaG(m);g[a]=c[0]<0?R():((c[0]+(R()-.5)*20)/360+1)%1;g[b]=woSat(m,c[1]*(.85+.3*R()))}
+ const k=o.k.map(x=>crR(Math.min(.97,Math.max(.03,.5+x*.42*(.7+.5*R())+(R()-.5)*.08)),3)),l={};if(o.a)l[45]=crR(Math.min(.9,Math.max(.05,PR[45][1]+o.a*.4)),3);if(o.n)l[14]=crR(Math.min(.95,Math.max(.05,PR[14][1]+o.n*.35)),3);return crNeuW(g,{m,k,l,wo:1,n:o.t})}
 // FARBEN DES CREATOR-FENSTERS: fertige Paare oder zwei eigene. Nur dieses Fenster, der Rest der App und der Beamer ändern sich nicht.
 // Erste Farbe = deine Hand, zweite = läuft auf dem Beamer. Zu dunkle Farben werden so weit aufgehellt, dass man sie nachts noch lesen kann
 const CRPA=[['Neon','#f5ee30','#22e3f2'],['Labor','#b6ff3c','#4cc9ff'],['Bernstein','#ffb02e','#7ce7ff'],['Eis','#e4f7ff','#5fb8ff'],['Magma','#ff6a4d','#ffe27a'],['Tiefsee','#4ff0c0','#9fb4ff']],
@@ -5614,7 +5789,7 @@ function crAuf(){let q,n;if(crWu(CO.w)){q=crLk(9,CO.w.wk);n=q.n}else if(CO.w){co
  lvMerk();SC.pend=-1;RP.pd=0;rgHand();pkA('Creator: '+n);const T=xfT();if(XF.on){SC.T=T>0?T:.05;SC.until=tm+1.5;SC.t0=tm;xfGo(xfLook(q,-1),T)}else loadPlain(-1,q);msg('„'+n+'“ ist auf dem Beamer');crLi();crSe()}
 // Den Entwurf in die Bibliothek legen. Hat sich an einer gesicherten Form etwas geändert und liegt sie schon in einer Szene, entsteht eine neue: Was im Live-Set liegt, ändert sich nie unbemerkt
 function crBehalt(leise){const w=CO.w;if(!w)return-1;if(CO.s>=0&&CRW.W[CO.s]&&!CRW.W[CO.s].x){const a=CRW.W[CO.s],j=x=>JSON.stringify([x.g,x.z||0,(x.k||crK0()).map(y=>crR(y)),(x.u||CRU0()).map(y=>y||0),Object.entries(x.l||{}).sort(),x.ka||0]);if(j(a)==j(w)){if(!leise)msg('„'+a.n+'“ ist gesichert');return CO.s}if(!crWo(CO.s).length&&!(mode==9&&crS(v[81])==CO.s)){a.k=[...w.k];a.u=w.u.map(x=>x?[...x]:0);a.l={...w.l};if(w.ka)a.ka=w.ka;else delete a.ka;a.li=0;crNeu(a);crSich();crSync();if(!leise)msg('„'+a.n+'“ ist aktualisiert');crLi();return CO.s}}
- const c={...w,i:CO.s>=0?crId():w.i,nr:0,t:0,x:0,n:(CO.s>=0||w.wk)&&w.n&&!/^Nr\. /.test(w.n)?crNm(w.n).slice(0,21)+' II':CO.s>=0?'':w.n,e:CO.s>=0?[w.i]:w.e,pr:0};const no=CRW.nr;if(!c.n)c.n='Nr. '+String(no).padStart(4,'0');const s=crRein(c);if(s<0)return-1;const q=CRW.W[s];if(CRZ.K.some(x=>x&&x.i==w.i))crTl(w,CRZ.K);CO.s=s;CO.k='w'+q.i;Object.assign(CO.w,{i:q.i,n:q.n,nr:q.nr,t:q.t});delete CO.w.wk;crEin(CR.e);if(!leise)msg('„'+q.n+'“ liegt jetzt in deinen Formen');crLi();crAnz();crMark();return s}
+ const c={...w,i:CO.s>=0?crId():w.i,nr:0,t:0,x:0,n:(CO.s>=0||w.wk)&&w.n&&!/^Nr\. /.test(w.n)?crNm(w.n).slice(0,21)+' II':CO.s>=0?'':w.n,e:CO.s>=0?[w.i]:w.e,pr:0};if(w.wo&&c.n){const b=c.n;for(let i=2;CRW.W.some((q,j)=>j<CRE&&q&&!q.x&&q.n==c.n);i++)c.n=b.slice(0,20).trim()+' '+i;delete c.wo}const no=CRW.nr;if(!c.n)c.n='Nr. '+String(no).padStart(4,'0');const s=crRein(c);if(s<0)return-1;const q=CRW.W[s];if(CRZ.K.some(x=>x&&x.i==w.i))crTl(w,CRZ.K);CO.s=s;CO.k='w'+q.i;Object.assign(CO.w,{i:q.i,n:q.n,nr:q.nr,t:q.t});delete CO.w.wk;crEin(CR.e);if(!leise)msg('„'+q.n+'“ liegt jetzt in deinen Formen');crLi();crAnz();crMark();return s}
 // Öffnen und schließen
 function crAuf_(tab){if(ZB.m)return;if(LV.live)return msg('Der Creator ist im Live-Modus zu. Erst „Live beenden“, das Bild läuft dabei weiter');if(LV.lock)return lockMsg();if(STR.on||REC.on)return msg(STR.on?'Erst den Stresstest abbrechen':'Erst die Aufnahme beenden');if(CO.an)return crZu();if(MX.has(9))return msg('Die Klangskulptur ist in diesem Projekt ausgeblendet: Setup → Projekt');closeEd();if(CU.go)cuWeg();if(!CU.el){cuUI()}CO.cw=CU.cx;CO.an=1;window.CRAN=1;crBauU();CU.cx=cq('.cvo canvas').getContext('2d');CU.w=960;CU.im=null;CU.bad=0;CU.k='';CU.n='';CU.go=crAuf;CU.bau=()=>{const q=crQ();return q?xfLook(q,-1):null};CU.st=0;CU.L=null;crTab(tab||CO.tab);
  if(!CO.w&&!CO.q){const L=CRW.W.map((w,s)=>[w,s]).filter(([w,s])=>s<CRE&&w&&!w.x&&crMa(w.m));if(CRN.fer&&CRN.A.size){CO.fi='nacht';crLi()}if(L.length){const[w,s]=L[L.length-1];crZeig({w,s},'w'+w.i)}if(!CRZ.K.length)crFam()}else{if(CO.w){crEnt(CO.w,CO.s);CO.w.pr=1}crKnB();crAnz();crMark()}crKiB();lkHol()}
@@ -5624,7 +5799,7 @@ function crBauU(){const B=CO.B=el('div','',`<div class=ckp><b class=cti>RIPPLE<e
 <section class=czt><div class=chd><b>Züchten</b><span class=cge></span></div><div class="cch cfm"></div><div class=cel><button class="ct el" data-el=A><canvas></canvas><span>Elter A</span></button><u>×</u><button class="ct el" data-el=B><canvas></canvas><span>Elter B</span></button></div><div class=cki></div><div class=cab><span>Ähnlich</span><div class=cwl tabindex=0 role=slider aria-label="Ähnlich oder wild"><i></i></div><span>Wild</span></div><div class=cb3><button class="cb y cng">Nächste Generation</button><button class="cb cnf">Neue Familie</button><button class="cb czr" title="Eine Generation zurück">${ico('undo')}</button></div><div class=cgs></div></section>
 <div class=cwm><section class=cvo><div class=cbi><canvas width=960 height=540></canvas><div class=cna><input maxlength=24 spellcheck=false><small></small></div><p class=chi></p><i class=ec></i></div><div class=cak><button class="cb csi">Sichern</button><button class="cb cse">Ins Live-Set</button><button class="cb y cbe">Auf den Beamer</button></div></section>
 <section class=ckn><div class=chd><div class=ckt></div><div class=cmu></div></div><div class=ckg></div></section>
-</div><div class=cwr><section class=cze><div class=chd><b>Zeichnen</b><span>ein Strich wird zur Skulptur</span></div><div class=czf><canvas width=720 height=300></canvas><em>Hier zeichnen: einen Strich, einen Buchstaben, eine Kurve</em></div><div class="cch cst"></div><div class="cch csy"></div></section>
+</div><div class=cwr><section class=cze><div class=chd><div class=cwt><button class=v>Zeichnen</button><button>Worte</button></div><span class=cwh>ein Strich wird zur Skulptur</span></div><div class=czf><canvas width=720 height=300></canvas><em>Hier zeichnen: einen Strich, einen Buchstaben, eine Kurve</em></div><div class="cch cst"></div><div class="cch csy"></div><div class=cwo><div class=cwz><input maxlength=80 spellcheck=false placeholder="z. B. zarte Wurzel aus Eis"><button class="cb y">Züchten</button></div><p class=cwa></p><div class="cch cwc"></div></div></section>
 <section class=cfo><div class=chd><b>Formen</b><span class=cfz></span></div><div class="cch cff"></div><div class=cfg></div></section>
 </div><section class=cdt></section>
 <section class=cls><div class=chd><b>Live-Set</b><span class=clh>Form hierher ziehen. Im Live-Modus sind es dieselben 16 Plätze und dieselben Tasten wie bisher</span><button class="clz" title="Letzte Änderung am Live-Set zurücknehmen">${ico('undo')}Zurück</button></div><div class=clg></div></section>`);B.id='cr';ui.ownerDocument.body.append(B);
@@ -5633,7 +5808,7 @@ function crBauU(){const B=CO.B=el('div','',`<div class=ckp><b class=cti>RIPPLE<e
  const nm=cq('.cna input');for(const e of['keydown','keyup','keypress'])nm.addEventListener(e,x=>{x.stopPropagation();if(x.key=='Enter'||x.key=='Escape')nm.blur()});nm.onchange=()=>crName(nm.value);nm.onfocus=()=>nm.select();
  // Ähnlich ↔ Wild
  const wl=cq('.cwl'),wz=()=>wl.style.setProperty('--w',CRZ.s*100+'%'),wa=e=>{const r=wl.getBoundingClientRect();CRZ.s=crR(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),2);wz()};wl.onpointerdown=e=>{wl.setPointerCapture(e.pointerId);wa(e);wl.onpointermove=wa};wl.onpointerup=wl.onpointercancel=()=>wl.onpointermove=null;wl.onwheel=e=>{e.preventDefault();CRZ.s=Math.min(1,Math.max(0,CRZ.s-Math.sign(e.deltaY)*.05));wz()};wz();
- CRS.forEach(([n],i)=>{const x=el('button','cb',n,cq('.cst.cch'));x.onclick=()=>{CRZ.st=i;crChip();if(CRZ.z)crStr()}});CRSY.forEach(k=>{const x=el('button','cb','×'+k,cq('.csy'));x.dataset.s=k;x.onclick=()=>{CRZ.sy=k;crChip();if(CRZ.z)crStr()}});crChip();crFmB();crZf();crZie();
+ CRS.forEach(([n],i)=>{const x=el('button','cb',n,cq('.cst.cch'));x.onclick=()=>{CRZ.st=i;crChip();if(CRZ.z)crStr()}});CRSY.forEach(k=>{const x=el('button','cb','×'+k,cq('.csy'));x.dataset.s=k;x.onclick=()=>{CRZ.sy=k;crChip();if(CRZ.z)crStr()}});crChip();crFmB();crZf();crWoB();crZie();
  CO.IO=new(ui.ownerDocument.defaultView.IntersectionObserver)(E=>{for(const e of E)if(e.isIntersecting&&e.target.ho){e.target.ho();e.target.ho=null}},{root:null,rootMargin:'160px'});crFil();crSe();crGe()}
 // Familien: Aus welcher Formen-Maschine kommen neue Kinder? Gemischt = aus allen
 const crFmB=()=>{const g=cq('.cfm');g.textContent='';for(const[m,n]of[[0,'Gemischt'],...crFaL().map(m=>[m,CRW.M[m].n||'Nr. '+m])]){const b=el('button','cb'+(CRZ.m==m?' v':''),esc(n),g);b.onclick=()=>{CRZ.m=m;crFmB();crFam()}}};
@@ -5644,6 +5819,11 @@ function crPic(w,c){const k=w.i+'|'+(w.k||[]).join()+(w.l?JSON.stringify(w.l):''
 // ---- Züchten ----
 function crNext(){const M=[...CRZ.M].map(i=>CRZ.K[i]).filter(Boolean),c=CRZ.K.find(q=>q&&CO.w&&q.i==CO.w.i),A=M[0]||c;if(!A&&!CRZ.A)return crFam();if(A){crTl(A,CRZ.K.filter(q=>q!=M[1]));if(M[1])crTl(M[1],CRZ.K.filter(q=>q!=A))}crHi();const a=CRZ.A;if(A){CRZ.B=M[1]||(CRZ.A&&CRZ.A.i!=A.i?CRZ.A:CRZ.B);CRZ.A=A}CRZ.ge=a||CRZ.ge?CRZ.ge+1:2;crLos(CRZ.B?['kreuz','kreuz','kreuz','kreuz','kreuz','a','a','b','neu']:['a','a','a','a','a','a','a','a','neu'])}
 function crFam(){if(CRZ.K.some(Boolean)||CRZ.A)crHi();CRZ.A=CRZ.B=null;CRZ.ge=1;crLos(Array(9).fill('neu'))}
+// Worte: Eingabe, Vorschläge zum Antippen, darunter steht, was Ripple verstanden hat
+function crWoB(){const Z=cq('.cze'),i=cq('.cwz input'),T=cqa('.cwt button'),zu=n=>{CO.wt=n;Z.classList.toggle('wo',n==1);T.forEach((b,k)=>b.classList.toggle('v',k==n));cq('.cwh').textContent=n?'beschreibe, was entstehen soll':'ein Strich wird zur Skulptur';if(n)crWoC()};T.forEach((b,k)=>b.onclick=()=>zu(k));i.value=CO.wv||'';for(const e of['keydown','keyup','keypress'])i.addEventListener(e,x=>{x.stopPropagation();if(e=='keydown'&&x.key=='Enter'){x.preventDefault();crWoGo()}if(e=='keydown'&&x.key=='Escape')i.blur()});i.oninput=()=>{CO.wv=i.value;crWoA()};cq('.cwz button').onclick=crWoGo;zu(CO.wt|0);crWoA()}
+function crWoC(){const g=cq('.cwc');g.textContent='';const o=new Set(woLies(CO.wv||'').T.map(woN));[...WOB].sort(()=>Math.random()-.5).filter(w=>!o.has(woN(w))).slice(0,9).forEach(w=>{const b=el('button','cb',esc(w),g);b.onclick=()=>{const i=cq('.cwz input');i.value=CO.wv=((CO.wv||'').trim()+' '+w).trim().slice(0,80);crWoA();crWoGo()}})}
+function crWoA(){const p=cq('.cwa'),o=woLies(CO.wv||'');p.innerHTML=o.n_?(o.T.length?'Verstanden: <b>'+o.T.map(esc).join('</b>, <b>')+'</b>':'')+(o.U.length?(o.T.length?'<br>':'')+'Nach Klang: <b>'+o.U.map(esc).join('</b>, <b>')+'</b>':''):'Form, Stoff, Farbe oder Stimmung. Auch „nicht“, „sehr“ und „etwas“ zählen. Erfundene Wörter gehen nach Klang.'}
+function crWoGo(){const o=woLies(CO.wv||'');if(!o.n_){msg('Erst ein paar Worte eintippen, zum Beispiel: zarte Wurzel aus Eis');cq('.cwz input').focus();return}crHi();CRZ.A=CRZ.B=null;CRZ.wo=o;CRZ.ge=1;crLos(Array(9).fill('wort'),1);crWoC()}
 function crStr(){crHi();CRZ.A=CRZ.B=null;CRZ.ge=1;crLos(Array(9).fill('strich'),1)}
 const crHi=()=>{CRZ.H.push({A:CRZ.A,B:CRZ.B,K:CRZ.K,ge:CRZ.ge});if(CRZ.H.length>60)CRZ.H.shift()};
 function crBack(){const h=CRZ.H.pop();if(!h)return msg('Weiter zurück geht es nicht');CRZ.J=[];CRZ.A=h.A;CRZ.B=h.B;CRZ.K=h.K;CRZ.ge=h.ge;CRZ.M.clear();crKiB()}
@@ -8581,11 +8761,12 @@ const HBT=[
 ["Fünf Rezepte","- **Ruhiger Einlass**: Schleier oder Qualle, Ausschlag 35, Nachklang 80, Kamerafahrt 20, Zeitlupe an\n- **Aufbau**: Tunnel, Farbspiel langsam aufdrehen, dann [[⏎]] halten und auf dem Drop loslassen\n- **Hart und klar**: Säule, Kristall 60, Muster Dreikant, Nachklang 15\n- **Viel an der Wand**: DNA oder Glocke mit Teilung auf „4 Körper“\n- **Finale**: Galaxie oder Schwarzes Loch, Kaputt langsam auf 100, danach [[←]] für „Ganz“\nGefällt dir etwas, sichere es sofort als Szene.","look/Klangskulptur"],
 ["Aura","Ein Zusatz, ab Werk aus: Waben wachsen im Takt über die Oberfläche, die Form atmet und strömt. Ein- und ausschalten mit [[Ä]]. Ist sie aus, ändert sich am Bild nichts.","look/Klangskulptur"]]],
 ["Creator: eigene Formen","creator",[
-["Was ist der Creator?","Im Creator baust du Formen, die es vorher nicht gab. Du öffnest ihn unten links mit **Creator**. Auf dem Beamer läuft das Bild dabei weiter: Was du ausprobierst, siehst nur du, bis du **Auf den Beamer** drückst.\nDrei Seiten, oben umschaltbar:\n- **Bauen**: züchten, zeichnen und an den Reglern drehen\n- **Formen**: alles, was du hast, dazu fertige Vorschläge\n- **Live-Set**: welche Form auf welchem der 16 Plätze liegt\nAlles läuft auf deinem Mac, ohne Internet. Im Live-Modus bleibt der Creator zu, damit nichts dazwischenkommt. [[Esc]] schließt ihn.","","creator"],
-["Deine erste eigene Form","1. **Creator** öffnen, Seite **Bauen**. Links stehen neun Entwürfe\n2. Einen antippen. Er erscheint groß in der Mitte\n3. **Nächste Generation** drücken: Acht neue entstehen daraus, alle verwandt mit deiner Wahl\n4. Das ein paarmal wiederholen, bis dir einer wirklich gefällt\n5. Rechts unter dem Bild an den acht Reglern drehen\n6. Den Namen oben links im Bild antippen und einen eigenen geben\n7. **Sichern**, dann **Ins Live-Set** und einen der 16 Plätze antippen\nAb jetzt liegt die Form auf ihrer Taste am Controller, wie jede Szene.","",""],
+["Was ist der Creator?","Im Creator baust du Formen, die es vorher nicht gab. Du öffnest ihn unten links mit **Creator**. Auf dem Beamer läuft das Bild dabei weiter: Was du ausprobierst, siehst nur du, bis du **Auf den Beamer** drückst.\nDrei Seiten, oben umschaltbar:\n- **Bauen**: züchten, zeichnen, mit Worten beschreiben und an den Reglern drehen\n- **Formen**: alles, was du hast, dazu fertige Vorschläge\n- **Live-Set**: welche Form auf welchem der 16 Plätze liegt\nAlles läuft auf deinem Mac, ohne Internet. Im Live-Modus bleibt der Creator zu, damit nichts dazwischenkommt. [[Esc]] schließt ihn.","","creator"],
+["Deine erste eigene Form","1. **Creator** öffnen, Seite **Bauen**. Links stehen neun Entwürfe\n2. Einen antippen. Er erscheint groß in der Mitte\n3. **Nächste Generation** drücken: Acht neue entstehen daraus, alle verwandt mit deiner Wahl\n4. Das ein paarmal wiederholen, bis dir einer wirklich gefällt\n5. Unter dem Bild an den acht Reglern drehen\n6. Den Namen oben links im Bild antippen und einen eigenen geben\n7. **Sichern**, dann **Ins Live-Set** und einen der 16 Plätze antippen\nAb jetzt liegt die Form auf ihrer Taste am Controller, wie jede Szene.","",""],
 ["Züchten","- **Ähnlich ↔ Wild**: wie weit die nächste Generation von deiner Wahl abweicht\n- **Zwei Eltern**: Zieh zwei Formen auf **Elter A** und **Elter B**. Die Kinder erben von beiden\n- **Neue Familie**: fängt ganz neu an\n- Der Pfeil daneben geht eine Generation zurück\n- **Herz**: macht aus einem Entwurf ein Elternteil der nächsten Generation. Mit zwei Herzen kreuzt du zwei Entwürfe\nOben wählst du die Familie: **Skulptur, Mikroben, Hyphen, Adern, Stacheln, Meer, Flügel, Samen, Linie**. **Gemischt** zeigt alle. Kreuzen lassen sich nur Formen aus derselben Familie.","",""],
 ["Zeichnen: Aus einem Strich wird eine Form","Oben rechts ist ein Feld zum Zeichnen. Ein Strich genügt: eine Welle, ein Buchstabe, ein Umriss. Ripple macht daraus sofort eine Skulptur, auf deinem Mac, ohne Internet.\nDarunter wählst du, wie der Strich zur Form wird, zum Beispiel als Röhre, und wie oft er sich wiederholt. Gefällt dir etwas, züchtest du damit weiter.","",""],
 ["Die acht Regler","Unter dem Bild stehen drei Reiter:\n- **Form**: acht Regler, die zur Familie passen. Bei Quallen heißen sie Schirm, Kräuseln und Lappen, bei Mikroben Windung, Kolonie und Kristall\n- **Licht**: Farbton, Farbkraft, Nachleuchten, Ausschlag, Spiegel, Kristall, Prisma und Teilung\n- **Kaputt**: wie genau diese Form zerfällt\n**An die Musik hängen:** Zieh **Kick**, **Hi-Hat**, **Bass** oder **8 Takte** auf einen Regler. Ab dann bewegt er sich mit. Ein Regler kann nur an einer Sache hängen, sonst wird es unruhig.\n**Probe-Beat** bewegt die Vorschau im Tempo, auch ohne Musik.\nDie acht Form-Regler gehen auch live: am APC40 [[⇧]] + [[Master]], dann liegen sie auf den Device-Reglern.","",""],
+["Worte: Beschreibe, was entstehen soll","Oben rechts von **Zeichnen** auf **Worte** umschalten, eintippen, [[Enter]]. Neun Formen entstehen, auf deinem Mac und ohne Internet.\n- **Ding und Stoff**: „Wurzel aus Eis“, „Blüte aus Glas“, „Feuerqualle“. Das Ding gibt die Form, der Stoff Farbe und Licht\n- **Stimmung**: ruhig, wild, traurig, zornig, uralt\n- **Farbe**: rot, türkis, gold, bunt\n- **nicht**, **sehr** und **etwas** wirken auf das Wort danach\nDarunter steht, was Ripple verstanden hat. Die Wörter zum Antippen hängen sich an deinen Satz.\nEin Wort, das Ripple nicht kennt, geht nach Klang: Harte Laute werden spitz, weiche rund. Probier einmal „Takete“ und dann „Maluma“.\nWas dir gefällt, züchtest du weiter: Die Kinder behalten Farbe und Charakter deiner Worte.\nRipple kennt rund 600 deutsche und englische Wortstämme. Es malt keine Gegenstände ab, es findet die Linien, die dazu passen.","","worte"],
 ["Mein Geschmack und Nachtzucht","**Mein Geschmack**: Ripple merkt sich, was du behältst und weiterzüchtest, und schlägt öfter Ähnliches vor. Zwei von neun bleiben immer eine Überraschung. Lange drücken vergisst alles.\n**Nachtzucht**: Ripple züchtet allein weiter, prüft einen Entwurf nach dem anderen und behält die besten. Schalte sie ein, wenn du den Mac stehen lässt. Später findest du die Auswahl im Creator. Im Live-Modus, bei einer Aufnahme und im Stresstest ruht sie.","",""],
 ["Formen finden und ins Live-Set legen","Seite **Formen**: Oben filterst du nach **Meine**, **Alle**, **Ruhig**, **Hart**, **Oft gespielt** und **Vorschläge**.\n- **Ins Live-Set**, dann einen Platz antippen. Oder die Form einfach auf den Platz ziehen\n- Zwei Plätze tauschst du, indem du einen auf den anderen ziehst\n- **Zurück** nimmt die letzte Änderung am Live-Set zurück\n- Was aus dem Live-Set fliegt, ist nicht weg: Es liegt weiter unter **Formen**\n- **Dieses Set sichern** merkt sich alle 16 Plätze auf einmal, zum Beispiel ein Set je Abend\nMapping und Controller-Belegung bleiben dabei immer, wie sie sind.","","creator_form"],
 ["Neue Formen ohne neue App","Neue Vorschläge und ganz neue Familien kommen als kleines **Formen-Paket**, ohne dass du die App neu installierst. Creator → **Formen** → **Nach neuen Formen suchen**.\n- Es passiert nur, wenn du drückst. Im Live-Modus und bei einer Aufnahme ist es gesperrt\n- Der erste Druck sagt nur, was es Neues gibt. Der zweite lädt\n- Ripple prüft jede neue Form, bevor sie aktiv wird. Stimmt etwas nicht, bleibt alles beim Alten\n- **Vorige Fassung** holt den Stand davor zurück. Deine eigenen Formen bleiben in jedem Fall\nÖffnest du ein Projekt auf einem anderen Mac und dort fehlt eine Familie, sagt Ripple das und zeigt so lange eine eingebaute Form.","",""],
@@ -9155,7 +9336,7 @@ const zbKv=()=>{const c=ZB.kx;return c?c.canvas.getClientRects().length:ZB.m||ZB
 // Warum ist es dunkel? Für die breite Zeile in der Live-Ansicht
 function zbWarum(){const n=zbNr();if((ZB.m||ZB.on)&&ZB.i==3)return[2,'Beamer '+n+' steht auf „Schwarz“','Eigener Look',()=>zbInh(0)];if((ZB.m||ZB.on)&&ZB.i==2&&!surf.some(s=>s.o&&s.en!==0))return[2,'Beamer '+n+': „Nur Objekte“, aber hier ist keins an','Eigener Look',()=>zbInh(0)];const G=AG.L;if(!ZB.m&&ZB.on&&G&&G.aus_wartet)return[2,'„'+G.aus_wartet+'“ (Beamer 2) ist weg: Kabel prüfen','Neu suchen',agHol];if(!ZB.m&&ZB.on&&ZB.zu)return[2,'Beamer 2 ist weg','Neu öffnen',()=>zbAuf()];return null}
 // Die Brücke: was die beiden Maschinen voneinander brauchen
-const ZBB={ZB,win:window,jetzt:()=>performance.now(),ui,lvp,pv,cv,stg,SP,MX,FV,CRW,P_,BK,CTL,AUD,AE,PJ,LV,KBD,ST,KE,GP,AG,VID,MD,PK,OB,XF,XK,MNK,FX,MO,KS,ZT,PG,PUH,PF,s,v,e,SVG,
+const ZBB={ZB,win:window,jetzt:()=>performance.now(),ui,lvp,pv,cv,stg,SP,MX,FV,CRW,VGL,P_,BK,CTL,AUD,AE,PJ,LV,KBD,ST,KE,GP,AG,VID,MD,PK,OB,XF,XK,MNK,FX,MO,KS,ZT,PG,PUH,PF,s,v,e,SVG,
  get TH(){return TH},get pmap(){return pmap},get pw(){return pw},get wahl(){return ZB.a},get mode(){return mode},get clockT(){return clockT},get bpm(){return bpm},get pgK(){return pgK},get surf(){return surf},get curP(){return curP},get RLT(){return window.RLT},get geraete(){return navigator.mediaDevices},get fp(){return fp},
  z:{fire,rkZ,wsUi:()=>wsUi(),beat:()=>beat(),bpmNow,uhrAn,abSet,bpSet,bpDreh,mtUI,shLos,pfAuf,pfZu,pfTaste,pfTasteLos,pfVorn,pfRein,pfLos,pfKn:()=>pfKn(),sag:t=>{ZB.z=1;try{msg(t)}finally{ZB.z=0}},lvLog,pkZ,safeLook:()=>safeLook(),setLive:x=>setLive(x,1),setLock,openWin:x=>window.openWin(x),toggleFS:()=>window.toggleFS(),agHol,takt:()=>{BTK.ra=performance.now();rafNeu()},agAuf,agTab,pjCmd,liveState,saveLive,modeUp,markP,moUI:()=>{if(!mOk(mode))xfMode(MA()[0],1);moUI()},moAn:x=>{MOA=x;moKl();markP()},kbNeu,ctlUI,audToggle,audWahl:async x=>{await devFill().catch(()=>{});audSel.value=x;return audPick(x)},enFrage,spAn,spEv,gpLies,
   kd:zbKd,ku:zbKu,taste:zbTaste,onMidi,wahl:zbWahl,tausch:zbTausch,geh:zbGeh,komm:zbKomm,sicht:zbSicht,los:zbLos,gast:zbGast,gr:()=>{if(ui.classList.contains('edit'))edView()},warum:()=>lvWarum(),ausAuf:zbAusAuf,ende:zbEnde,neu:zbNeu,da:zbDa,lebt:f=>{if(f===ZB.fn)ZB.lb=1},auf:zbAuf,aus:zbAus,ort:zbOrt,leiste:zbLeiste,kx:zbKx,inh:zbInh,inMerk:zbIM,strom:zbStQ,clips:zbClips,probe:zbProbe,panic:x=>{pT=x},sichern:zbSich,mdLoad,mnZu,seite:k=>showPg(k),lmz:()=>{if(LM.on)closeEd()},
