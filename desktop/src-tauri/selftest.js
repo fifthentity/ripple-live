@@ -44,6 +44,12 @@
     await inv('selftest_close_main'); for (let i = 0; i < 40 && !EN.d; i++) await wait(100); R.warnungBeimSchliessen = !!EN.d; R.sichernUndBeenden = !!(EN.d && EN.d.querySelector('.es')); await wait(1200); R.fertig = true; await flush();
     if (!EN.d) return inv('app_quit'); (EN.d.querySelector('.es') || EN.d.querySelector('.ek')).dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true }));
   };
+  // Neue Formen ohne neue App: suchen, laden, prüfen. Mit falschem Schlüssel darf nichts ankommen
+  const formenProbe = async () => {
+    const f = {}; try { setLive(1, 1); await wait(900); f.live = await inv('formen_holen', { alt: 1 }).then(() => 'erlaubt', e => String(e)); setLive(0, 1); await wait(900);
+      const a = CRP.L.length; await crPkKlick(); f.erst = [CRP.st, CRP.t, CRP.q.v]; if (CRP.neu) await crPkKlick(); f.dann = [CRP.st, CRP.t, CRP.q.v, CRP.L.length - a]; f.noch = await inv('formen_holen', { alt: 99 }); } catch (e) { f.fehler = String(e && e.message || e); }
+    f.ok = /^!/.test(f.live) && f.dann && f.dann[2] === 99 && f.dann[3] === 1 && f.noch === null; return f;
+  };
   // Eigener Durchlauf „update“: altes Programm findet eine neue Version, installiert sie, startet neu und macht genauso weiter.
   const updateProbe = async () => {
     const neu = await inv('selftest_marke'), U = window.RLT.upd, S = async () => save('update.json', new TextEncoder().encode(JSON.stringify(R, null, 1)));
@@ -52,6 +58,7 @@
         localStorage.removeItem('st-upd'); // Rest des vorigen Durchlaufs
         R.vorher = { marke: neu, version: await inv('app_version') };
         setLive(1, 1); await wait(1200); const n = await inv('update_check').then(() => 'erlaubt', e => String(e)); R.waehrendShow = n; setLive(0, 1); await wait(1200);
+        R.formen = await formenProbe(); await S();
         R.gefunden = await U.check(true); R.neueVersion = U.found && U.found.version; await S();
         const t = performance.now(); let lang = 0, l = t, on = 1; const f = x => { lang = Math.max(lang, x - l); l = x; if (on) requestAnimationFrame(f); }; requestAnimationFrame(x => { l = x; f(x); });
         R.installiert = await U.install(); on = 0; R.dauer = Math.round(performance.now() - t); R.laengstesBildDabei = Math.round(lang); R.zeile = document.querySelector('.upb').previousElementSibling.textContent;
@@ -73,7 +80,7 @@
     // Zuerst festhalten, womit wir es zu tun haben: Ohne WebGL2 (Rechner ohne Grafik) startet die App nicht, und kein weiterer Schritt käme je zu Wort.
     { const d = document.createElement('canvas').getContext('webgl2'), i = d && d.getExtension('WEBGL_debug_renderer_info');
       await save('start.json', new TextEncoder().encode(JSON.stringify({ webgl2: !!d, fliess: !!(d && d.getExtension('EXT_color_buffer_float')), gpu: i ? d.getParameter(i.UNMASKED_RENDERER_WEBGL) : '', text: (document.body.innerText || '').slice(0, 200), fehler: R.errors, ua: navigator.userAgent }))).catch(() => {}); }
-    const modus = await inv('selftest_mode').catch(() => ''); if (modus === 'update') return updateProbe(); if (modus.startsWith('nur=')) NUR = modus.slice(4).split(',');
+    const modus = await inv('selftest_mode').catch(() => ''); if (modus === 'update') return updateProbe(); if (modus === 'formen') { R.formen = await formenProbe(); R.fertig = true; await save('update.json', new TextEncoder().encode(JSON.stringify(R, null, 1))); return inv('app_quit'); } if (modus.startsWith('nur=')) NUR = modus.slice(4).split(',');
     // „helfer“: Es läuft eine Show, dann schießt der Test die App ab. „helfer-ende“: Sie wird ordentlich beendet und muss zubleiben
     if (modus.startsWith('helfer')) { setLive(1, 1); await wait(3000); await save(modus + '.json', new TextEncoder().encode(JSON.stringify({ bereit: true, live: LV.live }))); return modus === 'helfer-ende' && inv('app_quit'); }
     if (localStorage['st-alt']) return nachAbsturz();

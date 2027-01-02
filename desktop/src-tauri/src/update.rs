@@ -29,7 +29,7 @@ static BUSY: AtomicBool = AtomicBool::new(false);
 pub static RESTARTING: AtomicBool = AtomicBool::new(false);
 
 // Meldungen mit „!“ am Anfang zeigt die Oberfläche wörtlich an.
-fn show_running() -> Result<(), String> {
+pub fn show_running() -> Result<(), String> {
     if super::LIVE.load(Ordering::SeqCst) || super::RECORDING.load(Ordering::SeqCst) {
         return Err("!Im Live-Modus und bei laufender Aufnahme gibt es keine Updates.".into());
     }

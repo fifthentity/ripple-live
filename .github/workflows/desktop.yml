@@ -3,6 +3,8 @@ on:
   push:
     # „tauri“ veröffentlicht neue Versionen; auf dem Entwicklungszweig wird nur gebaut und geprüft.
     branches: [tauri, 'claude/dazzling-clarke-0asp97']
+    # Nur neue Formen: Dafür braucht es keinen App-Bau (siehe formen.yml)
+    paths-ignore: [formen.json]
   workflow_dispatch:
 permissions:
   contents: read
@@ -101,9 +103,16 @@ jobs:
             const fs=require("fs"),d=process.argv[1]+"/",u={signature:fs.readFileSync(d+"app.tar.gz.sig","utf8"),url:"http://127.0.0.1:8787/app.tar.gz"};
             const j=(n,x)=>fs.writeFileSync(d+n,JSON.stringify({version:"99.0.0",notes:"Probe",pub_date:new Date().toISOString(),platforms:{"darwin-aarch64":x,"darwin-x86_64":x}}));
             j("latest.json",u);' "$RUNNER_TEMP/server"
+          # Formen-Paket: Fassung 99 mit einem Vorschlag mehr
+          node -e '
+            const fs=require("fs"),o=JSON.parse(fs.readFileSync("formen.json","utf8"));o.v=99;o.neu="Probe";o.p.push({...o.p[0],i:"probe-1",n:"Probe"});fs.writeFileSync(process.argv[1]+"/formen.json",JSON.stringify(o))' "$RUNNER_TEMP/server"
+          npx --prefix desktop tauri signer sign -f "$RUNNER_TEMP/probe.key" -p "" --app-version 99.0.0 "$RUNNER_TEMP/server/formen.json" > /dev/null
+          node -e '
+            const fs=require("fs"),d=process.argv[1]+"/",e={signature:fs.readFileSync(d+"formen.json.sig","utf8"),url:"http://127.0.0.1:8787/formen.json"};
+            fs.writeFileSync(d+"formen-latest.json",JSON.stringify({version:"99.0.0",notes:"Probe",platforms:{"darwin-aarch64":e,"darwin-x86_64":e}}));' "$RUNNER_TEMP/server"
           (cd "$RUNNER_TEMP/server" && exec python3 -m http.server 8787 --bind 127.0.0.1) > "$RIPPLE_SELFTEST_DIR/server.log" 2>&1 &
           W=$!
-          export RIPPLE_SELFTEST_MODE=update RIPPLE_UPDATE_URL=http://127.0.0.1:8787/latest.json
+          export RIPPLE_SELFTEST_MODE=update RIPPLE_UPDATE_URL=http://127.0.0.1:8787/latest.json RIPPLE_FORMEN_URL=http://127.0.0.1:8787/formen-latest.json
           lauf() { "$Z/Contents/MacOS/ripple-live" > "$RIPPLE_SELFTEST_DIR/$1.log" 2>&1 & for i in $(seq 1 90); do sleep 1; grep -q '"fertig": true' "$RIPPLE_SELFTEST_DIR/update.json" 2>/dev/null && break; done; sleep 2; pkill -f "$Z/Contents/MacOS/ripple-live" || true; cat "$RIPPLE_SELFTEST_DIR/update.json" || true; }
           echo "== Fälschung: falscher Schlüssel darf nichts austauschen"
           npx --prefix desktop tauri signer generate --ci -p "" -w "$RUNNER_TEMP/fremd.key" > /dev/null
@@ -111,10 +120,12 @@ jobs:
           cp "$RIPPLE_SELFTEST_DIR/update.json" "$RIPPLE_SELFTEST_DIR/update-fremd.json"
           [ ! -f "$Z/Contents/Resources/neu.txt" ] || { echo "::error::Falsch signiertes Update wurde installiert"; exit 1; }
           grep -q 'nicht richtig unterschrieben' "$RIPPLE_SELFTEST_DIR/update-fremd.json" || { echo "::error::Falscher Schlüssel nicht erkannt"; exit 1; }
+          node -e 'const f=require(process.argv[1]).formen;if(!f||f.ok||!f.dann||f.dann[2]!==1){console.log("::error::Falsch unterschriebene Formen angenommen: "+JSON.stringify(f));process.exit(1)}' "$RIPPLE_SELFTEST_DIR/update-fremd.json"
           rm "$RIPPLE_SELFTEST_DIR/update.json"
           echo "== Echtes Update"
           export RIPPLE_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/probe.key.pub")"; lauf update
           kill $W || true; codesign --verify --deep "$Z" && echo "Signatur der App in Ordnung"
+          node -e 'const f=require(process.argv[1]).formen;if(!f||!f.ok){console.log("::error::Neue Formen kamen nicht an: "+JSON.stringify(f));process.exit(1)}' "$RIPPLE_SELFTEST_DIR/update.json"
           grep -q '"updateOk": true' "$RIPPLE_SELFTEST_DIR/update.json" || { echo "::error::Update-Probe fehlgeschlagen"; exit 1; }
       # Stürzt während einer Show die ganze App ab, öffnet ein kleiner Helfer sie wieder. Wird sie ordentlich beendet, bleibt sie zu.
       - name: Wiederstart-Probe

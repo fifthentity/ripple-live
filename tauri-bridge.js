@@ -190,6 +190,9 @@
     });
   } catch (x) {}
 
+  // Neue Formen und Vorschläge für den Creator: geladen und geprüft wird im nativen Teil
+  RLT.formen = alt => inv('formen_holen', { alt });
+
   // ---------- 4) Updates: selbst finden, auf Klick installieren, nie während einer Show ----------
   function updates(say) {
     const U = RLT.upd = { state: 'idle', found: null, version: '' };

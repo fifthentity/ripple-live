@@ -417,6 +417,7 @@ mod schirm;
 mod staende;
 #[cfg(feature = "selftest")]
 mod selftest;
+mod formen;
 mod update;
 
 // ---------- Interface-Fenster ----------
@@ -683,6 +684,7 @@ pub fn run() {
             lock::bio_ask,
             lock::bio_cancel,
             lock::battery,
+            formen::formen_holen,
             update::app_version,
             update::update_check,
             update::update_install,
