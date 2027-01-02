@@ -65,8 +65,9 @@ opt-level = 3
 [profile.dev.package.sha2]
 opt-level = 3
 
+# „thin“ und mehrere Teile je Paket: Mit dem großen Rechenkern dauerte der volle Abgleich auf GitHub über 40 Minuten
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 16
+lto = "thin"
 opt-level = 3
 strip = true
