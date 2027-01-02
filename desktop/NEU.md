@@ -1,13 +1,18 @@
-Welle und Spannung: deine zwei wichtigsten Griffe können jetzt deutlich mehr
+Dein eigener Creator: Formen, die es vorher nicht gab
 
-- Neu: sechs Arten der Welle. Einzeln wie bisher, Doppelt, Echo, Kollision, Wirbel, Hin & zurück
-- Neu: Welle halten schickt Front auf Front im Takt. Am Rad ziehst du dabei die Richtung mit
-- Neu: Die Richtung kann mit jeder Welle weiterdrehen oder pendeln, die Kraft ist einstellbar
-- Neu: Spannung lädt Takt für Takt weiter auf, bis Stufe 4. Je höher die Stufe, desto mehr schlägt der Drop nach
-- Neu: Drop genau auf die Eins. Einmal tippen, und nach 1, 2, 4 oder 8 Takten kommt er von selbst. Nochmal tippen löst sofort aus
-- Neu: Beim Drop kann die Form zerspringen und wieder heilen, die nächste Form erscheinen oder dein Cue auf den Beamer kommen
-- Neu: Spannung mit Shift loslassen löst sie ohne Drop
-- Neu: Strobe hart, weich oder als Farbwechsel. Blitz auch nur auf der Form, Schwarz bleibt dabei schwarz
-- Alles in einem großen Feld im Live-Modus: Kachel „Welle & Spannung“ neben dem Rad
-- Neu: automatisches Ranking. Der Reiter „Top“ zeigt deine zwölf meistgespielten Formen, die ganze Liste steht unter Look. In der Mac-App zählt dein vorhandenes Protokoll schon mit
-- Sieben neue Tasten und ein Regler sind frei belegbar. Deine Belegungen, Flächen und Objekte bleiben genau so, wie sie sind
+- Neu: Creator. Züchte eigene Formen aus neun Familien, zeichne einen Strich, aus dem eine Skulptur wird, oder beschreibe sie mit Worten, zum Beispiel „Wurzel aus Eis“. Alles auf deinem Mac, ohne Internet
+- Neu: Der Creator lernt deinen Geschmack und züchtet auf Wunsch allein weiter, während du schläfst
+- Neu: Live-Set. Du wählst frei, welche Formen auf deinen 16 Plätzen liegen, und kannst mehrere Sets sichern
+- Neu: 26 Formen, darunter Slime-Mold, Hyphen, Stachelfeld, Bakterien, Viren, Medusa, Falter, Magnetkugel, Eine Linie und Handschrift
+- Neu: Verwandlung. Jede Linienform wird Linie für Linie zur nächsten, sanft oder lebendig, in der Länge einstellbar
+- Neu: acht Griffe für alle Formen: Umstülpen, Scheiben, Auswringen, Sog, Plätten, Raster, Strudel, Aufspannen. Am APC40 auf Track Select 1 bis 8
+- Neu: Kaputt ist je Form einstellbar: acht Arten, wo es beginnt, wie groß die Stücke sind und wie weit sie fliegen
+- Neu: „Als Nächstes“ schlägt im Live-Modus drei Formen vor, die zur jetzigen und zu dir passen
+- Neu: Zoom ↔ und Zoom ↕ fahren frei durch die vergrößerte Form, am Controller feiner als bisher
+- Neu: Object Based Mapping. Pult, Box, Säule oder eine freie Form einmessen, dann umfließen die Linien das echte Ding. Die Anleitung für Einsteiger steht im Handbuch
+- Neu: Clips spiegeln, oben und unten, seitlich oder vierfach
+- Neu: Regler „Leere“ und Look „Ein Farbton“
+- Neu: Neue Formen kommen künftig ohne neue App-Version, nur wenn du danach suchst
+- Behoben: Das Bild blieb etwa einmal pro Stunde kurz stehen und blendete dann zurück
+- Die Live-Ansicht ist aufgeräumt: Selten benutzte Knöpfe liegen unter „Mehr“
+- Deine Belegungen, Flächen, Objekte und Szenen bleiben genau so, wie sie sind
