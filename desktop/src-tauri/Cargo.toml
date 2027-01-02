@@ -1,0 +1,73 @@
+[package]
+name = "ripple-live"
+version = "0.89.0"
+description = "Ripple Live – Live-Visuals (Desktop)"
+authors = ["fifthentity"]
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "ripple_live_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+midir = "0.10"
+# „Mit Worten“: Bilder aus Text, ganz auf diesem Rechner (Rechenkern candle, reines Rust)
+candle-core = "0.11"
+candle-nn = "0.11"
+candle-transformers = "0.11"
+sha2 = "0.11"
+futures-util = { version = "0.3", default-features = false }
+# dieselben Fassungen, die der Updater schon mitbringt
+reqwest = { version = "0.13", default-features = false, features = ["stream", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", features = ["exception"] }
+block2 = "0.6"
+candle-core = { version = "0.11", features = ["metal"] }
+candle-nn = { version = "0.11", features = ["metal"] }
+candle-transformers = { version = "0.11", features = ["metal"] }
+
+[features]
+# Nur für die CI: startet die App mit einem automatischen Selbsttest (nie in der ausgelieferten .dmg).
+selftest = []
+
+# Der Rechenkern von „Mit Worten“ wäre ohne Optimierung auch im Selbsttest unbrauchbar langsam
+[profile.dev.package.candle-core]
+opt-level = 3
+[profile.dev.package.candle-nn]
+opt-level = 3
+[profile.dev.package.candle-transformers]
+opt-level = 3
+[profile.dev.package.gemm]
+opt-level = 3
+[profile.dev.package.gemm-common]
+opt-level = 3
+[profile.dev.package.gemm-f32]
+opt-level = 3
+[profile.dev.package.half]
+opt-level = 3
+[profile.dev.package.rayon]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+
+# „thin“ und mehrere Teile je Paket: Mit dem großen Rechenkern dauerte der volle Abgleich auf GitHub über 40 Minuten
+[profile.release]
+codegen-units = 16
+lto = "thin"
+opt-level = 3
+strip = true

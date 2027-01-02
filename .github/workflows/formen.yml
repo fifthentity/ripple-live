@@ -1,0 +1,57 @@
+# Neue Formen und Vorschläge für den Creator, ohne neuen App-Bau.
+# Auf „tauri“ geschoben, wird formen.json unterschrieben und unter dem festen Eintrag „formen“ abgelegt. Die Apps holen es sich nur auf Klick.
+name: Formen-Paket
+on:
+  push:
+    branches: [tauri]
+    paths: [formen.json]
+permissions:
+  contents: read
+concurrency:
+  group: formen
+  cancel-in-progress: false
+jobs:
+  formen:
+    if: github.ref == 'refs/heads/tauri'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Prüfen
+        id: pruef
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p alt paket; gh release download formen -p formen-latest.json -D alt > /dev/null 2>&1 || true
+          A=$([ -f alt/formen-latest.json ] && node -p "require('./alt/formen-latest.json').version.split('.')[0]" || echo 0)
+          node desktop/scripts/formen.mjs pruefen formen.json "$A"
+          echo "v=$(node -p "require('./formen.json').v")" >> "$GITHUB_OUTPUT"
+      - name: Unterschreiben
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] || { echo "::error::Der Schlüssel zum Unterschreiben fehlt"; exit 1; }
+          npm ci > /dev/null
+          cp ../formen.json ../paket/formen.json
+          npx tauri signer sign -p "" --app-version "${{ steps.pruef.outputs.v }}.0.0" ../paket/formen.json > /dev/null
+      - name: Ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.pruef.outputs.v }}
+          node desktop/scripts/formen.mjs schreiben formen.json "$GITHUB_REPOSITORY" paket
+          mv paket/formen.json "paket/formen-$V.json"
+          # Nie als neueste Version markieren: Daran erkennen die Apps ihre eigenen Updates
+          gh release view formen > /dev/null 2>&1 || gh release create formen --target "$GITHUB_SHA" --prerelease --latest=false --title "Formen für den Creator" --notes "Vorschläge und Formen-Maschinen. Die App lädt sie auf Klick: Creator → Formen → Nach neuen Formen suchen."
+          gh release upload formen "paket/formen-$V.json" --clobber
+          # Zuletzt der Wegweiser: Erst wenn alles andere da ist, sehen die Apps die neue Fassung
+          gh release upload formen paket/formen-latest.json --clobber
