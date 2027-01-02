@@ -2979,16 +2979,19 @@ function fxPre(){if(!FX.p){const mk=(t,s)=>{const x=gl.createShader(t);gl.shader
  if(FX.ok)return 1;if(PSC&&!gl.getProgramParameter(FX.p,PSC.COMPLETION_STATUS_KHR))return 0;fxFin();if(!FX.p.ok){FX.ok=1;FX.bad=99;lvLog('Master-Effekte laufen auf dieser Grafikkarte nicht');return 1}
  FX.ok=1;const T=(u,x,y=gl.TEXTURE_2D)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(y,x)};T(5,mdNo.t);T(12,mdNo.t);T(10,tex[cur]);T(11,FX.zA,gl.TEXTURE_2D_ARRAY);T(0,mdNo.t);wmTri(FX.p,null);return 1}
 // Reihenfolge: benutzte Objekte → Objekte aus Szenen → Modi und Master-Effekte → alles Übrige (nie im Live-Modus oder bei Aufnahme)
-function obQueue(t){if(t<obQT)return;obQT=t+(PSC?90:700);const use=new Map(),add=s=>{if(s.o&&OT[s.o.k])use.set(s.o.k,(use.get(s.o.k)||0)|1<<(s.o.bl|0))},idle=!LV.live&&!REC.on&&t>2500;surf.forEach(s=>{add(s);if(s.o&&s.o.kl>.01)use.set(32,(use.get(32)||0)|2)});if(t>4000)for(const o of Object.values(P_))if(o&&o.su)o.su.forEach(add);
+// Jede Vorbereitung wird gemessen: Stockt das Bild dabei, folgt eine Pause vom Achtfachen der Stockung, live vom Dreißigfachen. r = üblicher Abstand zweier Bilder, g = größter seit der letzten Vorbereitung
+const WT={l:0,r:20,a:0,g:0,p:0,n:0,s:0,m:0,z:0};function wqMiss(t){WT.a=0;const c=WT.g-1.5*WT.r;if(c>40){WT.n++;WT.s+=Math.round(c);WT.m=Math.max(WT.m,Math.round(c));WT.p=t+Math.min(LV.live?2e4:6e3,c*(LV.live?30:8))}}
+function obQueue(t){const WTd=t-WT.l;WT.l=t;WT.r+=(Math.min(WTd,2*WT.r+20)-WT.r)*.05;if(WT.a)WT.g=Math.max(WT.g,WTd);if(t<obQT)return;obQT=t+(PSC?90:700);if(!WT.z){WT.z=t;LV.wt=WT}const use=new Map(),add=s=>{if(s.o&&OT[s.o.k])use.set(s.o.k,(use.get(s.o.k)||0)|1<<(s.o.bl|0))},idle=!LV.live&&!REC.on&&t>2500;surf.forEach(s=>{add(s);if(s.o&&s.o.kl>.01)use.set(32,(use.get(32)||0)|2)});if(t>4000)for(const o of Object.values(P_))if(o&&o.su)o.su.forEach(add);
  const wm=L=>{for(const i of L){const q=OP[i];if(!q){obComp(i);return 1}}let w=0;for(const i of L){const q=OP[i];if(q.st==1&&!obProg(i)){w|=q.st==1;continue}if(q.st!=2)continue;const b=use.get(i)||1;for(const fx of[0,1])for(let l=0;l<3;l++)if(b>>l&1&&!(q.w&obBit(fx,l))){obPre(i,fx,l);return 1}}return w?2:0};
- if(wm([...use.keys()])==1)return;if(XF.r||xf<1||VW.p){if(!WQ.z)WQ.z=t;if(t-WQ.z<2e4){obQT=t+250;return}}else WQ.z=0;if(!idle){if(PSC&&LV.live&&!REC.on&&!STR.on&&t>8000){if(!WQ.f)WQ.f=fxPre();else if(!WQ.k)WQ.k=ksPre();else if(!WQ.g)WQ.g=fgPre();else if(!WQ.c)WQ.c=crPre();else if(!WQ.h&&AU.on)WQ.h=htPre()}return}
- if(WQ.m<MODES.length){const m=MODES[WQ.m++],f=aaM==1||aaM==2?wmPx().f:null;if(m!=mode&&mOk(m)){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);wmTri([pd,pd,pd,pdT,pdC,pdR,pdS,pdP,pdE,pdK,pdK][m],f)}return}
+ if(wm([...use.keys()])==1)return;if(XF.r||xf<1||VW.p){if(!WQ.z)WQ.z=t;if(t-WQ.z<2e4){obQT=t+250;return}}else WQ.z=0;if(WT.a)wqMiss(t);if(t<WT.p)return;WT.a=1;WT.g=0;if(!idle){if(PSC&&LV.live&&!REC.on&&!STR.on&&t>8000){if(!WQ.f)WQ.f=fxPre();else if(!WQ.k)WQ.k=ksPre();else if(!WQ.g)WQ.g=fgPre();else if(!WQ.c&&crMuss())WQ.c=crPre();else if(!WQ.h&&AU.on)WQ.h=htPre()}return}
  if(!WQ.f){WQ.f=fxPre();return}
  if(!WQ.k){WQ.k=ksPre();return}
  if(!WQ.g){WQ.g=fgPre();return}
- if(!WQ.c){WQ.c=crPre();return}
+ if(!WQ.c&&crMuss()){WQ.c=crPre();return}
  if(!WQ.h){WQ.h=htPre();return}
- if(t>4000&&!wm(OT.map((_,i)=>i))){obQT=t+1500;WQ.ok=1}}
+ if(WQ.m<MODES.length){const m=MODES[WQ.m++],f=aaM==1||aaM==2?wmPx().f:null;if(m!=mode&&mOk(m)){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);wmTri([pd,pd,pd,pdT,pdC,pdR,pdS,pdP,pdE,pdK,pdK][m],f)}return}
+ if(!WQ.c){WQ.c=crPre();return}
+ if(t>4000&&!wm(OT.map((_,i)=>i))){obQT=t+1500;if(!WQ.ok)lvLog('Grafik vorbereitet in '+Math.round((t-WT.z)/1e3)+' s, '+WT.n+' kleine Stockungen, längste '+WT.m+' ms');WQ.ok=1}}
 // Noch nie gezeichnete Objektarten kommen einzeln nacheinander ins Bild statt alle im selben (sonst stünde es kurz still)
 let obCT=-1e9;function obCold(o){const q=OP[o.k];if(!q||q.st!=2)return 1;const b=obBit(FX.act,o.bl);if(!(q.w&b)){const n=performance.now();if(!q.w&&n-obCT<60)return 0;obCT=n;q.w|=b}return 1}
 // „Nur Objekte“: Der Hintergrund ist ganz schwarz und kein sichtbares Objekt schaut hindurch → gar nicht erst rechnen
@@ -4181,11 +4184,16 @@ const CRWF=[["Bakterien",2,0.453,[0.2,0.6,0.023,0.2,0.274,0.228,0.186,0.295,0.5,
 CRWF.forEach(([n,m,li,g],k)=>{const w={i:'werk'+k,m,g,n,nr:0,t:0,c:0,li},o=crO(w),K={};if(!o)return;crK0().forEach((x,i)=>K[90+i]=x);FGD[62+k]={n,f:26,W:w,M:o.M,N:o.N,q:[0,0,0,0],h:6,s:1.35,a:o.A,b:o.B,l:1};FML[9][44+k]=[n,{81:k>20?(k-20.73)/31:(k+10.37)/31,40:.5,45:.25,...K}]});
 // Welche Form aus einer Maschine zeigt der Regler „Figur“ gerade?
 function crFa(){if(mode!=9)return null;const F=FGD[fgI(9,v[81])];return F&&F.f==26?F.W:null}
-// Alle Maschinen im Leerlauf bereitstellen, eine nach der anderen: zuerst die, die in Szenen und in der Bibliothek vorkommen. Danach stockt kein Wechsel
-function crPre(){if(FG.st==3)return 1;if(FG.st!=2||!FG.t)return 0;if(!CR.vl){const S=new Set(),z=q=>{if(q&&q.v&&q.m==9){const F=FGD[fgI(9,q.v[81])];if(F&&F.f==26)S.add(F.W.m)}};z({m:mode,v});for(const n in P_){z(P_[n]);if(P_[n])z(P_[n].b)}CRW.W.forEach(w=>w&&!w.x&&S.add(w.m));Object.keys(CRW.M).forEach(m=>S.add(+m));CR.vl=[...S].filter(m=>CRW.M[m]);CR.vz={}}
- const L=CR.vl;while(L.length){const m=L[0],s=CR.st[m];if(s==3){L.shift();continue}if(s!=2){crPrg(m);return 0}const o={am:1,lw:1,zo:2,A:.4,B:.2,k8:crK0()},T=ksTg('pre',64,64);
+// Alle Maschinen im Leerlauf bereitstellen, eine nach der anderen: zuerst die aus Szenen, Favoriten und Bibliothek, samt ihrer Verwandlung, dann der Rest. Live kommen nur die gebrauchten dran
+// Liste CR.vl: m = Maschine, −m = ihre Verwandlung. CR.vn = gebrauchte Maschinen
+const crMuss=()=>{if(FG.st!=2||!FG.t)return 0;crVl();return CR.vl.length&&CR.vn.has(Math.abs(CR.vl[0]))};
+function crVl(){if(!CR.vl){const S=new Set(),z=q=>{if(q&&q.v&&q.m==9){const F=FGD[fgI(9,q.v[81])];if(F&&F.f==26)S.add(F.W.m)}};z({m:mode,v});for(const n in P_){z(P_[n]);if(P_[n])z(P_[n].b)}CRW.W.forEach(w=>w&&!w.x&&S.add(w.m));for(const k of FV)if(/^9\.\d+$/.test(k)){const q=FML[9][+k.slice(2)];if(q&&q[1])z({m:9,v:q[1]})}
+ const N=[...S].filter(m=>CRW.M[m]),R=Object.keys(CRW.M).map(Number).filter(m=>!S.has(m));CR.vn=S;CR.vl=[N,N.map(m=>-m),R,R.map(m=>-m)].flat();CR.vz=CR.vz||{}}}
+function crPre(){if(FG.st==3)return 1;if(FG.st!=2||!FG.t)return 0;crVl();
+ const L=CR.vl;while(L.length){const k=L[0],m=Math.abs(k),s=CR.st[m];if(s==3){L.shift();continue}if(s!=2){crPrg(m);return 0}const o={am:1,lw:1,zo:2,A:.4,B:.2,k8:crK0()},T=ksTg('pre',64,64);
   // Einmal winzig zeichnen: Erst dann hat die Grafikkarte wirklich alles beisammen
   if(!CR.vz[m]){CR.vz[m]={f:26,W:{m,g:Array(crMa(m).GN).fill(.5),n:''}};crOne(T,CR.vz[m],o);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return 0}
+  if(k>0){L.shift();continue}
   if(VW.an&&VW.wm>4){const k='m'+m,q=vwPrg(k);if(!q||VW.p)return 0;if(q>0){T.a=1;try{vwFang(VW.S.A,k,T,t=>crOne(t,CR.vz[m],o))}catch(x){lvLog('Verwandlung vorbereiten: '+x.message)}VW.S.A.sg='';gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
   L.shift();return 0}
  return 1}
@@ -7827,6 +7835,9 @@ function mwWort(w){const t=w.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe
 function mwSatz(s){const J=[],N=[],O=[];let ne=0;for(const r of String(s).slice(0,300).split(/([\s,.;:!?()/]+)/)){if(!r)continue;if(/^[\s,.;:!?()/]+$/.test(r)){if(/[,.;:!?()/]/.test(r)){if(!ne&&J.length)J.push(',');ne=0}continue}
   const q=mwWort(r);if(q=='-'){ne=1;continue}if(q==='')continue;if(q==null)O.push(r);const x=q==null?r.toLowerCase():q;(ne?N:J).push(x);if(ne&&q!=null)ne=/^(and|or)$/.test(q)?1:2}
  const z=L=>L.join(' ').replace(/ ,/g,',').replace(/(,\s*)+/g,', ').replace(/[, ]+$/,'').trim();return{ja:z(J),nein:z(N).replace(/ (and|or) /g,', '),offen:O}}
+// Fachwörter, bei denen das Modell sonst danebengreift (Facettenauge → Menschenauge): genauer beschrieben, mit Verbot. „Verstanden“ zeigt weiter nur das kurze Wort
+const MWF=[[/\bcompound eyes?\b/,'insect compound eye with thousands of hexagonal facets','human eye, iris, pupil, eyelashes, skin'],[/\bdiatoms?\b/,'diatom, oval glass shell with rows of tiny pores','hair, fur'],[/\bradiolarians?\b/,'radiolarian, spherical glass lattice skeleton with long thin spines','hair, fur'],[/\bneurons?\b|\bnerves\b/,'neurons, star shaped cell bodies with branching dendrites',''],[/\bmycelium network\b|\bfungal hyphae\b/,'mycelium network, branching white threads','mushroom caps'],[/\bslime mold\b/,'slime mold, yellow branching vein network spreading','']];
+function mwFach(ja){let n=[];for(const[r,t,v]of MWF)if(r.test(ja)){ja=ja.replace(r,()=>t);if(v)n.push(v)}return{ja,n:n.join(', ')}}
 // ---- MIT WORTEN ---- Ein Satz wird zu vier Bildern, gemalt auf diesem Mac. Antippen legt das Bild zu den Clips. Nie während der Show
 const MWS={st:null,B:[],an:0,k:0,uhr:0,frei:0,er:'',t:'',s:'makro',d:1,ui:0,zz:0};
 // Blickweise: [Name, Zusatz, Zusatz bei schwarzem Grund]
@@ -7835,7 +7846,7 @@ try{const o=JSON.parse(localStorage.rl86w||'null');if(o){if(typeof o.t=='string'
 const mwMerk=()=>{try{localStorage.rl86w=JSON.stringify({t:MWS.t,s:MWS.s,d:MWS.d})}catch(x){}},mwRuh=()=>LV.live||REC.on,mwGB=x=>(x/1e9).toFixed(1).replace('.',',')+' GB';
 const MWE=new Set(('the a an with and of on at from by through background glowing '+[...MWL.values()].join(' ')).split(/[\s,]+/));
 // Der ganze Auftrag in der Sprache des Modells
-function mwAuf(t,s,d){const q=mwSatz(t),A=MWA[s]||MWA.frei,en=/\b(the|with|of|made|and)\b/i.test(t);return{ja:[q.ja,A[1],d?(s=='frei'?'dark background':A[2]):'','highly detailed'].filter(x=>x).join(', '),nein:q.nein,kurz:q.ja,offen:en?[]:[...new Set(q.offen)].filter(w=>w.length>2&&!MWE.has(w.toLowerCase())&&!/^\d+$/.test(w))}}
+function mwAuf(t,s,d){const q=mwSatz(t),F=mwFach(q.ja),A=MWA[s]||MWA.frei,en=/\b(the|with|of|made|and)\b/i.test(t);return{ja:[F.ja,A[1],d?(s=='frei'?'dark background':A[2]):'','highly detailed'].filter(x=>x).join(', '),nein:[q.nein,F.n].filter(x=>x).join(', '),ohne:q.nein,kurz:q.ja,offen:en?[]:[...new Set(q.offen)].filter(w=>w.length>2&&!MWE.has(w.toLowerCase())&&!/^\d+$/.test(w))}}
 function mwFe(x){const t=String(x&&x.message||x);return t[0]=='!'?t.slice(1):'Das hat nicht geklappt: '+t.slice(0,160)}
 async function mwSt(){try{MWS.st=await RLT.worte.stand()}catch(x){MWS.st=null}mwUI()}
 function mwTakt(an){clearInterval(MWS.uhr);MWS.uhr=an?setInterval(mwSt,500):0}
@@ -7864,7 +7875,7 @@ function mwUI(){if(!mwL)return;const s=MWS.st,da=!!(s&&s.da),ld=MWS.an==1||s&&s.
  const w=ml?(MWS.k+Math.min(1,(s?s.schritt:0)/5))/4:ld&&s&&s.gesamt?s.geladen/s.gesamt:0;mwL.style.setProperty('--w',(w*100).toFixed(1)+'%');mwL.classList.toggle('lf',!!(ml||ld));
  let t='';if(MWS.er)t='⚠ '+MWS.er;else if(!s)t='Das Bildmodell antwortet nicht.';else if(ld)t='Lädt '+mwGB(s.geladen)+' von '+mwGB(s.gesamt)+'. Du kannst währenddessen weiterarbeiten.';else if(!da)t='Beschreibe ein Bild, und Ripple malt es auf diesem Mac. Dafür kommt einmal ein Bildmodell dazu ('+mwGB(s.gesamt-s.geladen)+'), danach geht alles ohne Internet.';
  else if(ml)t='Malt Bild '+(MWS.k+1)+' von 4'+(s.schritt?'':MWS.k?'':' · Modell wacht auf')+'. Die Vorschau kann dabei kurz ruckeln.';
- else{const a=MWS.t.trim()?mwAuf(MWS.t,'frei',0):0;t=!a?'Zum Beispiel: Qualle aus Glas in tiefschwarzem Wasser':a.offen.length?'Kenne ich nicht: '+a.offen.slice(0,4).join(', ')+'. Auf Englisch versteht das Modell fast alles.':'Verstanden: '+a.kurz+(a.nein?' · ohne '+a.nein:'')}
+ else{const a=MWS.t.trim()?mwAuf(MWS.t,'frei',0):0;t=!a?'Zum Beispiel: Qualle aus Glas in tiefschwarzem Wasser':a.offen.length?'Kenne ich nicht: '+a.offen.slice(0,4).join(', ')+'. Auf Englisch versteht das Modell fast alles.':'Verstanden: '+a.kurz+(a.ohne?' · ohne '+a.ohne:'')}
  mwL.textContent=t;mwL.classList.toggle('w',!!MWS.er);mwK.querySelector('span').textContent=ml?'Anhalten':'Vier Bilder malen';mwR.querySelector('span').textContent=ld?'Anhalten':s&&s.geladen>1e6?'Weiter laden ('+mwGB(s.gesamt-s.geladen)+')':'Bildmodell laden'+(s?' ('+mwGB(s.gesamt)+')':'');
  mwX.querySelector('span').textContent=Date.now()-MWS.zz<4000?'Wirklich löschen?':'Bildmodell löschen';
  while(mwG.children.length>MWS.B.length)mwG.lastChild.remove();MWS.B.forEach((q,i)=>{let b=mwG.children[i];if(!b)b=el('button','','',mwG);if(b.mw!=q){b.mw=q;b.style.backgroundImage=`url(${q.u})`;b.onclick=()=>mwNimm(b.mw)}b.classList.toggle('on',!!q.an);b.title=q.an?q.n+': liegt bei den Clips':q.n+': antippen legt es zu den Clips'})}
