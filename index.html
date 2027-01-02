@@ -2519,11 +2519,11 @@ function dgTast(i,an){const s=dgNr(i);if(!s)return an&&msg('Ding '+(i+1)+' gibt 
 const dgAn=x=>{DG.an=x?1:0;dgSich();insK='';msg(DG.an?'Dinge an':'Dinge aus: Die Linien fließen wieder frei')};
 // ---- HAUPTFIGUR NUR AUF DEN DINGEN ---- Ein Ding bleibt dunkel wie bisher oder zeigt das Bild. Zeigt eines das Bild, ist es außerhalb der Dinge schwarz
 // s.dg.bi: fehlt = Dunkel · 1 = Verteilt (ein Bild über alle Dinge) · 2 = Am Platz (wie ein Fenster) · 3 = Einzeln (jedes Ding zeigt das ganze Bild)
-// DG.f = wie dunkel es außerhalb schon ist · q.f = wie weit ein Ding schon Bild statt Dunkel zeigt · q.w = wie weit Umfließen und Abprallen ruhen · q.bm = seine Aufteilung · DG.V = gemeinsamer Rahmen · DG.rz = alles steht (für die Pause)
+// DG.f = wie dunkel es außerhalb schon ist · q.f = wie weit ein Ding schon Bild statt Dunkel zeigt · q.w = wie weit Umfließen und Abprallen ruhen (die Lücke schließt sich genau in diesem Maß) · q.bm = seine Aufteilung · DG.V = gemeinsamer Rahmen · DG.rz = alles steht (für die Pause)
 const DGI=[['Dunkel','Das Ding verdeckt die Hauptfigur, die Linien fließen darum herum'],['Verteilt','Ein Bild läuft über alle Dinge hinweg, von Ding zu Ding'],['Am Platz','Wie ein Fenster: Das Bild bleibt, wo es auf der Wand ist'],['Einzeln','Jedes Ding zeigt das ganze Bild für sich']],
  DGR={id:'dgaus',t:0,lv:1,fa:0,p:[[-1,-1],[2,-1],[2,2],[-1,2]]},dgFe=s=>DG.S.get(s.id)?.f||0,dgBiL=()=>dgs().filter(s=>s.dg.bi);
 function dgFen(dt,L){const B=L.filter(s=>s.dg.bi&&s.en!==0),an=DG.an&&B.length?1:0,y=1-Math.exp(-dt*3),ab=DG.f==null,zu=(a,z)=>ab||Math.abs(z-a)<.002?z:a+(z-a)*y;DG.f=zu(DG.f||0,an);let m=0,rz=DG.f==an&&Math.abs(DG.la-(DG.an?1:0))<.01?1:0;
- for(const s of L){const q=dgSt(s),b=s.dg.bi|0,z=b&&DG.an&&(!q.bm||q.bm==b||!(q.f>.02))?1:0;if(z)q.bm=b;q.f=zu(q.f||0,z);q.w=zu(q.w||0,b&&DG.an?1:0);if(q.f>m)m=q.f;if(q.f!=(b&&DG.an?1:0))rz=0}DG.fm=m;DG.rz=rz;
+ for(const s of L){const q=dgSt(s),b=s.dg.bi|0,z=b&&DG.an&&(!q.bm||q.bm==b||!(q.f>.02))?1:0;if(z)q.bm=b;q.f=zu(q.f||0,z);q.w=q.w==null?b&&DG.an?1:0:zu(q.w,b&&DG.an?1:0);if(q.f>m)m=q.f;if(q.f!=(b&&DG.an?1:0))rz=0}DG.fm=m;DG.rz=rz;
  const V=B.filter(s=>s.dg.bi==1);if(!V.length)return;const R=V.map(bbox),T=[Math.min(...R.map(b=>b[0])),Math.min(...R.map(b=>b[1])),Math.max(...R.map(b=>b[0]+b[2])),Math.max(...R.map(b=>b[1]+b[3]))];
  // Wird ein Ding verschoben oder kommt eins dazu, gleitet das Bild mit, statt zu springen
  if(!DG.V||DG.f<.05)DG.V=T;else{const k=1-Math.exp(-dt*6);DG.V=DG.V.map((a,i)=>Math.abs(T[i]-a)<1e-4?T[i]:a+(T[i]-a)*k);if(DG.V.some((a,i)=>a!=T[i]))DG.rz=0}}
@@ -2554,12 +2554,12 @@ function dgRand(IM){if(!(DG.f>0)||!IM.fe||!(FX.act||ST.a>0))return;const P=DGC.p
 function dgTick(dt,t,stm){const L=dgs();DG.n=0;dgFen(dt,L);DG.la+=((DG.an||DG.fm>.05?1:0)-DG.la)*(1-Math.exp(-dt*3));if(!L.length){if(DG.S.size)DG.S.clear();return}if(DG.S.size>L.length){const I=new Set(L.map(s=>s.id));for(const k of DG.S.keys())if(!I.has(k))DG.S.delete(k)}
  const tau=Math.min(1.6,Math.max(.05,stm));DG.T=(DG.T+dt*tau)%6283.1853;const kp=AE.on?Math.min(1,AE.k):0,dr=ZT.sl?.5:1;DG.pk=AE.on?kp:.38*Math.exp(-(BK.bp%1)*5);
  const W=KS.W,K=e[KZI],kz=Math.min(1,K/.2),f0=3.3/DG.zo,ce=DG.ce||[0,0],A=edAR();
- for(const s of L){const g=s.dg,q=dgSt(s),da=vis(s)&&DG.an?1:0,y=1-Math.exp(-dt*3);q.u+=(da*g.uf*DG.u*(1-q.w)-q.u)*y;q.l+=(da-q.l)*(1-Math.exp(-dt*5));if(q.u<1e-4)q.u=0;q.h=Math.max(q.g?.55:0,q.h*Math.exp(-dt*3*dr));q.T=(q.T+dt*tau*(g.mt*g.mt*4))%6283.1853;
+ for(const s of L){const g=s.dg,q=dgSt(s),da=vis(s)&&DG.an?1:0,y=1-Math.exp(-dt*3);q.u+=(da*g.uf*DG.u-q.u)*y;q.l+=(da-q.l)*(1-Math.exp(-dt*5));if(q.u<1e-4)q.u=0;q.h=Math.max(q.g?.55:0,q.h*Math.exp(-dt*3*dr));q.T=(q.T+dt*tau*(g.mt*g.mt*4))%6283.1853;
   if(q.ea>0){q.er+=dt*.42*dr;q.ea*=Math.exp(-dt*2.1*dr);if(q.ea<.004)q.ea=0}if(q.na>0){q.nr+=dt*2.1*dr;q.na*=Math.exp(-dt*1.7*dr);if(q.na<.004)q.na=0}
   const k=A+'|'+g.a+'|'+s.p.join();if(k!=q.k){q.k=k;if(s.t?g.a!=4:g.a==4||s.p.length!=(g.a<2?6:g.a<4?4:s.p.length)){g.a=s.t?4:5;insK=''}q.b=dgBox(s);q.s=null}const b=q.b;if(!b)continue;const bp=q.f>.5&&W.length?dgBp(s,b):b;
   // Kommt eine Energiewelle an? Dann leuchtet das Ding auf und wirft sie zurück
   if(da&&g.ab>.01)for(const w of W){const x=(bp.x-ce[0]*A)*f0,z=(bp.y-ce[1])*f0;let D;if(w.dq){const ox=(w.dq[0]-ce[0])*A*f0,oy=(w.dq[1]-ce[1])*f0;D=Math.hypot(x-ox,z-oy)*2.6/(2.6+.75*Math.hypot(ox,oy))}else D=w.r?Math.hypot(x,z):x*w.x+z*w.y+2.2;const M=w.dt||(w.dt=new Map()),o=M.get(s.id),j=w.f>=D?1:0;if(o!=null&&j!=o&&(w.z??1)>.3)dgHit(s,Math.min(1,.45+.55*w.a));M.set(s.id,j)}
-  if((q.u>0||q.na>0||da&&kz>0&&g.ab>0)&&q.w<.999&&DG.n<8){const i=DG.n++*4;DG.A.set([b.x,b.y,b.c,b.s],i);DG.B.set([b.m,b.r,q.u,g.ab*kz*q.l*(1-q.w)],i);DG.C.set([b.p,5-3.4*g.uw,q.nr,q.na*q.l*(1-q.w)],i)}}}
+  if((q.u>0||q.na>0||da&&kz>0&&g.ab>0)&&q.w<.999&&DG.n<8){const i=DG.n++*4;DG.A.set([b.x,b.y,b.c,b.s],i);DG.B.set([b.m,b.r,q.u*(1-q.w)**(5-3.4*g.uw),g.ab*kz*q.l*(1-q.w)],i);DG.C.set([b.p,5-3.4*g.uw,q.nr,q.na*q.l*(1-q.w)],i)}}}
 // An das Zeichenprogramm: nur die Hauptfigur. Vorschau, Kacheln und die Tabellen der Verwandlung bleiben frei
 function dgU(P,o){if(o.zo&&o.gr&&!P.vw&&!o.st&&XF.c!==2){DG.zo=o.zo;DG.ce=[o.cx||0,o.cy||0]}const n=o.gr&&!P.vw&&XF.c!==2&&!o.st?DG.n:0;gl.uniform1i(Lc(P,'uDgn'),n);if(!n)return;gl.uniform4fv(Lc(P,'uDga'),DG.A);gl.uniform4fv(Lc(P,'uDgb'),DG.B);gl.uniform4fv(Lc(P,'uDgc'),DG.C)}
 // Das Licht der Dinge: kommt nach den Masken, aber vor Master und Blackout
