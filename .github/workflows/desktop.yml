@@ -143,6 +143,18 @@ jobs:
           kill -0 $P 2>/dev/null && { echo "::error::Die App hat sich nicht beendet"; exit 1; }
           sleep 8; [ -z "$(da)" ] || { echo "::error::Nach dem Beenden ging die App von selbst wieder auf"; exit 1; }
           echo "Ordentlich beendet: bleibt zu"
+      # „Mit Worten“ mit dem echten Bildmodell auf echter Grafik: laden, anhalten, weiterladen, malen, bei Live-Start abbrechen. Nicht beim Veröffentlichen (2,1 GB).
+      - name: Mit-Worten-Probe
+        if: matrix.mac == 'macos-latest' && github.ref != 'refs/heads/tauri'
+        timeout-minutes: 30
+        run: |
+          D="$PWD/selbsttest/worte"; mkdir -p "$D"; sysctl -n hw.memsize machdep.cpu.brand_string
+          RIPPLE_SELFTEST_DIR="$D" RIPPLE_SELFTEST_MODE=nur=worteEcht "desktop/src-tauri/target/debug/bundle/macos/Ripple Live.app/Contents/MacOS/ripple-live" > "$D/app.log" 2>&1 &
+          P=$!; for i in $(seq 1 1600); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null || true
+          cat "$D/report.json"; tail -20 "$D/app.log"
+          for f in worte-a worte-b; do [ -f "$D/$f.png" ] && sips -s format jpeg -s formatOptions 70 "$D/$f.png" --out "$D/$f.jpg" > /dev/null && { echo "BILD4_ANFANG $f"; base64 -i "$D/$f.jpg" | fold -w 1000; echo BILD4_ENDE; } || true; done
+          grep -q '"fertig": true' "$D/report.json"
+          if grep -q 'FEHLER ' "$D/report.json"; then echo "::error::„Mit Worten“ ist fehlgeschlagen"; exit 1; fi
       - name: Urteil
         id: urteil
         if: always()

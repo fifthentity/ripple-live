@@ -193,6 +193,16 @@
   // Neue Formen und Vorschläge für den Creator: geladen und geprüft wird im nativen Teil
   RLT.formen = alt => inv('formen_holen', { alt });
 
+  // „Mit Worten“: Bilder aus Text, gemalt im nativen Teil. Zurück kommen die reinen RGB-Werte
+  RLT.worte = {
+    stand: () => inv('worte_stand'),
+    laden: () => inv('worte_laden'),
+    malen: w => inv('worte_malen', { w }),
+    halt: () => inv('worte_halt').catch(() => {}),
+    frei: () => inv('worte_frei').catch(() => {}),
+    weg: () => inv('worte_weg'),
+  };
+
   // ---------- 4) Updates: selbst finden, auf Klick installieren, nie während einer Show ----------
   function updates(say) {
     const U = RLT.upd = { state: 'idle', found: null, version: '' };

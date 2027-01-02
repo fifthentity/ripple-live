@@ -419,6 +419,10 @@ mod staende;
 mod selftest;
 mod formen;
 mod update;
+mod worte;
+mod worte_maler;
+mod worte_wache;
+mod worte_zahlen;
 
 // ---------- Interface-Fenster ----------
 
@@ -549,6 +553,9 @@ fn was_crash() -> bool {
 #[tauri::command]
 fn set_live(app: AppHandle, on: bool) {
     LIVE.store(on, Ordering::SeqCst);
+    if on {
+        worte::freigeben(); // Speicher der Grafikkarte zurück an die Show
+    }
     lock::show_mark(&app);
 }
 
@@ -685,6 +692,12 @@ pub fn run() {
             lock::bio_cancel,
             lock::battery,
             formen::formen_holen,
+            worte::worte_stand,
+            worte::worte_laden,
+            worte::worte_halt,
+            worte::worte_frei,
+            worte::worte_weg,
+            worte::worte_malen,
             update::app_version,
             update::update_check,
             update::update_install,
