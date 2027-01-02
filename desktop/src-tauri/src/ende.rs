@@ -34,17 +34,22 @@ pub fn request_quit(app: &AppHandle) {
         // Der vorgewählte Knopf ist immer „Abbrechen“
         let mac = cfg!(target_os = "macos");
         let knoepfe = if mac { ("Abbrechen", "Beenden") } else { ("Beenden", "Abbrechen") };
-        a.dialog()
+        let mut d = a
+            .dialog()
             .message("Das Bild geht sofort aus, auch auf dem Beamer.\n\nDie Oberfläche antwortet gerade nicht. Das Bild kann trotzdem noch laufen.")
             .title("RIPPLE LIVE WIRKLICH BEENDEN?")
             .kind(MessageDialogKind::Error)
-            .buttons(MessageDialogButtons::OkCancelCustom(knoepfe.0.into(), knoepfe.1.into()))
-            .show(move |erster| {
-                OFFEN.store(false, Ordering::SeqCst);
-                if erster != mac {
-                    finish_quit(&b);
-                }
-            });
+            .buttons(MessageDialogButtons::OkCancelCustom(knoepfe.0.into(), knoepfe.1.into()));
+        // Die Nachfrage steht am Kontrollfenster, nicht auf dem Bild
+        if let Some(u) = schirm::ui(&a) {
+            d = d.parent(&u);
+        }
+        d.show(move |erster| {
+            OFFEN.store(false, Ordering::SeqCst);
+            if erster != mac {
+                finish_quit(&b);
+            }
+        });
     });
 }
 

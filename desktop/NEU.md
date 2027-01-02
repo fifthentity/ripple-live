@@ -1,10 +1,12 @@
-Echte Pause zum Vorbereiten, Quellen ganz abschaltbar, Checkliste vor dem Gig
+Die Hauptfigur läuft jetzt auch nur auf deinen Dingen, zum Beispiel auf dem Sofa. Die Wand bleibt schwarz
 
-- Neu: Pause, die wirklich Strom spart. Der Knopf steht oben neben „Live“, als Taste ⇧ + Leertaste. Das Bild bleibt stehen, der Rechner rechnet kein neues mehr, Clip, Kamera und Ton ruhen
-- In der Pause kannst du weiterarbeiten: Regler, Formen, Szenen und Mapping zeigen ihre Änderung kurz, dann ruht das Bild wieder
-- Im Live-Modus gibt es diese Pause nicht. Live, Sperre, Aufnahme und Stresstest beenden sie von selbst
-- Neu: Schalter „Quellen“ ganz oben auf der Seite Quellen. Aus heißt: kein Clip, keine Kamera und keine KI läuft nebenher. Das Projekt merkt sich die Stellung, ab Werk ist alles an wie bisher
-- Im Live-Modus lässt sich der Schalter nicht umlegen
-- Neu: Checkliste „Vor dem Gig“. Sie geht beim ersten Druck auf „Live“ am Abend auf und prüft Beamer, Strom, Bildrate, Quellen, Clips, Musik, Controller, Projekt und Speicher. Drei Dinge hakst du selbst ab. Enter startet jederzeit
-- War die App in den letzten sechs Stunden schon live, kommt die Liste nicht noch einmal. Abschalten: Setup → Live-Check
-- Tasten, Controller-Belegung, Szenen und Mapping bleiben genau, wie sie sind
+- Neu: Schalter „Hauptfigur nur auf den Dingen“ (Mapping, nichts ausgewählt, rechts unter „Echte Dinge“). Außerhalb der Dinge ist es dann schwarz, der Übergang ist weich
+- „Verteilt“: ein Bild über alle Dinge hinweg, unverzerrt. „Am Platz“: wie ein Fenster. „Einzeln“: jedes Ding zeigt das ganze Bild
+- Jedes Ding lässt sich einzeln auf „Dunkel“ stellen. Kontur, Muster und Lauflicht leuchten weiter
+- Ein Rhythmus steuert dann auch das Bild: Mit „Lauflicht“ springt es von Teil zu Teil
+- Invert, Glitch, Zoom und Stille bleiben dabei auf den Dingen und strahlen nicht auf die Wand
+- Eigene Taste dafür im Controller-Editor unter „Dinge“, auch im Live-Modus. Ab Werk ist sie nirgends belegt
+- Neu: Dinge „In Maske umwandeln“ oder „Als Maske kopieren“, auch mehrere und per Rechtsklick. Einfügen setzt die Maske genau an dieselbe Stelle
+- Dialoge zum Laden und Sichern gehen nie mehr auf dem Beamer auf, sondern am Kontrollfenster. Das gilt für Projekte, Clips, Bilder, Aufnahmen und Berichte, auch mit zwei Beamern
+- Ist kein Kontrollfenster offen, während das Bild den Beamer füllt, geht es dafür zuerst auf
+- Ab Werk ist alles wie bisher. Tasten, Controller-Belegung, Szenen und Mapping bleiben genau, wie sie sind

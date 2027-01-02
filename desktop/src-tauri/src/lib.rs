@@ -407,6 +407,7 @@ fn open_project(app: &AppHandle, path: &Path) {
 
 mod ablage;
 mod clips;
+mod dialog;
 mod editor;
 mod neben;
 mod ende;
@@ -643,6 +644,7 @@ pub fn run() {
             file_size,
             file_read,
             opened,
+            dialog::datei_dialog,
             clips::clip_orte,
             clips::clip_ausweis,
             clips::clip_lesen,
@@ -734,6 +736,8 @@ pub fn run() {
             selftest::selftest_terminate,
             #[cfg(feature = "selftest")]
             selftest::selftest_beamer,
+            #[cfg(feature = "selftest")]
+            selftest::selftest_dialog,
             #[cfg(feature = "selftest")]
             selftest::selftest_lock,
             #[cfg(feature = "selftest")]
@@ -845,6 +849,7 @@ pub fn run() {
                         if let Some(w) = a.get_webview_window("main") {
                             schirm::mac::ueberall(&w, false);
                         }
+                        schirm::mac::dialoge_bewachen();
                         ende::mac::schutz(&a)
                     });
                     if ok != Some(true) {

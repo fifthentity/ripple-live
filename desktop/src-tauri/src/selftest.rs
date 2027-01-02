@@ -170,6 +170,30 @@ pub fn selftest_beamer(app: AppHandle, b: u32, h: u32, nr: Option<usize>) -> boo
     }
 }
 
+/// Offene Dialoge zum Laden und Sichern: (Fenster, an dem sie hängen, Rahmen). `zu` bricht sie ab, `frei` öffnet vorher einen ohne Fenster, mitten auf dem Bild.
+#[tauri::command(async)]
+pub fn selftest_dialog(app: AppHandle, zu: bool, frei: bool) -> Vec<(String, [f64; 4])> {
+    #[cfg(target_os = "macos")]
+    {
+        let a = app.clone();
+        return super::lock::on_main(&app, move || {
+            if frei {
+                if let Some(w) = a.get_webview_window("main") {
+                    super::schirm::mac::freier_dialog(super::schirm::rahmen(&w));
+                }
+            }
+            let l: Vec<_> = a.webview_windows().into_iter().collect();
+            super::schirm::mac::dialoge(&l, zu)
+        })
+        .unwrap_or_default();
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (app, zu, frei);
+        Vec::new()
+    }
+}
+
 /// Was macOS selbst über die Sperre sagt: Dock, Menü und Programmwechsel, Fenster, Mauszeiger.
 #[tauri::command]
 pub async fn selftest_lock(app: AppHandle) -> serde_json::Value {

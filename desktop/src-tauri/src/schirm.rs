@@ -354,6 +354,41 @@ fn gefuellt(l: &Lage) -> [Option<usize>; 2] {
     [l.bild.filter(|_| l.voll), l.aus.filter(|_| l.aus_voll)]
 }
 
+/// Das Fenster, an dem Dialoge hängen: das Kontrollfenster, ohne ein solches das Bildfenster.
+/// Liegt das Kontrollfenster auf einem Beamer, den ein Bild füllt, kommt es vorher herüber. Auf einem Beamer geht nie ein Dialog auf.
+pub fn bedienung(app: &AppHandle) -> Result<WebviewWindow, String> {
+    let a = app.clone();
+    let l = on_main(app, move || lage_(&a)).unwrap_or_default();
+    let b = beamer(&l);
+    if let Some(u) = ui(app) {
+        daneben(app, &b, &l.schirme);
+        return Ok(u);
+    }
+    if b[EINS].is_some() && l.schirme.len() > 1 {
+        return Err("Bitte zuerst das Kontrollfenster öffnen (Taste W)".into());
+    }
+    app.get_webview_window("main").ok_or_else(|| "kein Fenster".into())
+}
+
+/// Beamer, die gerade ein Bild füllt. Der eigene Bildschirm des Rechners zählt nicht dazu.
+fn beamer(l: &Lage) -> [Option<usize>; 2] {
+    gefuellt(l).map(|i| i.filter(|i| l.schirme.get(*i).is_some_and(|s| !s.eigen)))
+}
+
+/// Ein Dialog ohne Fenster (Dateiauswahl der Web-Ansicht) ginge auf einem Beamer auf: Wohin stattdessen?
+/// `bilder` sind die Rahmen der Bilder, die ihren Bildschirm füllen. Ergebnis: linke obere Ecke.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn ausweichen(r: [f64; 4], bilder: &[[f64; 4]], schirme: &[Schirm]) -> Option<[f64; 2]> {
+    let auf = |r: &[f64; 4]| schirme.iter().position(|s| s.enthaelt(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0));
+    let besetzt: Vec<usize> = bilder.iter().filter_map(auf).filter(|i| !schirme[*i].eigen).collect();
+    if !besetzt.contains(&auf(&r)?) {
+        return None;
+    }
+    let frei = schirme.iter().enumerate().filter(|(i, _)| !besetzt.contains(i)).map(|(_, s)| s);
+    let s = frei.clone().find(|s| s.eigen).or_else(|| frei.clone().next())?;
+    Some([s.x + ((s.b - r[2]) / 2.0).max(0.0), s.y + ((s.h - r[3]) / 3.0).max(0.0)])
+}
+
 /// Liegt dieses Bedienfenster auf einem Bild, obwohl ein anderer Bildschirm frei wäre? Nur auf dem Haupt-Thread.
 pub fn verdeckt_bild(app: &AppHandle, w: &WebviewWindow) -> bool {
     let (l, r) = (lage_(app), rahmen(w));
@@ -756,6 +791,7 @@ impl Wacht {
 #[cfg(target_os = "macos")]
 pub mod mac {
     use super::Schirm;
+    use block2::RcBlock;
     use objc2::{
         class,
         encode::{Encode, Encoding},
@@ -868,6 +904,94 @@ pub mod mac {
         }
     }
 
+    /// Dateiauswahl der Web-Ansicht („Clip importieren“, Bilder, Fotos): macOS öffnet sie ohne Fenster dahinter, meist auf dem Bildschirm
+    /// des vordersten Fensters. Wäre das ein Beamer, rückt sie sofort auf den freien Bildschirm. Einmal beim Start, nur auf dem Haupt-Thread.
+    pub fn dialoge_bewachen() {
+        let _ = exception::catch(AssertUnwindSafe(|| unsafe {
+            let b = RcBlock::new(|n: *mut AnyObject| {
+                let _ = exception::catch(AssertUnwindSafe(|| {
+                    let w: *mut AnyObject = msg_send![n, object];
+                    herueber(w);
+                }));
+            });
+            let c: *mut AnyObject = msg_send![class!(NSNotificationCenter), defaultCenter];
+            let k: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: c"NSWindowDidBecomeKeyNotification".as_ptr()];
+            let nichts: *mut AnyObject = std::ptr::null_mut();
+            let o: *mut AnyObject = msg_send![c, addObserverForName: k, object: nichts, queue: nichts, usingBlock: &*b];
+            let _: *mut AnyObject = msg_send![o, retain];
+        }));
+    }
+
+    unsafe fn herueber(w: *mut AnyObject) {
+        if w.is_null() {
+            return;
+        }
+        let dialog: bool = msg_send![w, isKindOfClass: class!(NSSavePanel)];
+        let eltern: *mut AnyObject = msg_send![w, sheetParent];
+        if !dialog || !eltern.is_null() {
+            return;
+        }
+        let bilder: Vec<[f64; 4]> = [super::EINS, super::ZWEI].into_iter().filter(|k| super::VOLL[*k].load(super::Ordering::SeqCst)).map(|k| *super::auf(&super::RAHMEN[k])).collect();
+        let a = alle();
+        let hoch = a.first().map_or(0.0, |q| q.0.h);
+        let eingebaut = a.iter().any(|q| q.2);
+        let l: Vec<Schirm> = a.iter().enumerate().map(|(i, (r, n, e))| Schirm { name: n.clone(), x: r.x, y: r.y, b: r.b, h: r.h, skala: 1.0, eigen: if eingebaut { *e } else { i == 0 } }).collect();
+        let r: Rect = msg_send![w, frame];
+        if let Some([x, y]) = super::ausweichen([r.x, hoch - r.y - r.h, r.b, r.h], &bilder, &l) {
+            let _: () = msg_send![w, setFrame: Rect { x, y: hoch - y - r.h, ..r }, display: true];
+        }
+    }
+
+    /// Welche Dialoge zum Laden oder Sichern sind gerade offen? Fenster, an dem sie hängen (leer = frei), und Rahmen. `zu` bricht sie ab.
+    #[cfg(feature = "selftest")]
+    pub fn dialoge(fenster: &[(String, WebviewWindow)], zu: bool) -> Vec<(String, [f64; 4])> {
+        exception::catch(AssertUnwindSafe(|| unsafe {
+            let hoch = alle().first().map_or(0.0, |q| q.0.h);
+            let a: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+            let l: *mut AnyObject = msg_send![a, windows];
+            let n: usize = msg_send![l, count];
+            let mut o = Vec::new();
+            for i in 0..n {
+                let w: *mut AnyObject = msg_send![l, objectAtIndex: i];
+                let (dialog, da): (bool, bool) = (msg_send![w, isKindOfClass: class!(NSSavePanel)], msg_send![w, isVisible]);
+                if !dialog || !da {
+                    continue;
+                }
+                let p: *mut AnyObject = msg_send![w, sheetParent];
+                let an = fenster.iter().find(|(_, f)| !p.is_null() && ns(f) == Some(p)).map_or(if p.is_null() { "" } else { "?" }.into(), |(l, _)| l.clone());
+                let r: Rect = msg_send![w, frame];
+                o.push((an, [r.x, hoch - r.y - r.h, r.b, r.h]));
+                if zu {
+                    let nichts: *mut AnyObject = std::ptr::null_mut();
+                    let _: () = msg_send![w, cancel: nichts];
+                }
+            }
+            o
+        }))
+        .unwrap_or_default()
+    }
+
+    /// Eine freie Dateiauswahl, wie sie die Web-Ansicht öffnet, absichtlich mitten auf diesen Rahmen gelegt.
+    #[cfg(feature = "selftest")]
+    pub fn freier_dialog(r: [f64; 4]) -> bool {
+        exception::catch(AssertUnwindSafe(|| unsafe {
+            let hoch = alle().first().map_or(0.0, |q| q.0.h);
+            let p: *mut AnyObject = msg_send![class!(NSOpenPanel), openPanel];
+            if p.is_null() {
+                return false;
+            }
+            let _: () = msg_send![p, setFrame: Rect { x: r[0] + 200.0, y: hoch - r[1] - r[3] + 200.0, b: 800.0, h: 450.0 }, display: false];
+            let b = RcBlock::new(|_: isize| {});
+            let _: () = msg_send![p, beginWithCompletionHandler: &*b];
+            let _: () = msg_send![p, setFrame: Rect { x: r[0] + 200.0, y: hoch - r[1] - r[3] + 200.0, b: 800.0, h: 450.0 }, display: true];
+            let c: *mut AnyObject = msg_send![class!(NSNotificationCenter), defaultCenter];
+            let k: *mut AnyObject = msg_send![class!(NSString), stringWithUTF8String: c"NSWindowDidBecomeKeyNotification".as_ptr()];
+            let _: () = msg_send![c, postNotificationName: k, object: p];
+            true
+        }))
+        .unwrap_or(false)
+    }
+
     /// Ein Fenster über einem anderen halten: Es geht mit ihm nach vorn, nach hinten und auf andere Bildschirme. Ohne `eltern` steht es wieder für sich.
     pub fn kind(w: &WebviewWindow, eltern: Option<&WebviewWindow>) {
         let Some(k) = ns(w) else { return };
@@ -977,6 +1101,26 @@ mod tests {
         (l.bild, l.ui) = (Some(0), None);
         assert_eq!(hinlegen_(&l, neu, None), Some([256.0, 191.0, 1000.0, 600.0]));
         assert_eq!(hinlegen_(&Lage::default(), neu, None), None);
+    }
+
+    #[test]
+    fn dialoge_nie_auf_dem_beamer() {
+        let l = [s("Laptop", 0.0, 1512.0, 982.0, true), s("A", 1512.0, 1920.0, 1080.0, false), s("B", 3432.0, 1920.0, 1080.0, false)];
+        let (a, b) = ([1512.0, 0.0, 1920.0, 1080.0], [3432.0, 0.0, 1920.0, 1080.0]);
+        let auf_a = [2000.0, 200.0, 800.0, 450.0];
+        // Auf dem Beamer: herüber auf den Laptop
+        assert_eq!(ausweichen(auf_a, &[a], &l), Some([356.0, 532.0 / 3.0]));
+        assert_eq!(ausweichen([4000.0, 200.0, 800.0, 450.0], &[a, b], &l), Some([356.0, 532.0 / 3.0]));
+        // Ohne Bild darauf, auf dem Laptop oder wenn das Bild nur den Laptop füllt: bleibt, wo er ist
+        assert_eq!(ausweichen(auf_a, &[], &l), None);
+        assert_eq!(ausweichen(auf_a, &[b], &l), None);
+        assert_eq!(ausweichen([100.0, 100.0, 800.0, 450.0], &[a, b], &l), None);
+        assert_eq!(ausweichen([100.0, 100.0, 800.0, 450.0], &[[0.0, 0.0, 1512.0, 982.0]], &l), None);
+        // Nur ein Beamer und sonst nichts: kein anderer Platz
+        assert_eq!(ausweichen(auf_a, &[a], &l[1..2]), None);
+        let voll = Lage { schirme: l.to_vec(), bild: Some(1), voll: true, aus: Some(0), aus_voll: true, ..Default::default() };
+        assert_eq!(beamer(&voll), [Some(1), None]);
+        assert_eq!(beamer(&Lage { voll: false, ..voll }), [None, None]);
     }
 
     #[test]

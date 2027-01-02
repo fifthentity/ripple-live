@@ -83,7 +83,9 @@
     name: t.description || 'Datei',
     extensions: Object.values(t.accept || {}).flat().map(x => String(x).replace(/^\./, '')),
   }));
-  const saveDialog = (name, types) => inv('plugin:dialog|save', { options: { defaultPath: name, filters: filters(types) } });
+  // Alle Dialoge hängen am Kontrollfenster, nie am Bild. Füllt das Bild den Beamer und gibt es kein Kontrollfenster, holt die Web-App es zuerst.
+  const dialog = async (sichern, filter, name, mehrere) => { if (window.dlHin) await window.dlHin(); return inv('datei_dialog', { sichern, mehrere: !!mehrere, name: name || null, filter }); };
+  const saveDialog = async (name, types) => (await dialog(true, filters(types), name))[0];
   const STUECK = 8 << 20; // in Stücken übertragen, damit große Clips den Speicher nicht füllen
   // Eine Datei auf der Platte, die sich wie ein Blob in Stücke teilen lässt. Gelesen wird erst, was wirklich gebraucht wird:
   // Ein Projekt mit Gigabytes an Clips öffnet so, ohne einmal ganz durch den Arbeitsspeicher zu gehen. „echt“ macht einen Blob daraus.
@@ -124,7 +126,7 @@
   RLT.clipOrte = (liste, orte) => inv('clip_orte', { liste, orte });
   RLT.clipAusweis = pfad => inv('clip_ausweis', { pfad });
   RLT.clipDatei = (pfad, groesse) => stueck((start, len) => inv('clip_lesen', { pfad, start, len }), 0, groesse, VIDEO[pfad.split('.').pop().toLowerCase()] || 'video/mp4', pfad.split(/[\\/]/).pop());
-  RLT.clipWahl = async () => { const p = await inv('plugin:dialog|open', { options: { multiple: true, directory: false, filters: [{ name: 'Videos', extensions: Object.keys(VIDEO) }] } }); return p ? [].concat(p) : []; };
+  RLT.clipWahl = () => dialog(false, [{ name: 'Videos', extensions: Object.keys(VIDEO) }], '', true);
   // Render-Datei neben dem Video (Tiefe, Bewegung, gemalte Bilder): finden, lesen, in Stücken schreiben
   RLT.renderDatei = async ({ pfad, groesse, kopf, ende }) => { const r = await inv('render_finden', { pfad, ausweis: { groesse, kopf, ende } }); return r ? stueck((start, len) => inv('render_lesen', { pfad: r.pfad, start, len }), 0, r.groesse, '', '') : null; };
   RLT.renderTeil = (pfad, step, body) => inv('render_teil', body || new Uint8Array(0), { headers: { 'x-path': encodeURIComponent(pfad), 'x-step': step } });
@@ -147,7 +149,7 @@
     return fileAt(path);
   };
   window.showOpenFilePicker = async (o = {}) => {
-    const path = await inv('plugin:dialog|open', { options: { multiple: false, directory: false, filters: [{ name: 'Ripple Live', extensions: filters(o.types).flatMap(f => f.extensions) }] } });
+    const [path] = await dialog(false, [{ name: 'Ripple Live', extensions: filters(o.types).flatMap(f => f.extensions) }]);
     if (!path) throw new DOMException('Abgebrochen', 'AbortError');
     return [fileAt(path)];
   };
@@ -298,7 +300,7 @@
     window.recExport = async n => {
       const st = t => { try { recSt(t); } catch (x) {} };
       const ext = n.split('.').pop();
-      const dest = await inv('plugin:dialog|save', { options: { defaultPath: n, filters: [{ name: 'Video', extensions: [ext] }] } });
+      const [dest] = await dialog(true, [{ name: 'Video', extensions: [ext] }], n);
       if (!dest) return;
       st('Sichere ' + n + ' …');
       try { await inv('rec_export', { name: n, dest }); st('✓ Gesichert: ' + dest + ' (das Original bleibt in Filme/Ripple Live).'); }
